@@ -231,8 +231,11 @@ def config(
         return default_value
 
     # 4. Use the default value provided in the local file. Error if not found
+    # decouple treats cast=None as a callable, so only pass cast when given.
+    if default is not None:
+        return cast(default) if cast is not None else default
     try:
-        return _config(var_name, default=default, cast=cast)
+        return _config(var_name, cast=cast) if cast is not None else _config(var_name)
     except Exception as e:
         raise ValueError(
             f"Configuration variable '{var_name}' is not defined. "

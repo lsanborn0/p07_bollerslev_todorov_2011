@@ -1,6 +1,6 @@
 [project]
 name = "p07_bollerslev_todorov_2011"
-description = "Replication of "Tails, Fears, and Risk Premia" by Bollerslev and Todorov"
+description = "Replication of 'Tails, Fears, and Risk Premia' by Bollerslev and Todorov (2011)"
 maintainer = "Landin Sanborn"
 contributors = ["Landin Sanborn"]
 os_compatibility = ["Windows", "Linux", "macOS"]
