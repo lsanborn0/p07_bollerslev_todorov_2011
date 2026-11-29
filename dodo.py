@@ -30,6 +30,7 @@ USER = config("USER")
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
 
+
 # fmt: off
 ## Helper functions for automatic execution of Jupyter notebooks
 def jupyter_execute_notebook(notebook_path):
@@ -87,6 +88,33 @@ def task_config():
 
 def task_pull():
     """Pull data from external sources"""
+    from pull_optionmetrics import option_file_path, option_years
+
+    optionmetrics_dir = DATA_DIR / "optionmetrics"
+    yield {
+        "name": "optionmetrics_spx",
+        "doc": "Pull SPX options, index level, forwards, and zero curve from OptionMetrics (WRDS)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_optionmetrics.py",
+        ],
+        "targets": [
+            *[option_file_path(year) for year in option_years()],
+            optionmetrics_dir / "spx_index.parquet",
+            optionmetrics_dir / "spx_forward_prices.parquet",
+            optionmetrics_dir / "zero_curve.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_optionmetrics.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fred_vix",
+        "doc": "Pull the CBOE VIX from FRED (used to validate our implied variance)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fred.py"],
+        "targets": [DATA_DIR / "fred_vix.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
     yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
@@ -108,6 +136,87 @@ def task_pull():
         "targets": [DATA_DIR / "CRSP_Compustat.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_CRSP_Compustat.py"],
         "clean": [],
+    }
+
+
+def _optionmetrics_raw_files():
+    from pull_optionmetrics import option_file_path, option_years
+
+    optionmetrics_dir = DATA_DIR / "optionmetrics"
+    return [
+        *[option_file_path(year) for year in option_years()],
+        optionmetrics_dir / "spx_forward_prices.parquet",
+        optionmetrics_dir / "zero_curve.parquet",
+    ]
+
+
+def task_clean_optionmetrics():
+    """Filter raw SPX options to the nearest-maturity OTM panel (Section 4.2)"""
+    return {
+        "actions": ["python ./src/clean_optionmetrics.py"],
+        "file_dep": [
+            "./src/clean_optionmetrics.py",
+            "./src/pull_optionmetrics.py",
+            *_optionmetrics_raw_files(),
+        ],
+        "targets": [
+            DATA_DIR / "spx_options_clean.parquet",
+            OUTPUT_DIR / "optionmetrics_filter_counts.csv",
+            OUTPUT_DIR / "optionmetrics_filter_counts.tex",
+        ],
+        "clean": True,
+    }
+
+
+def task_risk_neutral_measures():
+    """Compute daily RT^Q(k), LT^Q(k), and QV^Q from the cleaned options"""
+    return {
+        "actions": ["python ./src/risk_neutral_measures.py"],
+        "file_dep": [
+            "./src/risk_neutral_measures.py",
+            "./src/clean_optionmetrics.py",
+            DATA_DIR / "spx_options_clean.parquet",
+        ],
+        "targets": [DATA_DIR / "risk_neutral_measures.parquet"],
+        "clean": True,
+    }
+
+
+def task_figure1():
+    """Plot Figure 1 (implied measures)"""
+    return {
+        "actions": ["python ./src/plot_figure1.py"],
+        "file_dep": [
+            "./src/plot_figure1.py",
+            DATA_DIR / "risk_neutral_measures.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure1_implied_measures.png",
+            OUTPUT_DIR / "figure1_implied_measures.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_options():
+    """Data-validation exhibits: our implied vol vs. the VIX, and option coverage"""
+    return {
+        "actions": ["python ./src/validate_options.py"],
+        "file_dep": [
+            "./src/validate_options.py",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "fred_vix.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "validation_vix.png",
+            OUTPUT_DIR / "validation_vix.pdf",
+            OUTPUT_DIR / "validation_vix_summary.csv",
+            OUTPUT_DIR / "validation_vix_summary.tex",
+            OUTPUT_DIR / "option_coverage.png",
+            OUTPUT_DIR / "option_coverage.pdf",
+        ],
+        "clean": True,
     }
 
 
@@ -233,6 +342,7 @@ def task_compile_latex_docs():
         "clean": True,
     }
 
+
 sphinx_targets = [
     "./docs/index.html",
 ]
@@ -241,8 +351,7 @@ sphinx_targets = [
 def task_build_chartbook_site():
     """Compile Sphinx Docs"""
     notebook_scripts = [
-        Path(notebook_tasks[notebook]["path"])
-        for notebook in notebook_tasks.keys()
+        Path(notebook_tasks[notebook]["path"]) for notebook in notebook_tasks.keys()
     ]
     file_dep = [
         "./README.md",

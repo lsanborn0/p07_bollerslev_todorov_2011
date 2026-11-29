@@ -4,31 +4,118 @@ p07_bollerslev_todorov_2011
 ## About this project
 
 Replication of "Tails, Fears, and Risk Premia" by Bollerslev and Todorov
+(Journal of Finance, 2011). Exhibit numbers follow the January 2011 working
+paper version linked from the course site.
 
 ## Quick Start
 
-The quickest way to run code in this repo is to use the following steps.
+### 1. Prerequisites
 
-You must have TexLive (or another LaTeX distribution) installed on your computer and available in your path.
-You can do this by downloading and installing it from here ([windows](https://tug.org/texlive/windows.html#install)
-and [mac](https://tug.org/mactex/mactex-download.html) installers).
+- **Python 3.12.** Use 3.12 specifically: pandas 2.2 crashes on Python 3.14
+  (segmentation fault when reading dates), and CI tests against 3.12.
+- **A WRDS account with OptionMetrics access.** The first time you connect,
+  the `wrds` package asks for your password and offers to save it to
+  `~/.pgpass`; say yes so `doit` can run unattended afterwards.
+- **LaTeX** (only for compiling the report): TeX Live
+  ([windows](https://tug.org/texlive/windows.html#install)) or
+  [MacTeX](https://tug.org/mactex/mactex-download.html).
 
+### 2. Create the environment
 
-First, create a virtual environment and activate it:
+With conda:
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+conda create -n p07 python=3.12
+conda activate p07
+pip install -r requirements.txt
 ```
-Then install the dependencies:
+or with venv (make sure `python3.12` is the interpreter):
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Finally, run the project tasks:
+### 3. Configure secrets
+
+```bash
+cp .env.example .env
+```
+Then edit `.env` and set `WRDS_USERNAME` to your WRDS username. `.env` is
+git-ignored; never commit it. Sample dates are *not* in `.env`: they are
+committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
+`ESTIMATION_END_DATE`) so everyone builds the same sample.
+
+### 4. Run
+
+Everything:
 ```bash
 doit
 ```
-And that's it!
+Only Figure 1 and its data validation (pulls ~730k option rows from WRDS in
+about a minute on the first run):
+```bash
+doit figure1 validate_options
+```
+`doit` tracks file dependencies, so rerunning only redoes steps whose code or
+inputs changed. `doit list` shows all tasks.
+
+### 5. Test
+
+```bash
+pytest
+```
+Unit tests use synthetic data and always run. Replication and data-validation
+tests read the pulled data and are skipped (with a message) if it is missing,
+which is what happens in GitHub Actions.
+
+## Figure 1: Risk-neutral implied measures
+
+Pipeline (`doit figure1`):
+
+| Step | File | Output |
+|---|---|---|
+| Pull SPX options, forwards, zero curve (OptionMetrics) | `src/pull_optionmetrics.py` | `_data/optionmetrics/*.parquet` |
+| Clean to nearest-maturity OTM panel | `src/clean_optionmetrics.py` | `_data/spx_options_clean.parquet`, `_output/optionmetrics_filter_counts.{csv,tex}` |
+| Compute daily RT^Q(k), LT^Q(k), QV^Q | `src/risk_neutral_measures.py` | `_data/risk_neutral_measures.parquet` |
+| Plot | `src/plot_figure1.py` | `_output/figure1_implied_measures.{png,pdf}` |
+| Validate against CBOE VIX (FRED) | `src/pull_fred.py`, `src/validate_options.py` | `_output/validation_vix*.{png,pdf,csv,tex}`, `_output/option_coverage.{png,pdf}` |
+
+Implementation choices (all from Section 4.2 and footnotes 28-29 of the
+working paper unless noted):
+
+- **Contracts:** standard AM-settled monthly SPX options (secid 108105); weeklies,
+  end-of-month, and PM-settled quarterlies are dropped.
+- **Quote filters:** bid > 0, ask > bid, implied volatility available
+  (Carr and Wu style).
+- **Maturity:** the nearest expiration with at least 8 calendar days left.
+- **Tails:** OptionMetrics implied vols of OTM options are linearly interpolated
+  to K/F = 0.9 (puts) and 1.1 (calls); if no option is deeper OTM than the
+  target, the deepest available IV is used. Prices come from Black's formula
+  on the OptionMetrics forward.
+- **QV^Q:** CBOE VIX formula on the same nearest-maturity OTM options. At K_0
+  the put/call average is formed via put-call parity (our choice, since only
+  OTM quotes are kept).
+- **Business time:** `T - t` = NYSE trading days strictly between the quote
+  date and the Friday-open settlement, divided by 252. This gives a median
+  of 14 days, matching footnote 28.
+- **Zero curve:** OptionMetrics does not publish it on bond-market holidays
+  (Columbus Day, Veterans Day); the previous day's curve is used (our choice).
+
+Replication tests (`src/test_figure1_replication.py`, tolerances fixed before
+the first run):
+
+| Check | Paper | Ours | Tolerance |
+|---|---|---|---|
+| Trading days, 1996-2008 | 3,237 | 3,272 | ±2% |
+| Median trading days to expiry | 14 | 14 | ±1 |
+| Mean QV^Q, Jan 1996 - Jun 2007 (Table 2) | 0.0472 | 0.0464 | ±2 s.e. (0.0092) |
+| LT^Q > RT^Q | "substantially exceeds" | 99.9% of days | ≥ 90% of days |
+| Fall 2008 peak of sqrt(QV^Q) | ~100 (figure) | 107 | 80-120 |
+
+Data validation (`src/test_validation_options.py`): our sqrt(QV^Q) has a
+correlation of 0.986 with the CBOE VIX and a median ratio of 0.995;
+put-call parity reproduces the OptionMetrics forward; every trading day has
+at least 5 OTM puts and 3 OTM calls.
 
 
 ### Other commands
