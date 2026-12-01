@@ -1,22 +1,28 @@
 # Dependencies for p07_bollerslev_todorov_2011
-# Install with: pip install -r requirements.txt
+# Install with: pip install -r requirements.txt  (Python 3.12)
+#
+# Packages that affect installability or results are pinned (==) to the
+# versions the full pipeline and test suite were verified with on a fresh
+# Python 3.12 environment. Change a pin only after rerunning `doit` and
+# `pytest` from a clean environment.
 
 # Core dependencies (always included)
 colorama
-doit>=0.36.0
+doit==0.37.0
 fabric>=3.2.2
 holidays
 ipython
-matplotlib>=3.9.2
-numpy>=1.26.4
+matplotlib==3.11.2
+numpy==2.5.5
 openpyxl>=3.1.5
-pandas-datareader>=0.10.0
-pandas-market-calendars>=4.4.1
-pandas>=2.2.3
+pandas-datareader==0.11.1
+pandas-market-calendars==5.5.0
+exchange-calendars==4.13.4  # holiday data behind pandas-market-calendars
+pandas==2.2.3
 paramiko>=3.5.0
 plotly>=5.24.1
 polars>=1.9.0
-pyarrow
+pyarrow==26.0.1
 pytest>=8.3.3
 python-decouple>=3.8
 python-dotenv>=1.0.1
@@ -25,13 +31,13 @@ requests>=2.32.3
 ruff
 black>=24.8.0
 scikit-learn>=1.5.2
-scipy>=1.12.0
+scipy==1.18.1
 seaborn>=0.13.2
-statsmodels>=0.14.6  # linearmodels 7.x requires >=0.14.6; a lower floor makes pip fail to resolve
+statsmodels==0.15.0
 xlrd>=2.0.1
 xlwings>=0.33.3
 zstandard>=0.23.0
-linearmodels>=6.1
+linearmodels==7.1
 
 # Jupyter dependencies
 jupyter
@@ -45,7 +51,7 @@ chartbook>=0.1.0
 
 
 # WRDS data access
-wrds>=3.2.0
+wrds==3.5.0  # wrds requires pandas<2.3, which does not support Python 3.14
 jaydebeapi
 
 

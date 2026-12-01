@@ -59,6 +59,11 @@ doit figure1 validate_options
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
 
+If a pull task fails with `EOFError: EOF when reading a line`, `wrds` could
+not log in with your saved `~/.pgpass` and tried to prompt for a password.
+Run `cd src && python -c "import wrds; wrds.Connection()"` once to log in
+interactively (and approve Duo if asked), then rerun `doit`.
+
 ### 5. Test
 
 ```bash
