@@ -12,7 +12,9 @@ Filters, in order:
     (drops weeklies 'w', end-of-month 'm', and PM-settled quarterlies). These
     are the Saturday-expiring options the paper describes in footnote 28.
  2. Valid quotes: bid > 0 and ask > bid (Carr and Wu).
- 3. Implied volatility available (needed for interpolation to k = 0.9, 1.1).
+ 3. OptionMetrics implied volatility available. OptionMetrics leaves it blank
+    when a quote violates no-arbitrage bounds, so this screens out bad quotes.
+    (The tail measures re-solve vols from mid prices; see risk_neutral_measures.py.)
  4. At least 8 calendar days to expiration.
  5. Nearest remaining expiration on each day.
  6. Out-of-the-money: puts with K < F, calls with K > F, where F is the

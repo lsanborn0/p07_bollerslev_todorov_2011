@@ -19,6 +19,7 @@ from risk_neutral_measures import (
     black_forward_price,
     daily_measures,
     implied_variance,
+    implied_vol_from_forward_price,
     interpolate_iv,
 )
 
@@ -75,8 +76,24 @@ def test_implied_variance_business_time_scaling():
 ## Daily measures end to end on a synthetic clean panel
 
 
+def test_implied_vol_solver_recovers_vol_and_flags_impossible_prices():
+    """Inverting Black recovers the vol; a price below intrinsic value has no IV."""
+    strikes = np.array([800.0, 950.0, 1000.0])
+    prices = black_forward_price(1000.0, strikes, 0.35, 10 / 365, "P")
+    ivs = implied_vol_from_forward_price(1000.0, strikes, prices, 10 / 365, "P")
+    assert ivs == pytest.approx([0.35, 0.35, 0.35], abs=1e-10)
+    # An ITM-intrinsic-violating put price (below K - F = 10) cannot be fit.
+    bad = implied_vol_from_forward_price(1000.0, [1010.0], [5.0], 10 / 365, "P")
+    assert np.isnan(bad[0])
+
+
 def test_daily_measures_on_synthetic_day():
-    """LT and RT equal the Black price at 0.9F / 1.1F over (tau_bus * F)."""
+    """LT and RT equal the Black price at 0.9F / 1.1F over (tau_bus * F).
+
+    The vendor implied-vol column is deliberately wrong (0.9 instead of 0.25):
+    the tail measures must be driven by the quoted prices, not by vendor IVs
+    computed under different conventions.
+    """
     forward, sigma, tau_cal, bus_days = 1000.0, 0.25, 22 / 365, 14
     strikes, prices, flags = _flat_vol_chain(forward, sigma, tau_cal, step=5.0)
     day = pd.DataFrame(
@@ -86,7 +103,7 @@ def test_daily_measures_on_synthetic_day():
             "cp_flag": flags,
             "strike_price": strikes,
             "mid": prices,
-            "impl_volatility": sigma,
+            "impl_volatility": 0.9,
             "forward": forward,
             "moneyness": strikes / forward,
             "rate": 0.0,

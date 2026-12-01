@@ -7,11 +7,19 @@ Tail measures, equations (2.4)-(2.5), for log-moneyness k = ln(K / F_t-):
     RT^Q_t(k) ~= e^{r(T-t)} C_t(K) / ((T - t) F_t-)     with K = 1.1 F
     LT^Q_t(k) ~= e^{r(T-t)} P_t(K) / ((T - t) F_t-)     with K = 0.9 F
 
-e^{r(T-t)} C_t(K) is the undiscounted (forward) option price, so we compute it
-directly with Black's formula, using an implied volatility linearly
-interpolated from the OptionMetrics implied volatilities of the OTM options
-that bracket K (or the deepest OTM option's IV if none is deeper than K,
-footnote 29). The discount rate therefore drops out of the tail measures.
+e^{r(T-t)} C_t(K) is the undiscounted (forward) option price. Following
+Section 4.2, we linearly interpolate implied volatilities of the OTM options
+that bracket K (or use the deepest OTM option's IV if none is deeper than K,
+footnote 29) and convert back to a price with Black's formula.
+
+Deviation from the paper: the paper takes the implied volatilities directly
+from OptionMetrics. OptionMetrics computes them with its own spot, dividend,
+rate, and maturity inputs, so plugging them into Black's formula with *our*
+forward and maturity produces prices that do not match the market quotes.
+Near expiry the mismatch is large (e.g. LT^Q on 1998-09-10 is 44 instead of
+30). We therefore back the implied volatilities out of the mid quotes with the
+same forward and maturity used to price at K, which makes the interpolated
+price consistent with observed prices.
 
 Implied total variance QV^Q_t, equation (2.1), follows the CBOE VIX formula
 (Carr and Wu, 2009) applied to the same nearest-maturity options:
@@ -22,8 +30,8 @@ where Q(K_i) is the OTM mid price and K_0 the highest strike below F.
 
 Time convention (Section 4.2): the paper "relies on trading, or business,
 time". The (T - t) and tau in the denominators are trading days to settlement
-divided by 252; option pricing itself uses calendar time (days / 365), the
-convention OptionMetrics uses for its implied volatilities.
+divided by 252; option pricing (implied volatility in and out) uses calendar
+time, days to expiration / 365.
 
 All outputs are annualized decimals (0.04 = 4%). Figure 1 plots 100 * RT,
 100 * LT, and 100 * sqrt(QV).
@@ -65,6 +73,32 @@ def black_forward_price(forward, strike, sigma, tau, cp_flag):
     return strike * norm.cdf(-d2) - forward * norm.cdf(-d1)
 
 
+def implied_vol_from_forward_price(forward, strikes, forward_prices, tau, cp_flag):
+    """Black implied volatility from undiscounted option prices, by bisection.
+
+    Vectorized over strikes for one maturity and one option type. Returns NaN
+    where the price is outside the no-arbitrage range (no volatility fits).
+
+    >>> K = np.array([90.0, 100.0])
+    >>> prices = black_forward_price(100.0, K, 0.3, 0.25, "P")
+    >>> np.round(implied_vol_from_forward_price(100.0, K, prices, 0.25, "P"), 6).tolist()
+    [0.3, 0.3]
+    """
+    strikes = np.asarray(strikes, dtype=float)
+    target = np.asarray(forward_prices, dtype=float)
+    lo = np.full_like(strikes, 1e-4)
+    hi = np.full_like(strikes, 5.0)
+    p_lo = black_forward_price(forward, strikes, lo, tau, cp_flag)
+    p_hi = black_forward_price(forward, strikes, hi, tau, cp_flag)
+    solvable = (target >= p_lo) & (target <= p_hi)
+    for _ in range(100):  # interval shrinks by 2^-100: far below quote precision
+        mid = 0.5 * (lo + hi)
+        too_low = black_forward_price(forward, strikes, mid, tau, cp_flag) < target
+        lo = np.where(too_low, mid, lo)
+        hi = np.where(too_low, hi, mid)
+    return np.where(solvable, 0.5 * (lo + hi), np.nan)
+
+
 def interpolate_iv(moneyness, implied_vols, target):
     """Linearly interpolate implied volatility to a target moneyness K/F.
 
@@ -91,7 +125,14 @@ def tail_measure(day, cp_flag, target_moneyness, tau_bus):
         return np.nan
     forward = side["forward"].iloc[0]
     tau_cal = side["tau_cal"].iloc[0]
-    sigma = interpolate_iv(side["moneyness"], side["impl_volatility"], target_moneyness)
+    forward_prices = side["mid"] * np.exp(side["rate"] * side["tau_cal"])
+    ivs = implied_vol_from_forward_price(
+        forward, side["strike_price"], forward_prices, tau_cal, cp_flag
+    )
+    ok = np.isfinite(ivs)
+    if not ok.any():
+        return np.nan
+    sigma = interpolate_iv(side["moneyness"][ok], ivs[ok], target_moneyness)
     price = black_forward_price(
         forward, target_moneyness * forward, sigma, tau_cal, cp_flag
     )

@@ -93,10 +93,19 @@ working paper unless noted):
 - **Quote filters:** bid > 0, ask > bid, implied volatility available
   (Carr and Wu style).
 - **Maturity:** the nearest expiration with at least 8 calendar days left.
-- **Tails:** OptionMetrics implied vols of OTM options are linearly interpolated
-  to K/F = 0.9 (puts) and 1.1 (calls); if no option is deeper OTM than the
+- **Tails:** implied vols of OTM options are linearly interpolated to
+  K/F = 0.9 (puts) and 1.1 (calls); if no option is deeper OTM than the
   target, the deepest available IV is used. Prices come from Black's formula
   on the OptionMetrics forward.
+- **Implied vols (deviation from the paper):** the paper uses OptionMetrics'
+  implied vols directly. Those are computed with OptionMetrics' own spot,
+  dividend, rate, and maturity inputs, so pricing them with our forward and
+  maturity does not reproduce the market quotes, and the error blows up near
+  expiry. We instead back the vols out of the mid quotes with the same
+  forward and maturity used for pricing, so the tail measures are consistent
+  with observed prices. This lowers average LT^Q by about 20% and brings the
+  spikes in line with the paper (LT^Q on 1998-09-10: 44 with vendor vols, 30
+  with ours; the paper's fall 1998 peak is about 27).
 - **QV^Q:** CBOE VIX formula on the same nearest-maturity OTM options. At K_0
   the put/call average is formed via put-call parity (our choice, since only
   OTM quotes are kept).
@@ -121,6 +130,20 @@ Data validation (`src/test_validation_options.py`): our sqrt(QV^Q) has a
 correlation of 0.986 with the CBOE VIX and a median ratio of 0.995;
 put-call parity reproduces the OptionMetrics forward; every trading day has
 at least 5 OTM puts and 3 OTM calls.
+
+Known differences from the paper:
+
+- **Day count:** we keep 3,272 days vs. the paper's 3,237. Every trading day
+  has usable options, and neither the paper's filters nor alternative
+  readings of the 8-day rule drop days, so the gap is most likely a
+  difference in OptionMetrics data vintage (the database has been revised
+  since 2010). It is within the pre-set ±2% tolerance; we do not add
+  filters to hit the paper's number.
+- **March 2008 spike:** LT^Q on 2008-03-14 (Bear Stearns) is 15 vs. about 10 in
+  the paper. That day has exactly 8 calendar days to the Saturday expiration
+  but 7 to the Friday settlement; counting the 8 days to settlement would roll
+  it to April options and remove the spike. The paper does not say which it
+  uses; we keep the literal reading (calendar days to expiration).
 
 
 ### Other commands
