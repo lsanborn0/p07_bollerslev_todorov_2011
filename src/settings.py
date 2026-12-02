@@ -148,8 +148,15 @@ else:
     defaults["STATA_EXE"] = get_stata_exe()
 
 ## Dates
-defaults["START_DATE"] = datetime.strptime("1913-01-01", "%Y-%m-%d")
-defaults["END_DATE"] = datetime.strptime("2024-12-31", "%Y-%m-%d")
+# Committed constants (never read from .env) so every machine pulls the same sample.
+# Paper's sample: 5-minute S&P futures from Jan 1990; OptionMetrics options from
+# Jan 1996 (pulls clip to 1996 automatically); both end in Dec 2008.
+# For the update, move END_DATE to the most recent available date.
+defaults["START_DATE"] = datetime.strptime("1990-01-01", "%Y-%m-%d")
+defaults["END_DATE"] = datetime.strptime("2008-12-31", "%Y-%m-%d")
+# The paper estimates all P and Q parameters on data through June 2007 and treats
+# July 2007 - Dec 2008 as out-of-sample (shaded area in Figure 2).
+defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
 
 
 ## File paths
@@ -231,8 +238,11 @@ def config(
         return default_value
 
     # 4. Use the default value provided in the local file. Error if not found
+    # decouple treats cast=None as a callable, so only pass cast when given.
+    if default is not None:
+        return cast(default) if cast is not None else default
     try:
-        return _config(var_name, default=default, cast=cast)
+        return _config(var_name, cast=cast) if cast is not None else _config(var_name)
     except Exception as e:
         raise ValueError(
             f"Configuration variable '{var_name}' is not defined. "
