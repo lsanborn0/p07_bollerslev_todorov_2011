@@ -7,8 +7,8 @@ GMM was first run on the data and must not be loosened to make a failing test
 pass.
 
 What was known when they were set: Table 7 itself; the six tail-measure means
-that Table 7's estimates imply (computed from the paper's numbers alone, in
-``test_tail_integrals.py``); and the README's Figure 1 notes, including that
+that Table 7's estimates imply (computed from the paper's numbers alone with
+``tail_integrals.expected_tail_measure``); and the README's Figure 1 notes, including that
 backing implied vols out of mid quotes lowered average LT^Q by about 20%
 relative to OptionMetrics' own vols. Our six-moneyness measures, their means,
 and our estimates had not been computed.
@@ -55,7 +55,7 @@ N_SE = 3
 REL_TOL = 0.25
 # The paper does not say how its standard errors were computed. Ours use the
 # Parzen-kernel long-run covariance with 70 lags that the paper reports for its
-# other HAC calculations on the same daily option measures (Tables 3-4), so we
+# rank test on these daily option measures (Table 4), so we
 # only require the same order of magnitude. This still catches gross errors
 # such as ignoring autocorrelation or a units slip.
 SE_RATIO_BOUNDS = (1 / 3, 3)
@@ -81,8 +81,14 @@ def test_estimate_matches_table_7(estimates, key):
 def test_left_tail_is_higher_and_heavier(estimates):
     """Page 39: 'Not only is the left tail under the Q distribution at a higher
     level, it also decays at a slower rate.'"""
-    assert estimates.loc[("left", "rate"), "estimate"] > estimates.loc[("right", "rate"), "estimate"]
-    assert estimates.loc[("left", "xi"), "estimate"] > estimates.loc[("right", "xi"), "estimate"]
+    assert (
+        estimates.loc[("left", "rate"), "estimate"]
+        > estimates.loc[("right", "rate"), "estimate"]
+    )
+    assert (
+        estimates.loc[("left", "xi"), "estimate"]
+        > estimates.loc[("right", "xi"), "estimate"]
+    )
 
 
 @pytest.mark.parametrize("key", list(PAPER_TABLE_7), ids=lambda k: "-".join(k))
