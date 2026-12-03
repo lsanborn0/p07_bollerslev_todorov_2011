@@ -47,7 +47,9 @@ notebook
 
 
 # Documentation/notebook rendering dependencies
-chartbook>=0.1.0
+# Pinned: 0.6.0 removed `chartbook build` (now `chartbook docs build`), so an
+# unpinned install silently breaks the site task in dodo.py.
+chartbook==0.6.0
 
 
 # WRDS data access

@@ -402,8 +402,8 @@ def task_build_chartbook_site():
 
     return {
         "actions": [
-            "chartbook build -f",
-        ],  # Use docs as build destination
+            "chartbook docs build -f",
+        ],  # Use docs as build destination (chartbook 0.6: `build` became `docs build`)
         "targets": sphinx_targets,
         "file_dep": file_dep,
         "task_dep": [
