@@ -48,10 +48,19 @@ the same sample.
 
 ### 4. Run
 
+Once per machine, tell ChartBook (0.6) that this folder's build is yours to run.
+Without it, the site step renders in a restricted mode and `chartbook run`
+refuses to run the build:
+```bash
+chartbook trust
+```
+
 Everything:
 ```bash
 doit
 ```
+(`chartbook run` does the same: it runs `doit`, the `build` script in
+`chartbook.toml`, then checks that every declared output was written.)
 Only Figure 1 and its data validation (pulls ~730k option rows from WRDS in
 about a minute on the first run):
 ```bash

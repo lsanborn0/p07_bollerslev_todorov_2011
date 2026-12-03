@@ -4,10 +4,11 @@ description = "Replication of 'Tails, Fears, and Risk Premia' by Bollerslev and 
 maintainer = "Landin Sanborn"
 contributors = ["Landin Sanborn"]
 os_compatibility = ["Windows", "Linux", "macOS"]
-build = """
-module load anaconda3/3.11.4 TeXLive/2023
-doit
-"""
+requires_chartbook = ">=0.6.0"
+
+[scripts]
+# `chartbook run` runs this; see README Quick Start for the environment.
+build = "doit"
 
 [notebooks]
 
