@@ -280,7 +280,8 @@ def test_table5_estimates_exceed_the_truth_and_left_tail_exceeds_right(table, na
     row = table.loc[name]
     assert row.lt_median > row.lt_true
     assert row.rt_median > row.rt_true
-    assert row.lt_median > 1.5 * row.rt_median  # the Q distribution is left skewed
+    # The paper: the left tail is two to three and a half times the right.
+    assert 2 <= row.lt_median / row.rt_median <= 3.5
     assert row.lt_true > 1.5 * row.rt_true
 
 

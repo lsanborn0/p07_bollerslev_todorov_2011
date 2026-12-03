@@ -42,13 +42,17 @@ Conventions and assumptions (the paper does not state all of these):
     tau = 15/252. With this, Model A reproduces the paper's medians 0.0496 and
     0.0238 exactly; mixing calendar-time pricing with business-time division does
     not.
-  * The true value of B-D uses E_P[sigma^2] = theta_p with the Q jump measure.
+  * The true value of B-D uses E_P[sigma^2] = theta_p, which the paper defines
+    as the P mean of sigma^2 (footnote 32). As tau -> 0 the Q expectation of
+    sigma_s^2 tends to sigma_t^2, whose average over days is theta_p. The jump
+    measure is the Q one.
   * The two Brownian motions (price and variance) are independent. The paper
     states no correlation.
   * Strikes: a fine grid of K/F in steps of 0.0125 that contains 0.9 and 1.1
     exactly, so interpolation of implied volatility is exact at those strikes.
-  * Our choice, not the paper's: the paper does not say how it computed the
-    option prices. We use Fourier inversion (Lewis, 2001) of the characteristic
+  * Our choice: the paper does not describe how it computed the option prices
+    (its acknowledgments thank Nicola Fusari for the "option pricing codes" used
+    in the simulations). We use Fourier inversion (Lewis, 2001) of the characteristic
     function exp(A(tau) + B(tau) sigma^2), which exists in closed form for B-D
     because the jump intensity is linear in the variance. The test file checks the
     prices against the Merton closed form, a numerical ODE solution and a
@@ -413,6 +417,12 @@ def table5(n_days=N_DAYS, seed=SEED):
     return pd.DataFrame.from_dict(rows, orient="index").rename_axis("model")
 
 
+MODEL_A_NOTE = (
+    "Model A has constant variance, so every day's estimate is identical and "
+    "its MAD is exactly zero (paper, footnote 48)."
+)
+
+
 def to_latex(table):
     def fmt(x):
         return "--" if pd.isna(x) else f"{x:.4f}"
@@ -427,7 +437,11 @@ def to_latex(table):
     for name, r in table.iterrows():
         cells = [r.lt_true, r.lt_median, r.lt_mad, r.rt_true, r.rt_median, r.rt_mad]
         lines.append(f"Model {name} & " + " & ".join(fmt(c) for c in cells) + r" \\")
-    lines += [r"\hline", r"\end{tabular}"]
+    lines += [
+        r"\hline",
+        rf"\multicolumn{{7}}{{l}}{{\footnotesize {MODEL_A_NOTE}}} \\",
+        r"\end{tabular}",
+    ]
     return "\n".join(lines) + "\n"
 
 
