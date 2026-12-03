@@ -57,6 +57,11 @@ about a minute on the first run):
 ```bash
 doit figure1 validate_options
 ```
+Only Table 7 and its data validation (reuses the cleaned options; the
+six-moneyness measures and the validation each take about three minutes):
+```bash
+doit table7 validate_q_tails
+```
 Only the SPY 5-minute bars from TAQ (one WRDS login, then one query per month
 from September 2003 to December 2008; an interrupted pull resumes where it
 stopped):
@@ -154,6 +159,111 @@ Known differences from the paper:
   but 7 to the Friday settlement; counting the 8 days to settlement would roll
   it to April options and remove the spike. The paper does not say which it
   uses; we keep the literal reading (calendar days to expiration).
+
+## Table 7: Q tail parameters
+
+Pipeline (`doit table7 validate_q_tails`), starting from the cleaned options
+of Figure 1:
+
+| Step | File | Output |
+|---|---|---|
+| Daily RT^Q(k) and LT^Q(k) at the six moneyness levels | `src/q_tail_measures.py` | `_data/q_tail_measures.parquet` |
+| Tail integrals of the generalized Pareto tail model (Appendix A) | `src/tail_integrals.py` | (functions) |
+| Exactly identified GMM, standard errors, exhibits | `src/estimate_q_tails.py` | `_output/table7_q_tail_parameters.{csv,tex}`, `_output/table7_tail_means.{csv,tex}`, `_output/table7_tail_fit.{png,pdf}` |
+| Validate the six measures | `src/validate_q_tails.py` | `_data/q_tail_interpolation_check.parquet`, `_output/q_tail_checks.{csv,tex}`, `_output/q_tail_checks_by_year.{png,pdf}` |
+
+Method (Appendix A.2 of the working paper):
+
+- **Moments:** the sample means of LT^Q at K/F = 0.925, 0.9125 and 0.9 and of
+  RT^Q at K/F = 1.075, 1.0875 and 1.1, over January 1996 - June 2007
+  (`ESTIMATION_END_DATE`; 2,892 days). The six measures are built exactly as
+  Figure 1's, with the same functions; at K/F = 0.9 and 1.1 they equal
+  Figure 1's series.
+- **Model:** beyond moves of 7.5% (`tr+ = 0.075`, `tr- = 1/(1 - 0.075)`), each
+  jump tail is generalized Pareto with shape xi and scale sigma. The third
+  parameter, alpha * nu_bar(tr), is the average yearly rate of jumps larger
+  than 7.5% under Q (it is also the +-7.5% row of Table 1).
+  `src/tail_integrals.py` has the paper's closed forms for E[RT^Q(k)] and
+  E[LT^Q(k)] (page 39); the left tail uses the hypergeometric function 2F1.
+- **Estimation:** three moments and three parameters per tail, so the GMM is
+  exactly identified: the estimates make the model's means equal the sample
+  means. The two ratios of the means pin down xi and sigma, and the rate
+  follows from the first mean.
+- **Standard errors (our choice):** delta method with a Parzen-kernel
+  long-run covariance with 70 lags, because the daily measures are highly
+  persistent. The paper does not say how it computed Table 7's standard
+  errors; 70-lag Parzen is what it reports for its rank test on these daily
+  option measures (Table 4; Table 3 uses it for the realized P-side measures).
+
+Replication tests (`src/test_table7_replication.py`, tolerances fixed before
+the GMM was first run on the data). Standard errors in parentheses:
+
+| Parameter | Paper | Ours | Tolerance |
+|---|---|---|---|
+| xi- | 0.2581 (0.0282) | 0.2787 (0.0246) | ±0.0845 (3 s.e.) |
+| sigma- | 0.0497 (0.0021) | 0.0485 (0.0024) | ±0.0124 (25%) |
+| alpha- nu_bar-(1/(1-0.075)) | 0.9888 (0.0525) | 1.0446 (0.0885) | ±0.2472 (25%) |
+| xi+ | 0.0793 (0.0147) | 0.0914 (0.0193) | ±0.0441 (3 s.e.) |
+| sigma+ | 0.0238 (0.0010) | 0.0237 (0.0013) | ±0.0060 (25%) |
+| alpha+ nu_bar+(0.075) | 0.5551 (0.0443) | 0.5881 (0.0794) | ±0.1388 (25%) |
+
+Each estimate must be within 3 of the paper's standard errors or 25% of its
+value, whichever is wider; our standard errors must be within a factor of 3
+of the paper's; and, as the paper says, the left tail must be higher and
+heavier than the right (alpha- nu_bar- > alpha+ nu_bar+ and xi- > xi+). All
+pass, and every estimate is within 1.1 of the paper's standard errors. The
+unit tests (`src/test_tail_integrals.py`, `src/test_q_tails.py`) check the
+closed forms against numerical integration, check that Table 7's estimates
+reproduce the Q column of Table 1, and check the six measures and the GMM on
+synthetic data with known answers.
+
+Data validation (`src/test_validation_q_tails.py`, tolerances fixed before the
+first run; exhibits `_output/q_tail_checks.*` and `_output/q_tail_checks_by_year.*`).
+The checks cover all 3,272 trading days the pipeline builds (January 1996 -
+December 2008), not only Table 7's estimation window:
+
+- All six measures exist on every trading day.
+- The paper's interpolation step is accurate. Leaving out each quoted option
+  near the targets and pricing it from its two neighbours misses its mid
+  quote by a median of 0.25 (puts) and 0.31 (calls) half bid-ask spreads, so
+  the interpolation error is well inside the quotes' own spread (tolerance:
+  median at most 1).
+- At K/F = 0.9 and 1.1 the measures equal Figure 1's series exactly.
+- **Not met: no-arbitrage in strike.** We required each tail's three values to
+  be monotone in the strike on at least 99% of days and convex on at least
+  95%. They are monotone on 95.5% (puts) and 96.1% (calls) of days and convex
+  on 84.4% and 90.3%.
+  - Monotonicity: on 97% (puts) and 92% (calls) of the non-monotone days the
+    quoted mid prices are themselves out of order, and on 99% and 98% there
+    is still no arbitrage at the bid and ask. Deep out-of-the-money options
+    are quoted a few ticks wide, and a wider spread on a deeper strike can
+    lift its mid above a shallower strike's.
+  - Convexity: on about half of the non-convex days (53% puts, 55% calls) the
+    mids are out of order; the rest comes from noisy mids and the kinks of
+    the piecewise-linear vol interpolation. We did not test butterfly
+    arbitrage at the bid and ask.
+  - For puts, violations cluster in the calm years 2004-2006, with convexity
+    violations also high in 1996-1998; for calls, in 2004-2007.
+
+  The paper's measures come from the same mid quotes. We kept the tolerances
+  and mark these four tests as expected failures (`xfail`, strict, failing
+  only on the tolerance assertion), so they fail loudly if the data ever
+  starts passing or if anything else goes wrong.
+- **Right-tail coverage:** quotes reach beyond K/F = 1.075, 1.0875 and 1.1 on
+  72%, 59% and 47% of all days, and on 70%, 56% and 44% of the days in Table
+  7's window (left tail: 99-100%). On the other days the deepest call's
+  implied vol stands in (footnote 29), as in the paper; this is most common
+  in 1996 and 2005-2007. It also means the right-tail shape (xi+, sigma+)
+  rests partly on that proxy.
+
+Known differences from the paper:
+
+- **Level:** our six sample means are 5.5-8% above the means implied by
+  Table 7 (`_output/table7_tail_means.csv`), so our jump rates are about 6%
+  higher. The shape parameters depend only on how the means fall across
+  moneyness, and xi and sigma are within one of the paper's standard errors.
+- **Standard errors:** ours are 0.9 to 1.8 times the paper's; the paper does
+  not state its method (see above).
 
 ## SPY 5-minute bars from TAQ (P side)
 
