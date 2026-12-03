@@ -151,9 +151,14 @@ else:
 # Committed constants (never read from .env) so every machine pulls the same sample.
 # Paper's sample: 5-minute S&P futures from Jan 1990; OptionMetrics options from
 # Jan 1996 (pulls clip to 1996 automatically); both end in Dec 2008.
-# For the update, move END_DATE to the most recent available date.
+# END_DATE is the paper's end date; the post-paper update uses UPDATE_END_DATE instead.
 defaults["START_DATE"] = datetime.strptime("1990-01-01", "%Y-%m-%d")
 defaults["END_DATE"] = datetime.strptime("2008-12-31", "%Y-%m-%d")
+# First day of the TAQ millisecond product on WRDS (taqm_2003 starts here), so SPY
+# 5-minute bars cannot begin earlier.
+defaults["SPY_START_DATE"] = datetime.strptime("2003-09-10", "%Y-%m-%d")
+# End of the post-paper update window (SPY bars after END_DATE).
+defaults["UPDATE_END_DATE"] = datetime.strptime("2025-12-31", "%Y-%m-%d")
 # The paper estimates all P and Q parameters on data through June 2007 and treats
 # July 2007 - Dec 2008 as out-of-sample (shaded area in Figure 2).
 defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")

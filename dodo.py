@@ -88,6 +88,7 @@ def task_config():
 def task_pull():
     """Pull data from external sources"""
     from pull_optionmetrics import option_file_path, option_years
+    from pull_taq import taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
     yield {
@@ -112,6 +113,22 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py"],
         "targets": [DATA_DIR / "fred_vix.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS), replication window; resumes by month",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py"],
+        "targets": [taq_file_path(y, m) for y, m in taq_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy_update",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the paper's end date, through UPDATE_END_DATE",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py update"],
+        "targets": [taq_file_path(y, m) for y, m in update_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
         "clean": [],
     }
     yield {
@@ -216,6 +233,31 @@ def task_validate_options():
             OUTPUT_DIR / "option_coverage.pdf",
         ],
         "clean": True,
+    }
+
+
+def task_clean_taq():
+    """Complete the SPY 5-minute grid (fill empty bars, early-close days)"""
+    from pull_taq import taq_file_path, taq_months
+
+    return {
+        "actions": ["python ./src/clean_taq.py"],
+        "file_dep": [
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",
+            *[taq_file_path(y, m) for y, m in taq_months()],
+        ],
+        "targets": [DATA_DIR / "taq" / "spy_bars_5min.parquet"],
+        "clean": True,
+    }
+
+
+def task_test_taq():
+    """Run only the TAQ tests (unit tests, plus data tests when the bars are pulled)"""
+    return {
+        "actions": ["pytest ./src/test_taq.py"],
+        "uptodate": [False],
+        "verbosity": 2,
     }
 
 
