@@ -23,7 +23,7 @@ Bars
 Trade filters (applied in the SQL, since only bars are kept):
 - ``tr_corr = '00'``: regular trades that were never corrected or cancelled.
 - Sale conditions: only blank or ``@``, ``E``, ``F`` (regular, automatic execution,
-  intermarket sweep). This drops extended-hours (``T``), out-of-sequence (``Z``),
+  intermarket sweep), alone or combined (e.g. ``F E``). This drops extended-hours (``T``), out-of-sequence (``Z``),
   average-price (``B``), odd-lot and other special prints.
 
 Output: one parquet file per month, hive-partitioned,
@@ -60,7 +60,9 @@ BAR_SECONDS = 300
 SESSION_OPEN = "09:30:00"
 SESSION_CLOSE = "16:00:00"
 # Sale-condition codes kept (see module docstring). Blank/missing is also kept.
-KEPT_SALE_CONDITIONS = "@EF"
+# The trailing space matters: a trade with several conditions stores them space
+# separated (e.g. "F E"), and a pattern without the space silently drops those trades.
+KEPT_SALE_CONDITIONS = "@EF "
 
 BARS_DIR = DATA_DIR / "taq" / "bars"
 
@@ -127,14 +129,12 @@ def month_query(year, tables):
 
 def trade_tables(db, year, month, start_date, end_date):
     """Names of the daily trade tables (``ctm_YYYYMMDD``) in a month, clipped to the window."""
-    names = db.raw_sql(
-        f"""
+    names = db.raw_sql(f"""
         SELECT c.relname AS name
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'taqm_{year}'
           AND c.relname ~ '^ctm_{year}{month:02d}[0-9]{{2}}$'
-        """
-    )["name"]
+        """)["name"]
     days = pd.to_datetime(names.str[4:], format="%Y%m%d")
     keep = (days >= pd.Timestamp(start_date)) & (days <= pd.Timestamp(end_date))
     return sorted(names[keep])
@@ -149,10 +149,9 @@ def pull_month(year, month, db, start_date=SPY_START_DATE, end_date=END_DATE):
     df["timestamp"] = bins_to_timestamp(df["date"], df["bin"])
     df["n_trades"] = df["n_trades"].astype(int)
     df["close"] = df["close"].astype(float)
-    return (
-        df.sort_values("timestamp")
-        .reset_index(drop=True)[["date", "timestamp", "close", "n_trades"]]
-    )
+    return df.sort_values("timestamp").reset_index(drop=True)[
+        ["date", "timestamp", "close", "n_trades"]
+    ]
 
 
 def pull_months(months, db, start_date=SPY_START_DATE, end_date=END_DATE):

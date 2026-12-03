@@ -16,8 +16,8 @@ import pytest
 from clean_optionmetrics import trading_days
 from clean_taq import clean_bars, session_closes
 from pull_taq import (
-    SPY_START_DATE,
     END_DATE,
+    SPY_START_DATE,
     bins_to_timestamp,
     load_bars,
     month_query,
@@ -71,6 +71,8 @@ def test_month_query_joins_each_day_and_applies_trade_filters():
     assert "taqm_2004.ctm_20040316" in sql
     assert "sym_root = 'SPY' AND sym_suffix IS NULL" in sql
     assert "tr_corr = '00'" in sql
+    # Multi-condition trades are stored space separated ("F E"); the space must be allowed.
+    assert "~ '^[@EF ]*$'" in sql
     assert "time_m > '09:30:00' AND time_m <= '16:00:00'" in sql
 
 

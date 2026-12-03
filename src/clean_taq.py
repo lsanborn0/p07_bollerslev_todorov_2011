@@ -57,13 +57,17 @@ def clean_bars(bars):
 
     frames = []
     for day in days:
-        grid = pd.date_range(day + FIRST_BAR, closes[day], freq=BAR_FREQ, name="timestamp")
+        grid = pd.date_range(
+            day + FIRST_BAR, closes[day], freq=BAR_FREQ, name="timestamp"
+        )
         full = by_day[day].reindex(grid)
         full["close"] = full["close"].ffill().bfill()
         full["n_trades"] = full["n_trades"].fillna(0).astype(int)
         full["date"] = day
         frames.append(full.reset_index())
-    return pd.concat(frames, ignore_index=True)[["date", "timestamp", "close", "n_trades"]]
+    return pd.concat(frames, ignore_index=True)[
+        ["date", "timestamp", "close", "n_trades"]
+    ]
 
 
 if __name__ == "__main__":
