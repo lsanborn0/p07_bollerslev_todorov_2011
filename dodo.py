@@ -214,6 +214,66 @@ def task_figure1():
     }
 
 
+def task_q_tail_measures():
+    """Compute daily RT^Q(k) and LT^Q(k) at the six moneyness levels behind Table 7"""
+    return {
+        "actions": ["python ./src/q_tail_measures.py"],
+        "file_dep": [
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            DATA_DIR / "spx_options_clean.parquet",
+        ],
+        "targets": [DATA_DIR / "q_tail_measures.parquet"],
+        "clean": True,
+    }
+
+
+def task_table7():
+    """Estimate the Q tail parameters by exactly identified GMM (Table 7)"""
+    return {
+        "actions": ["python ./src/estimate_q_tails.py"],
+        "file_dep": [
+            "./src/estimate_q_tails.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
+            DATA_DIR / "q_tail_measures.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.tex",
+            OUTPUT_DIR / "table7_tail_means.csv",
+            OUTPUT_DIR / "table7_tail_means.tex",
+            OUTPUT_DIR / "table7_tail_fit.png",
+            OUTPUT_DIR / "table7_tail_fit.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_q_tails():
+    """Data-validation exhibits for Table 7's inputs: no-arbitrage, interpolation, quote coverage"""
+    return {
+        "actions": ["python ./src/validate_q_tails.py"],
+        "file_dep": [
+            "./src/validate_q_tails.py",
+            "./src/test_validation_q_tails.py",  # the tolerances shown in the table
+            "./src/q_tail_measures.py",
+            DATA_DIR / "q_tail_measures.parquet",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "risk_neutral_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "q_tail_interpolation_check.parquet",
+            OUTPUT_DIR / "q_tail_checks.csv",
+            OUTPUT_DIR / "q_tail_checks.tex",
+            OUTPUT_DIR / "q_tail_checks_by_year.png",
+            OUTPUT_DIR / "q_tail_checks_by_year.pdf",
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_options():
     """Data-validation exhibits: our implied vol vs. the VIX, and option coverage"""
     return {
