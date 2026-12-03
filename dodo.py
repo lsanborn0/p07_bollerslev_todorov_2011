@@ -197,6 +197,22 @@ def task_figure1():
     }
 
 
+def task_table5():
+    """Monte Carlo for the risk-neutral tail estimator (Table V)"""
+    return {
+        "actions": ["python ./src/table5_monte_carlo.py"],
+        "file_dep": [
+            "./src/table5_monte_carlo.py",
+            "./src/risk_neutral_measures.py",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table5.tex",
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_options():
     """Data-validation exhibits: our implied vol vs. the VIX, and option coverage"""
     return {
