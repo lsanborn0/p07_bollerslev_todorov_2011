@@ -336,3 +336,35 @@ To update the requirements file after adding new packages:
 pip freeze > requirements.txt
 ```
 
+
+## Deviations from the paper
+
+Every place we depart from, or have to interpret, Bollerslev and Todorov (2011).
+The LaTeX report draws on this section. **Add a row when you make a choice that
+differs from the paper.** Page and equation references are to the published
+version (*Journal of Finance* 66(6), 2011); exhibit numbers follow the course's
+working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
+
+| # | Item | Paper | Ours | Why | Affects | Ref |
+|---|---|---|---|---|---|---|
+| 1 | P-side sample and estimation window | 5-min futures Jan 1990–Dec 2008; P parameters estimated through Jun 2007 | SPY Sep 10, 2003–Dec 2008; P parameters (and TOD) estimated on the whole window (`P_ESTIMATION_START_DATE`, `P_ESTIMATION_END_DATE`) | WRDS Daily TAQ starts 2003-09-10; only 4 moves > 0.6% before Jul 2007, too few to fit a tail (instructor email, Dec 2) | Fig 2 has no clean out-of-sample period; Fig 6; Tables 1, A.I | p. 2180; App. A.1 |
+| 2 | High-frequency instrument | S&P 500 futures (Tick Data) | SPY ETF trades (TAQ) | No index futures on TAQ; Databento futures start 2010 | All P-side exhibits | Sec. IV.A |
+| 3 | Daily grid | 81 prices 8:35–15:15 CST | 81 bars 09:35–16:15 ET, last trade in each 5-min bar; SPY trades 15 min past the NYSE close | Same clock times; the last 3 bars are thin for SPY | Fig 6 end-of-day bars | p. 2180 |
+| 4 | TOD formula (A10) | Denominator printed without the truncation indicator and with an undefined upper limit `M` | Truncation in both numerator and denominator; `M` = n−1 = 80 | `M` appears nowhere else; NOI_i only puts the two in "the same units" if both are truncated; the threshold uses jump-free CV, so TOD must average 1 over continuous variation; the paper's own Fig A.1 averages 0.998 (digitized) | Fig 6; all jump thresholds | p. 2205 |
+| 5 | Δ_n | Δ_n = 1/n | n = 81 prices, Δ_n = 1/81 | Literal reading | Thresholds | p. 2205 |
+| 6 | Threshold on the first day | "use ᾱ" | α_{1,i} = ᾱ · sqrt(TOD_i) · Δ_n^0.49 (ᾱ already contains the 3) | Literal reading | First day only | p. 2206 |
+| 7 | Early-close days (14 in Sep 2003–Dec 2008) | Not discussed | Kept and flagged (`early_close`); measures on the bars they have; excluded from ᾱ and TOD; the next day's threshold uses CV_{t−1} scaled by ΣTOD / ΣTOD over the bars present | Measured values stay as measured; ᾱ and TOD are averages over full days; a half day's CV covers about half a day of variance, which would lower the next day's threshold and over-flag jumps. Dropping the days instead would make the next day's overnight return absorb the whole dropped day | P panel, thresholds | — |
+| 8 | 2005-06-01 | — | NYSE calendar has a 15:56 close, so the grid ends 16:10 (80 bars); treated as an early close | Calendar data | One day | — |
+| 9 | Overnight return and SPY dividends | (p_{t+π} − p_t) on futures (no dividend drop) | log(P_09:35 + D_t) − log(P_last, t−1), with D_t the CRSP ex-date dividend | SPY drops by its dividend (~0.4–0.5%) on ~4 ex-dates a year, about the size of a typical overnight move | HAR-VAR input; π | App. C |
+| 10 | Empty 5-min bars | — | Previous close carried forward (zero return); `n_trades = 0` marks them | Last-price interpolation | Thin late bars | `clean_taq.py` |
+| 11 | Figure 1 implied vols | OptionMetrics IVs | Backed out of mid quotes with our forward and maturity | Vendor IVs use different inputs; see Figure 1 section | Fig 1 | Sec. IV.B |
+| 12 | Figure 1 day count | 3,237 days | 3,272 days | Likely OptionMetrics vintage; within the ±2% tolerance | Fig 1 | p. 2181 |
+| 13 | Mar 14, 2008 spike | LT^Q ≈ 10 | ≈ 15 | 8-day rule read as calendar days to expiration (literal) | Fig 1 | fn. 28 |
+| 14 | QV^Q at K_0 | — | Put/call average via put-call parity | Only OTM quotes kept | Fig 1 | — |
+| 15 | Zero curve on bond holidays | — | Previous day's curve | OptionMetrics gaps | Fig 1 | — |
+
+Not a deviation, but worth knowing: (A10) uses one truncation level for every
+bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
+and TOD at the open and close is biased slightly down. We replicate the
+estimator as printed (apart from row 4).
+

@@ -1,21 +1,17 @@
 """
 Data validation for the P panel: checks against facts we did not compute.
 
-1. Large-move counts. The instructor independently counted SPY 5-minute returns
-   larger than 0.6% in absolute value (the paper's tail cutoff): 4 from September
-   2003 to June 2007 and 548 from July 2007 to December 2008 (email, Dec 2 2026).
-2. CRSP. Our TAQ close-to-close SPY returns, measured at the NYSE close, against
-   CRSP's daily SPY price return (``retx``), an independent record of the same
-   moves. Differences come from the last trade at or before the close vs. the
-   official closing price.
+Large-move counts: the instructor independently counted SPY 5-minute returns
+larger than 0.6% in absolute value (the paper's tail cutoff): 4 from September
+2003 to June 2007 and 548 from July 2007 to December 2008 (email, Dec 2 2026).
+The bars themselves are validated against the SPX index in ``test_taq.py``.
 
 Tolerances were fixed, and committed, before these tests were first run on our
-data (see docs_src/site/deviations.md). The tests skip when the data are missing.
+data. The tests skip when the P panel has not been built.
 """
 
 from datetime import date
 
-import numpy as np
 import polars as pl
 import pytest
 
@@ -27,10 +23,6 @@ PRE_CRISIS = (date(2003, 9, 10), date(2007, 6, 30))
 PRE_CRISIS_MAX_COUNT = 10  # instructor's count: 4
 CRISIS = (date(2007, 7, 1), date(2008, 12, 31))
 CRISIS_COUNT_RANGE = (493, 603)  # instructor's count: 548, +-10%
-MIN_CRSP_CORRELATION = 0.99
-MAX_MEDIAN_ABS_DIFF = 0.0005  # 5 bp
-LARGE_DIFF = 0.005  # 50 bp
-MAX_SHARE_LARGE_DIFF = 0.01
 
 
 @pytest.fixture(scope="module")
@@ -69,26 +61,3 @@ def test_large_move_count_in_the_crisis_matches_the_independent_count(
 ):
     lo, hi = CRISIS_COUNT_RANGE
     assert lo <= count_large_moves(increments, CRISIS) <= hi
-
-
-@pytest.fixture(scope="module")
-def taq_vs_crsp() -> pl.DataFrame:
-    """
-    Daily SPY price returns from TAQ (at the NYSE close) and from CRSP, side by side.
-
-    Returns (pl.DataFrame): date, r_taq, r_crsp.
-    """
-    from validate_p_panel import taq_and_crsp_daily_returns
-
-    try:
-        return taq_and_crsp_daily_returns()
-    except FileNotFoundError as err:
-        pytest.skip(f"data missing ({err}); run `doit clean_taq pull:crsp_spy`")
-
-
-def test_taq_daily_returns_track_crsp(taq_vs_crsp: pl.DataFrame):
-    diff = (taq_vs_crsp["r_taq"] - taq_vs_crsp["r_crsp"]).abs().to_numpy()
-    corr = np.corrcoef(taq_vs_crsp["r_taq"], taq_vs_crsp["r_crsp"])[0, 1]
-    assert corr >= MIN_CRSP_CORRELATION
-    assert np.median(diff) <= MAX_MEDIAN_ABS_DIFF
-    assert (diff > LARGE_DIFF).mean() <= MAX_SHARE_LARGE_DIFF

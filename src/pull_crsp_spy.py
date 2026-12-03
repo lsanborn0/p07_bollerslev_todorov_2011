@@ -1,13 +1,9 @@
 """
 Pull daily CRSP records for SPY (permno 84398) from WRDS.
 
-Two uses on the physical-measure (P) side:
-
-- Dividends: SPY's price drops by its dividend on each ex-date (about four a
-  year), which the paper's index futures do not. ``realized_measures`` adds the
-  dividend back to that day's overnight return.
-- Validation: CRSP's daily SPY price return (``retx``) is an independent record
-  of the same close-to-close moves our TAQ bars imply (``validate_p_panel``).
+Used for dividends on the physical-measure (P) side: SPY's price drops by its
+dividend on each ex-date (about four a year), which the paper's index futures do
+not. ``realized_measures`` adds the dividend back to that day's overnight return.
 
 Source: ``crsp.dsf_v2``, the CRSP daily stock file in the CIZ (2.0) format, for
 SPY_START_DATE to UPDATE_END_DATE. Columns are renamed to short names:
