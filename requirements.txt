@@ -21,7 +21,7 @@ exchange-calendars==4.13.4  # holiday data behind pandas-market-calendars
 pandas==2.2.3
 paramiko>=3.5.0
 plotly>=5.24.1
-polars>=1.9.0
+polars==2.2.0  # P panel (realized_measures.py); verified on a fresh Python 3.12 install
 pyarrow==26.0.1
 pytest>=8.3.3
 python-decouple>=3.8

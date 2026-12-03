@@ -1,0 +1,22 @@
+"""
+Unit tests for turning CRSP daily SPY records into the dividend table the P panel uses.
+"""
+
+from datetime import date
+
+import pandas as pd
+
+from pull_crsp_spy import dividends_from_crsp
+
+
+def test_dividends_are_the_ex_dates_with_their_total_cash_amount():
+    crsp = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2005-03-17", "2005-03-18", "2005-12-16"]),
+            "orddivamt": [0.0, 0.467, 0.5],
+            "nonorddivamt": [0.0, 0.0, 0.1],
+        }
+    )
+    out = dividends_from_crsp(crsp)
+    assert out["date"].to_list() == [date(2005, 3, 18), date(2005, 12, 16)]
+    assert out["dividend"].to_list() == [0.467, 0.6]

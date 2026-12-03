@@ -162,6 +162,14 @@ defaults["UPDATE_END_DATE"] = datetime.strptime("2025-12-31", "%Y-%m-%d")
 # The paper estimates all P and Q parameters on data through June 2007 and treats
 # July 2007 - Dec 2008 as out-of-sample (shaded area in Figure 2).
 defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
+# P side (5-minute SPY) estimation window: our TAQ data start 2003-09-10, and only
+# 4 five-minute moves exceed the paper's 0.6% tail cutoff before July 2007, too few
+# to fit a tail. Per the instructor (Dec 2 email), the P parameters (and the
+# time-of-day factor) are estimated on the whole Sep 2003 - Dec 2008 overlap with
+# the paper's sample instead, so Figure 2 has no clean out-of-sample period.
+# See docs_src/site/deviations.md.
+defaults["P_ESTIMATION_START_DATE"] = defaults["SPY_START_DATE"]
+defaults["P_ESTIMATION_END_DATE"] = defaults["END_DATE"]
 
 
 ## File paths
