@@ -13,7 +13,7 @@ paper version linked from the course site.
 
 - **Python 3.12.** Use 3.12 specifically: pandas 2.2 crashes on Python 3.14
   (segmentation fault when reading dates), and CI tests against 3.12.
-- **A WRDS account with OptionMetrics access.** The first time you connect,
+- **A WRDS account with OptionMetrics and TAQ access.** The first time you connect,
   the `wrds` package asks for your password and offers to save it to
   `~/.pgpass`; say yes so `doit` can run unattended afterwards.
 - **LaTeX** (only for compiling the report): TeX Live
@@ -43,7 +43,8 @@ cp .env.example .env
 Then edit `.env` and set `WRDS_USERNAME` to your WRDS username. `.env` is
 git-ignored; never commit it. Sample dates are *not* in `.env`: they are
 committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
-`ESTIMATION_END_DATE`) so everyone builds the same sample.
+`ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE`) so everyone builds
+the same sample.
 
 ### 4. Run
 
@@ -56,6 +57,15 @@ about a minute on the first run):
 ```bash
 doit figure1 validate_options
 ```
+Only the SPY 5-minute bars from TAQ (one WRDS login, then one query per month
+from September 2003 to December 2008; an interrupted pull resumes where it
+stopped):
+```bash
+doit pull:taq_spy clean_taq
+```
+Plain `doit` also pulls the TAQ months after `END_DATE`, through
+`UPDATE_END_DATE`.
+
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
 
@@ -144,6 +154,52 @@ Known differences from the paper:
   but 7 to the Friday settlement; counting the 8 days to settlement would roll
   it to April options and remove the spike. The paper does not say which it
   uses; we keep the literal reading (calendar days to expiration).
+
+## SPY 5-minute bars from TAQ (P side)
+
+Pipeline (`doit pull:taq_spy clean_taq`):
+
+| Step | File | Output |
+|---|---|---|
+| Pull SPY 5-minute bars from WRDS TAQ (one query per month, aggregated on the server) | `src/pull_taq.py` | `_data/taq/bars/year=YYYY/month=MM/bars.parquet` |
+| Complete the 5-minute grid (fill empty bars, early-close days) | `src/clean_taq.py` | `_data/taq/spy_bars_5min.parquet` |
+
+The paper uses 5-minute S&P 500 futures prices from Tick Data (Section 4.1).
+TAQ has no index futures, so SPY trades stand in for them. The WRDS
+millisecond TAQ tables (`taqm_YYYY.ctm_YYYYMMDD`) start on 2003-09-10
+(`SPY_START_DATE` in `src/settings.py`), so the bars cover 2003-09-10 to
+`END_DATE`.
+
+Implementation choices:
+
+- **Session:** trades after 09:30:00 and at or before 16:15:00 ET. Bar t
+  covers (t - 5 min, t] and is stamped with its end time, so a full day has
+  81 bars (09:35-16:15 ET, the paper's "81 prices per day" from 8:35 to 15:15
+  CST) and an early-close day 45 (to 13:15 ET). SPY trades for 15 minutes
+  after the NYSE close, so the last bars include the closing auction print.
+- **Trade filters (in the SQL):** `tr_corr = '00'` (never corrected or
+  cancelled), and every sale condition on a trade must be blank, `@`, `E`,
+  `F` or `6` (closing auction). Extended-hours, out-of-sequence, odd-lot and
+  average-price trades are dropped.
+- **Empty bars:** filled with the previous bar's close; `n_trades = 0` marks
+  them.
+- **Resuming:** a month whose file exists is skipped, so an interrupted pull
+  can simply be rerun. Delete a month's file to re-pull it (e.g. after
+  changing the query).
+- **Update:** `doit pull:taq_spy_update` pulls the months after `END_DATE`
+  through `UPDATE_END_DATE`.
+
+Tests (`pytest src/test_taq.py`, or `doit test_taq`): unit tests always run;
+data tests run once the bars are pulled. They check that every month and
+every NYSE trading day is present, that bars lie on the 5-minute grid inside
+the session with the bar count the NYSE calendar implies (81 on full days, 45
+on early closes), that no 5-minute return exceeds 5%, that SPY x 10 stays
+within 0.5% (median) and 2% (maximum) of the SPX close, compared at the NYSE
+close (needs `doit pull:optionmetrics_spx`), and that realized variance on
+2008-10-13 is at least 5 times the median day.
+
+Known item: the NYSE calendar has a 15:56 close on 2005-06-01, so that day's
+grid ends at 16:10 (80 bars) and its last traded bar (16:15) is dropped.
 
 
 ### Other commands
