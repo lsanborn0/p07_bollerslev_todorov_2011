@@ -13,18 +13,30 @@ the hundreds of thousands of SPY trades a day.
 
 Bars
 ----
-- Regular session only: trades after 09:30:00 and at or before 16:00:00 ET.
-- Bar ``t`` covers (t - 5 min, t] and is stamped with its end time, 09:35 to 16:00,
-  so a full day has 78 bars (77 intraday returns). The paper's grid starts at the
-  first 5-minute price after the open in the same way (8:35 CST = 9:35 ET).
+- Trades after 09:30:00 and at or before 16:15:00 ET. SPY keeps trading for 15
+  minutes after the 16:00 NYSE close, which is the 15:15 CST end of the paper's
+  futures day, and this window includes the closing auction print.
+- Bar ``t`` covers (t - 5 min, t] and is stamped with its end time, 09:35 to 16:15,
+  so a full day has 81 bars, the paper's "81 prices per day" (8:35-15:15 CST =
+  9:35-16:15 ET). The grid starts at the first 5-minute price after the open in
+  the same way. The 16:05-16:15 bars are thin (tens to hundreds of trades).
 - ``close`` is the last trade in the bar; ``n_trades`` is the number of trades.
 - Bars with no trades are absent here. The cleaning step fills them.
 
 Trade filters (applied in the SQL, since only bars are kept):
 - ``tr_corr = '00'``: regular trades that were never corrected or cancelled.
-- Sale conditions: only blank or ``@``, ``E``, ``F`` (regular, automatic execution,
-  intermarket sweep), alone or combined (e.g. ``F E``). This drops extended-hours (``T``), out-of-sequence (``Z``),
-  average-price (``B``), odd-lot and other special prints.
+- Sale conditions (``tr_scond``): keep a trade only if every code on it is blank,
+  ``@``, ``E``, ``F`` or ``6``. A trade can carry up to four codes, stored space separated
+  (e.g. ``F E``). Meanings follow the NYSE Daily TAQ spec; the tape that reported the
+  trade decides which list applies: blank/``@`` regular trade (CTA/UTP), ``E``
+  automatic execution (CTA; a placeholder in UTP), ``F`` intermarket sweep (both),
+  ``6`` closing trade/print from the exchange's closing auction (both).
+  Everything else is dropped, e.g. extended-hours ``T``/``U``, out-of-sequence ``Z``,
+  odd-lot ``I``, average-price ``B`` (CTA) / ``W`` (UTP), bunched ``B`` (UTP),
+  price-variation ``H``, and the official open/close price records (``O``, ``Q``,
+  ``M``). The closing-auction trade (``6``) is kept on purpose, so the closing
+  auction print enters the bars; ``M`` is not, because it may be a price record
+  without trade size (not verified).
 
 Output: one parquet file per month, hive-partitioned,
 ``_data/taq/bars/year=YYYY/month=MM/bars.parquet``, with columns
@@ -58,11 +70,11 @@ UPDATE_END_DATE = config("UPDATE_END_DATE")
 SYMBOL = "SPY"
 BAR_SECONDS = 300
 SESSION_OPEN = "09:30:00"
-SESSION_CLOSE = "16:00:00"
+SESSION_CLOSE = "16:15:00"  # 15:15 CST, the paper's last price of the day
 # Sale-condition codes kept (see module docstring). Blank/missing is also kept.
 # The trailing space matters: a trade with several conditions stores them space
 # separated (e.g. "F E"), and a pattern without the space silently drops those trades.
-KEPT_SALE_CONDITIONS = "@EF "
+KEPT_SALE_CONDITIONS = "@EF6 "
 
 BARS_DIR = DATA_DIR / "taq" / "bars"
 

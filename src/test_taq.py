@@ -14,7 +14,7 @@ import pandas as pd
 import pytest
 
 from clean_optionmetrics import trading_days
-from clean_taq import clean_bars, session_closes
+from clean_taq import clean_bars, last_bar_times, session_closes
 from pull_taq import (
     END_DATE,
     SPY_START_DATE,
@@ -29,7 +29,8 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 
 ## Tolerances (fixed in advance)
-FULL_DAY_BARS = 78  # 09:35 ... 16:00
+FULL_DAY_BARS = 81  # 09:35 ... 16:15, the paper's 81 prices per day
+EARLY_CLOSE_BARS = 45  # 09:35 ... 13:15
 # SPY trades at roughly SPX/10; fees, accrued dividends and ex-dividend days keep the
 # ratio within a fraction of a percent.
 MEDIAN_SPY_SPX_DEVIATION = 0.005
@@ -60,9 +61,9 @@ def test_taq_file_path_is_hive_partitioned():
 
 def test_bins_to_timestamp_converts_bar_end_times():
     date = pd.Series(pd.to_datetime(["2004-03-16", "2004-03-16"]))
-    bins = pd.Series([115, 192])  # 09:35 and 16:00
+    bins = pd.Series([115, 195])  # 09:35 and 16:15
     out = bins_to_timestamp(date, bins)
-    assert out.dt.strftime("%H:%M").tolist() == ["09:35", "16:00"]
+    assert out.dt.strftime("%H:%M").tolist() == ["09:35", "16:15"]
 
 
 def test_month_query_joins_each_day_and_applies_trade_filters():
@@ -72,13 +73,19 @@ def test_month_query_joins_each_day_and_applies_trade_filters():
     assert "sym_root = 'SPY' AND sym_suffix IS NULL" in sql
     assert "tr_corr = '00'" in sql
     # Multi-condition trades are stored space separated ("F E"); the space must be allowed.
-    assert "~ '^[@EF ]*$'" in sql
-    assert "time_m > '09:30:00' AND time_m <= '16:00:00'" in sql
+    # The closing-auction trade (code 6) is kept; the official close record (M) is not.
+    assert "~ '^[@EF6 ]*$'" in sql
+    assert "time_m > '09:30:00' AND time_m <= '16:15:00'" in sql
 
 
 def test_session_closes_flags_early_close_day():
     closes = session_closes(pd.to_datetime(["2003-11-26", "2003-11-28"]))
     assert [c.strftime("%H:%M") for c in closes] == ["16:00", "13:00"]
+
+
+def test_last_bar_times_are_15_minutes_after_the_close():
+    times = last_bar_times(pd.to_datetime(["2003-11-26", "2003-11-28"]))
+    assert [t.strftime("%H:%M") for t in times] == ["16:15", "13:15"]
 
 
 def _bars(day, times, closes, n_trades=None):
@@ -95,7 +102,7 @@ def _bars(day, times, closes, n_trades=None):
 
 def test_clean_bars_fills_empty_bars_with_last_close():
     # Bars at 09:40 and 09:50 only, so 09:35 is empty at the start and 09:45 mid-day.
-    bars = _bars("2004-03-16", ["09:40", "09:50", "16:00"], [100.0, 101.0, 102.0])
+    bars = _bars("2004-03-16", ["09:40", "09:50", "16:15"], [100.0, 101.0, 102.0])
     out = clean_bars(bars).set_index("timestamp")
     assert len(out) == FULL_DAY_BARS
     assert out.loc["2004-03-16 09:35", "close"] == 100.0  # takes first later close
@@ -105,12 +112,12 @@ def test_clean_bars_fills_empty_bars_with_last_close():
     assert out.loc["2004-03-16 09:50", "n_trades"] == 10
 
 
-def test_clean_bars_truncates_early_close_day_at_13_00():
-    # 2003-11-28 closes at 13:00; a 13:05 bar (ETFs trade a bit longer) is dropped.
-    bars = _bars("2003-11-28", ["09:35", "13:00", "13:05"], [50.0, 51.0, 99.0])
+def test_clean_bars_truncates_early_close_day_at_13_15():
+    # 2003-11-28 closes at 13:00, so the last bar is 13:15; a 13:20 bar is dropped.
+    bars = _bars("2003-11-28", ["09:35", "13:15", "13:20"], [50.0, 51.0, 99.0])
     out = clean_bars(bars)
-    assert len(out) == 42
-    assert out["timestamp"].iloc[-1] == pd.Timestamp("2003-11-28 13:00")
+    assert len(out) == EARLY_CLOSE_BARS
+    assert out["timestamp"].iloc[-1] == pd.Timestamp("2003-11-28 13:15")
     assert 99.0 not in out["close"].values
 
 
@@ -147,7 +154,7 @@ def test_raw_bars_are_on_the_5_minute_grid_in_the_session(raw_bars):
     assert (ts.dt.minute % 5 == 0).all() and (ts.dt.second == 0).all()
     tod = ts - ts.dt.normalize()
     assert tod.min() >= pd.Timedelta(hours=9, minutes=35)
-    assert tod.max() <= pd.Timedelta(hours=16)
+    assert tod.max() <= pd.Timedelta(hours=16, minutes=15)
     assert (raw_bars["close"] > 0).all()
     assert (raw_bars["n_trades"] > 0).all()
 
@@ -161,7 +168,7 @@ def test_every_nyse_trading_day_has_bars(raw_bars):
 
 def test_clean_grid_has_full_and_early_close_bar_counts(clean):
     counts = clean.groupby("date").size()
-    closes = session_closes(counts.index)
+    closes = last_bar_times(counts.index)
     first = counts.index + pd.Timedelta(hours=9, minutes=35)
     expected = ((closes.values - first.values) / np.timedelta64(5, "m")).astype(int) + 1
     assert (counts.values == expected).all()
@@ -180,7 +187,10 @@ def test_spy_tracks_the_spx_index(clean):
     if not spx_path.exists():
         pytest.skip("SPX index not pulled; run `doit pull:optionmetrics_spx`")
     spx = load_spx_index().set_index("date")["close"]
-    spy_close = clean.groupby("date")["close"].last()
+    # SPX closes at the NYSE close, not 15 minutes later, so compare SPY at that bar.
+    closes = session_closes(pd.DatetimeIndex(clean["date"].unique()))
+    at_close = clean[clean["timestamp"].isin(closes.values)]
+    spy_close = at_close.set_index("date")["close"]
     ratio = (10 * spy_close / spx.reindex(spy_close.index)).dropna()
     dev = (ratio - 1).abs()
     assert len(dev) > 0.9 * len(spy_close)

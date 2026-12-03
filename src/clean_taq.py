@@ -3,11 +3,11 @@
 ``pull_taq`` keeps only bars that had at least one trade. The realized-measure
 calculations need a price at every grid time, so this step:
 
-1. builds the full grid for each day, 09:35 to the day's close (16:00 ET, or
-   13:00 ET on NYSE early-close days such as the day after Thanksgiving), which
-   is 78 bars on a full day;
-2. drops any bar after the day's close (ETFs trade a few minutes past 13:00 on
-   early-close days);
+1. builds the full grid for each day, 09:35 to 15 minutes after the NYSE close
+   (16:15 ET, or 13:15 ET on early-close days such as the day after Thanksgiving),
+   which is 81 bars on a full day and 45 on an early-close day. SPY trades for 15
+   minutes after the close, and 16:15 ET is 15:15 CST, the paper's last price;
+2. drops any bar after that last bar time;
 3. fills a bar with no trades with the previous bar's close (last-price
    interpolation) and sets its ``n_trades`` to 0. A bar empty at the start of
    the day takes the first later close.
@@ -28,6 +28,7 @@ DATA_DIR = Path(config("DATA_DIR"))
 CLEAN_PATH = DATA_DIR / "taq" / "spy_bars_5min.parquet"
 
 FIRST_BAR = pd.Timedelta(hours=9, minutes=35)
+AFTER_CLOSE = pd.Timedelta(minutes=15)  # SPY trades this long after the NYSE close
 BAR_FREQ = "5min"
 
 
@@ -48,11 +49,20 @@ def session_closes(dates):
     return close.reindex(dates)
 
 
+def last_bar_times(dates):
+    """Time of the last 5-minute bar on each date: the NYSE close plus 15 minutes.
+
+    >>> [t.strftime("%H:%M") for t in last_bar_times(pd.to_datetime(["2003-11-26", "2003-11-28"]))]
+    ['16:15', '13:15']
+    """
+    return session_closes(dates) + AFTER_CLOSE
+
+
 def clean_bars(bars):
     """Complete the 5-minute grid for every day in ``bars`` (see module docstring)."""
     bars = bars.sort_values("timestamp")
     days = pd.DatetimeIndex(sorted(bars["date"].unique()))
-    closes = session_closes(days)
+    closes = last_bar_times(days)
     by_day = {d: g.set_index("timestamp") for d, g in bars.groupby("date")}
 
     frames = []
