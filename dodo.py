@@ -132,6 +132,14 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "crsp_spy",
+        "doc": "Pull SPY's daily CRSP records from WRDS (dividends for the P panel's overnight returns)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_crsp_spy.py"],
+        "targets": [DATA_DIR / "crsp_spy_daily.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_crsp_spy.py"],
+        "clean": [],
+    }
+    yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
         "actions": [
@@ -321,6 +329,77 @@ def task_test_taq():
     }
 
 
+def task_p_panel():
+    """Build the P panel: 5-minute increments with jump thresholds, daily realized measures, TOD"""
+    return {
+        "actions": ["python ./src/realized_measures.py"],
+        "file_dep": [
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",
+            "./src/pull_crsp_spy.py",
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "taq" / "spy_bars_5min.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_p_panel():
+    """P-panel summary and validation exhibits: coverage, and 0.6% moves vs. the instructor's counts"""
+    outputs = [
+        "p_panel_summary.csv",
+        "p_panel_summary.tex",
+        "p_panel_coverage.png",
+        "p_panel_coverage.pdf",
+        "large_moves_06pct.csv",
+        "large_moves_06pct.tex",
+        "large_moves_06pct_monthly.csv",
+        "large_moves_06pct_monthly.png",
+        "large_moves_06pct_monthly.pdf",
+        "p_panel_validation_macros.tex",  # LaTeX macros for the report
+    ]
+    return {
+        "actions": ["python ./src/validate_p_panel.py"],
+        "file_dep": [
+            "./src/validate_p_panel.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+        ],
+        "targets": [OUTPUT_DIR / f for f in outputs],
+        "clean": True,
+    }
+
+
+def task_figure6():
+    """Plot Figure 6 (time-of-day factor) against the paper's digitized curve"""
+    return {
+        "actions": ["python ./src/plot_figure6.py"],
+        "file_dep": [
+            "./src/plot_figure6.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # the P estimation window in the legend
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+            MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure6_time_of_day.png",
+            OUTPUT_DIR / "figure6_time_of_day.pdf",
+            OUTPUT_DIR / "figure6_time_of_day.html",
+            OUTPUT_DIR / "figure6_summary.csv",
+            OUTPUT_DIR / "figure6_summary.tex",  # LaTeX macros for the report
+        ],
+        "clean": True,
+    }
+
+
 def task_summary_stats():
     """Generate summary statistics tables"""
     file_dep = ["./src/example_table.py"]
@@ -458,6 +537,8 @@ def task_build_chartbook_site():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
+        # Charts registered in chartbook.toml
+        OUTPUT_DIR / "figure6_time_of_day.html",
     ]
 
     return {
