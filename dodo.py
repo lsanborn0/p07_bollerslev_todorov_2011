@@ -225,6 +225,10 @@ def task_table5():
         "targets": [
             OUTPUT_DIR / "table5.csv",
             OUTPUT_DIR / "table5.tex",
+                    ],
+        "clean": True,
+    }
+    
 def task_q_tail_measures():
     """Compute daily RT^Q(k) and LT^Q(k) at the six moneyness levels behind Table 7"""
     return {
