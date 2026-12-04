@@ -464,7 +464,7 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 5 | Δ_n | Δ_n = 1/n | n = 81 prices, Δ_n = 1/81 | Literal reading | Thresholds | p. 2205 |
 | 6 | Threshold on the first day | "use ᾱ" | α_{1,i} = ᾱ · sqrt(TOD_i) · Δ_n^0.49 (ᾱ already contains the 3) | Literal reading | First day only | p. 2206 |
 | 7 | Early-close days (14 in Sep 2003–Dec 2008) | Not discussed | Kept and flagged (`early_close`); measures on the bars they have; excluded from ᾱ and TOD; the next day's threshold uses CV_{t−1} scaled by ΣTOD / ΣTOD over the bars present | Measured values stay as measured; ᾱ and TOD are averages over full days; a half day's CV covers about half a day of variance, which would lower the next day's threshold and over-flag jumps. Dropping the days instead would make the next day's overnight return absorb the whole dropped day | P panel, thresholds | — |
-| 8 | 2005-06-01 | — | NYSE calendar has a 15:56 close, so the grid ends 16:10 (80 bars); treated as an early close | Calendar data | One day | — |
+| 8 | 2005-06-01 | — | NYSE calendar has a 15:56 close, so the grid ends 16:10 (80 prices, 79 increments); treated as an early close | Calendar data | One day | — |
 | 9 | Overnight return and SPY dividends | (p_{t+π} − p_t) on futures (no dividend drop) | log(P_09:35 + D_t) − log(P_last, t−1), with D_t the CRSP ex-date dividend | SPY drops by its dividend (~0.4–0.5%) on ~4 ex-dates a year, about the size of a typical overnight move | HAR-VAR input; π | App. C |
 | 10 | Empty 5-min bars | — | Previous close carried forward (zero return); `n_trades = 0` marks them | Last-price interpolation | Thin late bars | `clean_taq.py` |
 | 11 | Figure 1 implied vols | OptionMetrics IVs | Backed out of mid quotes with our forward and maturity | Vendor IVs use different inputs; see Figure 1 section | Fig 1 | Sec. IV.B |
@@ -472,9 +472,17 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 13 | Mar 14, 2008 spike | LT^Q ≈ 10 | ≈ 15 | 8-day rule read as calendar days to expiration (literal) | Fig 1 | fn. 28 |
 | 14 | QV^Q at K_0 | — | Put/call average via put-call parity | Only OTM quotes kept | Fig 1 | — |
 | 15 | Zero curve on bond holidays | — | Previous day's curve | OptionMetrics gaps | Fig 1 | — |
+| 16 | Threshold after a day with no continuous variation | Not discussed | If CV_{t−1} = 0, the next day's threshold falls back to the first-day rule (row 6) | With CV_{t−1} = 0 the recursion would set every later α_{t,i} to 0 and flag every move as a jump. Never binds in Sep 2003–Dec 2008 (smallest daily CV ≈ 4e-6); a safeguard for the update sample | Thresholds (none in our sample) | p. 2206 |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
 and TOD at the open and close is biased slightly down. We replicate the
 estimator as printed (apart from row 4).
+
+Also not a deviation, but it matters for the P tail estimation: the paper takes
+the 0.6% tail cutoff to exceed the maximum threshold α_{t,i} (p. 2201), so every
+increment beyond 0.6% is a jump. In our sample this holds before July 2007 but
+not in the crisis, when α_{t,i} itself exceeds 0.6% on a large share of
+increments and most 0.6% moves fall below their threshold (see
+`_output/large_moves_06pct.csv` and `large_moves_06pct_monthly.png`).
 
