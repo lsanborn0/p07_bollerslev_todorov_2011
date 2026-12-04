@@ -14,6 +14,8 @@ from estimate_p_tails import estimate_p_tail_parameters, estimation_panel
 from p_tail_sensitivity import (
     RATE_FLOOR,
     gpd_share,
+    plot_by_window,
+    plot_by_window_html,
     plot_sensitivity,
     plot_sensitivity_html,
     sensitivity_grid,
@@ -132,8 +134,8 @@ def test_grid_fits_each_window_threshold_and_method() -> None:
 
 def test_intensity_beyond_10_percent_is_the_yearly_rate_times_the_gpd_share() -> None:
     """
-    The yearly intensity of falls beyond 10% is 252 (a + b mean CV) times the
-    fitted GPD's share of jumps beyond a 10% fall.
+    The yearly intensity of falls beyond 10% is 252 (a + b mean CV / (1 - pi)),
+    the full-day rate, times the fitted GPD's share of jumps beyond a 10% fall.
 
     Returns (None): asserts; fails the test otherwise.
     """
@@ -146,7 +148,8 @@ def test_intensity_beyond_10_percent_is_the_yearly_rate_times_the_gpd_share() ->
         daily, increments, "2004-01-01", "2009-12-31", standard_errors=False
     )
     p = est.set_index(["side", "parameter"])["estimate"]
-    rate = 252 * (p[("left", "a")] + p[("left", "b")] * est.attrs["mean_cv"])
+    full_day_cv = est.attrs["mean_cv"] / (1 - p[("both", "pi")])
+    rate = 252 * (p[("left", "a")] + p[("left", "b")] * full_day_cv)
     xi, sigma = p[("left", "xi")], p[("left", "sigma")]
     share = (1 + xi * (psi(0.10, "left") - np.exp(0.006)) / sigma) ** (-1 / xi)
     expected = rate * share
@@ -269,3 +272,105 @@ def test_interactive_figure_has_xi_rate_and_count_traces_per_method_and_tail() -
         assert shapes and all(10**low <= s.y1 <= 10**high for s in shapes)
         notes = [a for a in fig.layout.annotations if a.yref == name]
         assert all(low <= a.y <= high for a in notes)
+
+
+def test_window_figure_shows_xi_and_the_10_percent_rate_at_06_for_each_window() -> None:
+    """
+    At the paper's 0.6% cutoff, one row per window: xi (+-2 standard errors) and
+    the yearly rate of moves beyond 10% (log scale), per tail and method. A window
+    with too few moves to fit is still listed, and says so.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    daily, increments = simulated_panel()
+    grid = sensitivity_grid(daily, increments, WINDOWS, [0.005, 0.006])
+    fig = plot_by_window(grid)
+    xi_down, xi_up, rate_down, rate_up = fig.axes
+    assert [ax.get_xscale() for ax in fig.axes] == ["linear", "linear", "log", "log"]
+    at_06 = grid[grid["move"] == 0.006]
+    for ax in (xi_down, rate_down):  # the rows are shared; names on the left
+        assert [t.get_text() for t in ax.get_yticklabels()] == WINDOWS[
+            "window"
+        ].tolist()
+    for ax, column in [(xi_down, "xi_left"), (xi_up, "xi_right"),
+                       (rate_down, "intensity_left_10"),
+                       (rate_up, "intensity_right_10")]:  # fmt: skip
+        lines = data_lines(ax)
+        assert set(lines) == {"paper", "jump_conditioned"}
+        assert len({line.get_color() for line in lines.values()}) == 2
+        for method, line in lines.items():
+            fitted = at_06[at_06["method"] == method][column].dropna()
+            if column.startswith("intensity"):
+                fitted = fitted.clip(lower=RATE_FLOOR)
+            assert sorted(line.get_xdata()) == pytest.approx(sorted(fitted))
+    for ax in (xi_down, xi_up):
+        assert {c.get_gid() for c in ax.collections} >= {
+            "paper_se",
+            "jump_conditioned_se",
+        }
+        notes = " ".join(t.get_text() for t in ax.texts)
+        assert "too few" in notes  # the 100-day window cannot be fitted
+        assert "Paper" in notes
+
+
+def test_interactive_window_figure_has_xi_and_rate_per_method_and_tail() -> None:
+    """
+    The plotly version of the window figure: per method and tail, one xi trace
+    (with +-2 s.e. bars) and one rate trace (log axis spanning its points). Each
+    window is a row, first on top, with the two methods side by side in it; each
+    point sits at its own value (rates below RATE_FLOOR at the floor, as
+    triangles; xi never as a triangle); the paper's values are in the panel
+    titles, so no label covers a title.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    daily, increments = simulated_panel()
+    grid = sensitivity_grid(daily, increments, WINDOWS, [0.005, 0.006])
+    grid.loc[grid["method"] == "jump_conditioned", "xi_left"] -= 1  # xi < 0 here
+    grid.loc[grid["method"] == "jump_conditioned", "intensity_left_10"] = 1e-12
+    fig = plot_by_window_html(grid)
+    assert fig.layout.scattermode != "group"  # it shifts points along the value axis
+    data_traces = [t for t in fig.data if t.meta == "data"]
+    assert len(data_traces) == 2 * 2 * 2  # methods x tails x (xi, rate)
+    assert len({t.marker.color for t in data_traces}) == 2
+    at_06 = grid[np.isclose(grid["move"], 0.006)]
+    rows = {w: i for i, w in enumerate(WINDOWS["window"])}
+    for t in data_traces:
+        side = "left" if t.xaxis in ("x", "x3") else "right"
+        column = f"xi_{side}" if t.xaxis in ("x", "x2") else f"intensity_{side}_10"
+        cells = at_06[at_06["method"] == t.legendgroup].set_index("window")
+        expected = cells[column].reindex(WINDOWS["window"])
+        if column.startswith("intensity"):
+            expected = expected.clip(lower=RATE_FLOOR)
+        got = [np.nan if v is None else v for v in t.x]
+        assert got == pytest.approx(expected.tolist(), nan_ok=True)
+        positions = np.array(t.y) - np.array([rows[w] for w in WINDOWS["window"]])
+        assert np.allclose(positions, positions[0]) and positions[0] != 0
+        symbols = t.marker.symbol
+        symbols = [symbols] if isinstance(symbols, str) else list(symbols)
+        if column.startswith("xi"):
+            assert set(symbols) == {"circle"}
+            assert t.error_x.array is not None
+    offsets = {t.legendgroup: t.y[0] for t in data_traces}  # row 0's position
+    assert offsets["paper"] != offsets["jump_conditioned"]  # side by side
+    variant_rate = next(
+        t
+        for t in data_traces
+        if t.legendgroup == "jump_conditioned" and t.xaxis == "x3"
+    )
+    assert "triangle-left" in list(variant_rate.marker.symbol)
+    axis = fig.layout.yaxis
+    assert axis.autorange == "reversed"  # first window on top
+    assert list(axis.ticktext) == WINDOWS["window"].tolist()
+    assert list(axis.tickvals) == list(range(len(WINDOWS)))
+    titles = [a.text for a in fig.layout.annotations if a.yref == "paper"]
+    assert sum("paper" in title.lower() for title in titles) == 4
+    notes = " ".join(a.text for a in fig.layout.annotations)
+    assert "too few" in notes
+    for name in ("xaxis3", "xaxis4"):
+        axis = fig.layout[name]
+        assert axis.type == "log" and axis.exponentformat == "power"
+    for t in [t for t in data_traces if t.xaxis in ("x3", "x4")]:
+        axis = fig.layout[t.xaxis.replace("x", "xaxis")]
+        values = [v for v in t.x if v is not None]
+        assert all(axis.range[0] <= np.log10(v) <= axis.range[1] for v in values)

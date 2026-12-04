@@ -106,6 +106,33 @@ indicator and an undefined limit M (see the README's deviations section).
 """
 
 
+[dataframes.p_tail_sensitivity]
+name = "P tail estimates by window and cutoff"
+description = "The paper's P tail GMM (Table 6; JF Table A.I) re-fitted for every estimation window, cutoff (0.4%-1.4%) and method"
+sources = ["WRDS Daily TAQ (SPY trades)", "CRSP (SPY dividends)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data (estimates only)"
+pull_method = "src/p_tail_sensitivity.py"
+tags = ["P side", "Tail estimates", "Sensitivity", "Update"]
+path = "./_data/p_tail_sensitivity.parquet"
+docs = """
+One row per window, cutoff (`move`, a log move) and `method`: `paper` (every
+5-minute move beyond the cutoff, the paper's method) or `jump_conditioned` (only
+moves also beyond their jump threshold, our robustness check).
+
+- `n_left`, `n_right`: moves fitted in each tail.
+- `xi_*`, `se_xi_*`, `sigma_*`: the GPD tail index (with its GMM standard error) and scale.
+- `a_*`, `b_*`: the count equation; `mean_cv`: the window's mean daily CV (%^2).
+- `rate_*`: yearly rate of moves beyond the cutoff, per full day (README deviation 17).
+- `intensity_*_10`: yearly rate of moves beyond -10% / +10%, as in Table 1.
+
+Cells with fewer than 10 moves in a tail are left empty. Windows after 2008 use
+the update panel (README deviations 21-22).
+"""
+
+
 [charts]
 
 [charts.figure6_time_of_day]
@@ -135,3 +162,63 @@ The paper's curve was digitized from its figure
 after-hours trading, for SPY and for the paper's futures.
 """
 
+
+[charts.p_tail_sensitivity]
+name = "P tail estimates by cutoff, Sep 2003 - Dec 2008"
+description = "How the P tail index, the rate of 10% moves and the moves fitted change with the 0.6% cutoff, on our estimation window"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Requested by the course staff"]
+units = "Tail index xi; moves per year; number of moves"
+frequency = "One estimate per cutoff (0.4% to 1.4%)"
+observation_period = "Sep 2003 - Dec 2008 (the P estimation window)"
+path = "./_output/p_tail_sensitivity.html"
+docs = """
+The course staff asked to see how the tail estimates move with the window and
+with the paper's 0.6% cutoff. Top: the tail index xi of down and up moves, with
++-2 standard errors, against the paper's Table 6 values. Middle: the implied
+yearly rate of moves beyond -10% / +10%, against the paper's Table 1. Bottom:
+the number of moves each fit uses, which falls as the cutoff rises. Rates below
+1e-8 per year (0 for a bounded tail, xi < 0) are drawn at 1e-8.
+"""
+
+[charts.p_tail_sensitivity_full]
+name = "P tail estimates by cutoff, Sep 2003 - Dec 2025"
+description = "The same as the cutoff chart, on the whole sample including the update to 2025"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
+units = "Tail index xi; moves per year; number of moves"
+frequency = "One estimate per cutoff (0.4% to 1.4%)"
+observation_period = "Sep 2003 - Dec 2025"
+path = "./_output/p_tail_sensitivity_full.html"
+docs = """
+As the Sep 2003 - Dec 2008 cutoff chart, on the whole sample: the replication
+panel joined to the update panel (2009-2025), which adds the large moves of
+2009-2011, 2020 and 2025 to those of the 2008 crisis.
+"""
+
+[charts.p_tail_by_window]
+name = "P tail estimates by window, at the 0.6% cutoff"
+description = "The P tail index and the rate of 10% moves for each estimation window, before and after the paper's sample"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
+units = "Tail index xi; moves per year (log scale)"
+frequency = "One estimate per window"
+observation_period = "Sep 2003 - Dec 2025, in six windows"
+path = "./_output/p_tail_by_window.html"
+docs = """
+At the paper's 0.6% cutoff, one row per window: our estimation window (Sep 2003 -
+Dec 2008), the paper's pre-crisis period on our data (Sep 2003 - Jun 2007, too
+few moves to fit), the decade after the paper (2009-2019, including February
+2018), the years since 2020 (including March 2020 and August 2024), both
+together, and the whole sample. xi carries +-2 standard errors; the dash-dot
+lines are the paper's Table 6 xi and Table 1 rates.
+"""

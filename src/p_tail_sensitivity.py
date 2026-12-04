@@ -20,10 +20,17 @@ times the fitted GPD's share of them beyond 10%. Cells where either tail has
 fewer than MIN_FIT moves are left empty; those with fewer than MIN_RELIABLE are
 fitted but flagged.
 
-The figure shows xi against the truncation level for the first window (our
-estimation window), with the number of moves behind each fit; the intensities
-and the other windows are in the CSV. How the estimates move with the window is
-shown once the update panel (2009 onward) is built.
+Figures:
+
+- ``p_tail_sensitivity``: xi, the rate beyond 10% and the move counts against the
+  truncation level, for our estimation window (Sep 2003 - Dec 2008);
+- ``p_tail_sensitivity_full``: the same for the whole sample, Sep 2003 - Dec 2025;
+- ``p_tail_by_window``: xi and the rate beyond 10% at the paper's 0.6% level, by
+  window, before and after the paper's sample.
+
+Windows after 2008 use the update panel (realized_measures.py), whose jump
+thresholds alpha_{t,i} come from its own time-of-day factor and alpha-bar; this
+matters only for the jump-conditioned variant. Every cell is in the CSV.
 """
 
 from pathlib import Path
@@ -56,19 +63,23 @@ OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 SENSITIVITY_PATH = DATA_DIR / "p_tail_sensitivity.parquet"
 FIGURE_STEM = "p_tail_sensitivity"
 
-# The windows, in plotting order; the first (our estimation window) also gets the
-# +-2 s.e. band and the jump-conditioned line. TAQ starts on 2003-09-10; the
-# paper's P sample ends in June 2007. July 2007 - December 2008 alone is left out:
-# above a 0.7% level it gives the same fit as the full window, whose large moves
-# are nearly all in the crisis. Post-2008 windows are added once the update panel
-# is built.
+# The windows, in plotting order; the first is our estimation window, drawn in
+# p_tail_sensitivity. TAQ starts on 2003-09-10; the paper's P sample ends in June
+# 2007. July 2007 - December 2008 alone is left out: above a 0.7% level it gives
+# the same fit as Sep 2003 - Dec 2008, whose large moves are nearly all in the
+# crisis. After 2008: the decade to 2019 (incl. Feb 2018), the years from 2020
+# (incl. Mar 2020 and Aug 2024), both together, and the whole sample.
+FULL_WINDOW = "Sep 2003–Dec 2025"
 WINDOWS = pd.DataFrame(
     {
-        "window": ["Sep 2003–Dec 2008", "Sep 2003–Jun 2007"],
-        "start": pd.to_datetime(["2003-09-10", "2003-09-10"]),
-        "end": pd.to_datetime(["2008-12-31", "2007-06-30"]),
+        "window": ["Sep 2003–Dec 2008", "Sep 2003–Jun 2007", "Jan 2009–Dec 2019",
+                   "Jan 2020–Dec 2025", "Jan 2009–Dec 2025", FULL_WINDOW],
+        "start": pd.to_datetime(["2003-09-10", "2003-09-10", "2009-01-01",
+                                 "2020-01-01", "2009-01-01", "2003-09-10"]),
+        "end": pd.to_datetime(["2008-12-31", "2007-06-30", "2019-12-31",
+                               "2025-12-31", "2025-12-31", "2025-12-31"]),
     }
-)
+)  # fmt: skip
 
 SIDES = ("left", "right")
 METHODS = ("paper", "jump_conditioned")
@@ -429,6 +440,119 @@ def plot_sensitivity(grid: pd.DataFrame) -> plt.Figure:
     return fig
 
 
+def at_paper_cutoff(grid: pd.DataFrame, method: str) -> pd.DataFrame:
+    """
+    Every window's cell at the paper's 0.6% cutoff for one method, in window order.
+
+    Inputs:
+        grid (pd.DataFrame): the output of sensitivity_grid
+        method (str): "paper" or "jump_conditioned"
+
+    Returns (pd.DataFrame): one grid row per window, with row (its position, 0 = first).
+    """
+    windows = list(dict.fromkeys(grid["window"]))
+    cells = grid[np.isclose(grid["move"], PAPER_MOVE) & (grid["method"] == method)]
+    cells = cells.set_index("window").loc[windows].reset_index()
+    cells["row"] = np.arange(len(cells))
+    return cells
+
+
+# Vertical offset of each method's point within a window's row.
+METHOD_OFFSETS = {"paper": -0.14, "jump_conditioned": 0.14}
+
+
+def plot_window_panel(ax: plt.Axes, grid: pd.DataFrame, column: str,
+                      reference: float, reference_text: str) -> None:  # fmt: skip
+    """
+    One estimate at the paper's 0.6% cutoff, one row per window, per method. xi
+    gets +-2 standard error bars; a rate is drawn on a log scale, with rates below
+    RATE_FLOOR (0 for a bounded tail) as triangles at the floor. A window with
+    too few moves to fit says so.
+
+    Inputs:
+        ax (plt.Axes): the panel
+        grid (pd.DataFrame): the output of sensitivity_grid
+        column (str): xi_left, xi_right, intensity_left_10 or intensity_right_10
+        reference (float): the paper's value
+        reference_text (str): its label
+
+    Returns (None): draws on the panel in place.
+    """
+    is_rate = column.startswith("intensity")
+    for method in METHODS:
+        cells = at_paper_cutoff(grid, method)
+        fitted = cells.dropna(subset=[column])
+        y, color = fitted["row"] + METHOD_OFFSETS[method], METHOD_COLORS[method]
+        x = fitted[column].clip(lower=RATE_FLOOR) if is_rate else fitted[column]
+        if is_rate:
+            above = (fitted[column] >= RATE_FLOOR).tolist()
+            ax.plot(x, y, "o", color=color, markersize=5.5, markevery=above, gid=method)
+            below = [not a for a in above]
+            ax.scatter(x[below], y[below], marker="<", s=40, color=color, zorder=3)
+        else:
+            bars = ax.errorbar(x, y, xerr=2 * fitted[f"se_{column}"], fmt="none",
+                               ecolor=color, elinewidth=1.3, capsize=3)  # fmt: skip
+            bars.lines[2][0].set_gid(f"{method}_se")
+            ax.plot(x, y, "o", color=color, markersize=5.5, gid=method)
+    cells = at_paper_cutoff(grid, "paper")
+    if not is_rate:
+        for row in cells.loc[cells[column].isna(), "row"]:
+            ax.annotate("too few moves to fit", (0.02, row), xycoords=("axes fraction", "data"),
+                        va="center", fontsize=8, color=TEXT_SECONDARY)  # fmt: skip
+    ax.axvline(
+        reference, color=TEXT_SECONDARY, linestyle=PAPER_VALUE_STYLE, linewidth=1
+    )
+    ax.annotate(reference_text, (reference, 1), xycoords=("data", "axes fraction"),
+                xytext=(3, -3), textcoords="offset points", ha="left", va="top",
+                fontsize=8, bbox=LABEL_BOX, color=TEXT_SECONDARY)  # fmt: skip
+    if is_rate:
+        ax.set_xscale("log")
+    ax.set_yticks(cells["row"], cells["window"])
+    ax.set_ylim(len(cells) - 0.5, -0.8)  # first window on top; room for the label
+    style_axis(ax)
+
+
+def plot_by_window(grid: pd.DataFrame) -> plt.Figure:
+    """
+    The P tail estimates by window at the paper's 0.6% cutoff: xi (+-2 standard
+    errors) and the yearly rate of moves beyond 10%, per tail and method.
+
+    Inputs:
+        grid (pd.DataFrame): the output of sensitivity_grid
+
+    Returns (plt.Figure): 2 x 2 panels (xi; rate beyond 10%) x (down; up moves).
+    """
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7.2), sharey=True)
+    noun = {"left": "falls", "right": "rises"}
+    for col, (side, name) in enumerate(TAILS):
+        xi = PAPER_TAILS[side]["xi"]
+        rate = PAPER_INTENSITY_10[side]
+        plot_window_panel(axes[0, col], grid, f"xi_{side}", xi, f"Paper: ξ = {xi:.2f}")
+        plot_window_panel(axes[1, col], grid, f"intensity_{side}_10", rate,
+                          f"Paper: {rate:g}")  # fmt: skip
+        axes[0, col].set_title(
+            f"{name}: tail index ξ (higher = fatter tail)", fontsize=10
+        )
+        axes[1, col].set_title(f"Expected {noun[side]} of more than 10% per year (log)",
+                               fontsize=10)  # fmt: skip
+    fig.suptitle("P tail estimates by window, at the paper's 0.6% cutoff", fontsize=12)
+    handles = [
+        Line2D([], [], color=METHOD_COLORS[m], marker="o", markersize=5.5,
+               linestyle="", label=METHOD_LABELS[m])
+        for m in METHODS
+    ] + [
+        Line2D([], [], color=TEXT_SECONDARY, marker="|", markersize=11, linestyle="",
+               label="±2 standard errors of ξ"),
+        Line2D([], [], color=TEXT_SECONDARY, marker="<", linestyle="",
+               label=FLOOR_LABEL),
+        Line2D([], [], color=TEXT_SECONDARY, linestyle=PAPER_VALUE_STYLE,
+               label=PAPER_VALUE_LABEL),
+    ]  # fmt: skip
+    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    return fig
+
+
 def axis_suffix(row: int, col: int) -> str:
     """
     The suffix plotly gives a 2-column subplot's axes: "" for the first panel, then
@@ -624,17 +748,118 @@ def plot_sensitivity_html(grid: pd.DataFrame) -> go.Figure:
     return fig
 
 
-if __name__ == "__main__":
-    from realized_measures import load_p_panel
+def plot_by_window_html(grid: pd.DataFrame) -> go.Figure:
+    """
+    Interactive version of plot_by_window for the ChartBook site; hover gives each
+    point's value, standard error and move count. As in the static figure, each
+    window is a row (first on top) with the two methods side by side in it, and
+    the paper's values are in the panel titles.
 
-    panel = load_p_panel()
+    Inputs:
+        grid (pd.DataFrame): the output of sensitivity_grid
+
+    Returns (go.Figure): 2 x 2 panels, as in plot_by_window.
+    """
+    noun = {"left": "falls", "right": "rises"}
+    paper_xi = {side: PAPER_TAILS[side]["xi"] for side, _ in TAILS}
+    titles = [
+        f"{name}: tail index ξ (paper {paper_xi[side]:.2f})" for side, name in TAILS
+    ] + [
+        f"{noun[side].capitalize()} beyond 10% per year (paper {PAPER_INTENSITY_10[side]:g})"
+        for side, _ in TAILS
+    ]
+    fig = make_subplots(rows=2, cols=2, shared_yaxes=True, vertical_spacing=0.14,
+                        horizontal_spacing=0.06, subplot_titles=titles)  # fmt: skip
+    windows = at_paper_cutoff(grid, "paper")["window"].tolist()
+    font = {"color": TEXT_SECONDARY, "size": 11}
+    for col, (side, _) in enumerate(TAILS, start=1):
+        for row, column in enumerate([f"xi_{side}", f"intensity_{side}_10"], start=1):
+            is_rate, axis = row == 2, axis_suffix(row, col)
+            reference = PAPER_INTENSITY_10[side] if is_rate else paper_xi[side]
+            shown = [reference]
+            for method in METHODS:
+                cells = at_paper_cutoff(grid, method)
+                raw = cells[column]
+                values = raw.clip(lower=RATE_FLOOR) if is_rate else raw
+                shown += values.dropna().tolist()
+                below = (raw < RATE_FLOOR) & is_rate  # triangles only for rates
+                se = None if is_rate else {"type": "data", "array": 2 * cells[f"se_{column}"],
+                                          "color": METHOD_COLORS[method], "thickness": 1.3}  # fmt: skip
+                hover = (
+                    "%{text}: %{customdata[2]:.3g}"
+                    + ("" if is_rate else " (s.e. %{customdata[1]:.3f})")
+                    + ", %{customdata[0]} moves<extra></extra>"
+                )
+                fig.add_trace(
+                    go.Scatter(
+                        x=[None if pd.isna(v) else v for v in values],
+                        y=cells["row"] + METHOD_OFFSETS[method], text=cells["window"],
+                        mode="markers", error_x=se, name=METHOD_LABELS[method],
+                        legendgroup=method, showlegend=row == 1 and col == 1,
+                        meta="data", cliponaxis=False,
+                        marker={"color": METHOD_COLORS[method], "size": 9,
+                                "symbol": ["triangle-left" if b else "circle" for b in below]},
+                        customdata=np.column_stack([
+                            cells[f"n_{side}"],
+                            cells[f"se_{column}"] if not is_rate else raw * np.nan,
+                            raw,
+                        ]),
+                        hovertemplate=hover,
+                    ),
+                    row=row, col=col,
+                )  # fmt: skip
+            fig.add_vline(x=reference, row=row, col=col,
+                          line={"color": TEXT_SECONDARY, "dash": "dashdot", "width": 1})  # fmt: skip
+            if is_rate:
+                fig.update_xaxes(type="log", exponentformat="power", dtick=2, row=row, col=col,
+                                 range=[np.log10(min(shown)) - 0.5, np.log10(max(shown)) + 0.5])  # fmt: skip
+            else:
+                empty = at_paper_cutoff(grid, "paper")
+                for r in empty.loc[empty[column].isna(), "row"]:
+                    fig.add_annotation(x=0.02, xref=f"x{axis} domain", xanchor="left",
+                                       y=r, yref=f"y{axis}", text="too few moves to fit",
+                                       showarrow=False, font=font)  # fmt: skip
+    fig.update_yaxes(autorange="reversed", tickvals=list(range(len(windows))),
+                     ticktext=windows, showgrid=False, zeroline=False)  # fmt: skip
+    legend_only = [
+        ("±2 standard errors of ξ", "markers", None, {"symbol": "line-ns-open", "size": 12}),
+        (PAPER_VALUE_LABEL, "lines", {"dash": "dashdot"}, None),
+        (FLOOR_LABEL.replace("10⁻⁸", "10<sup>−8</sup>"), "markers", None,
+         {"symbol": "triangle-left", "size": 10}),
+    ]  # fmt: skip
+    for name, mode, line, marker in legend_only:
+        fig.add_trace(
+            go.Scatter(x=[None], y=[None], mode=mode, name=name, meta="reference",
+                       line={"color": TEXT_SECONDARY, "width": 1, **(line or {})},
+                       marker={"color": TEXT_SECONDARY, **(marker or {})}),
+            row=1, col=1,
+        )  # fmt: skip
+    fig.update_layout(
+        template="plotly_white",
+        title="P tail estimates by window, at the paper's 0.6% cutoff",
+        legend={"orientation": "h", "yanchor": "top", "y": -0.1, "x": 0},
+        margin={"t": 90, "b": 140},
+        height=720,
+    )
+    return fig
+
+
+if __name__ == "__main__":
+    from realized_measures import load_full_p_panel
+
+    panel = load_full_p_panel()
     grid = sensitivity_grid(panel.daily, panel.increments, WINDOWS)
     grid.to_parquet(SENSITIVITY_PATH, index=False)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     grid.to_csv(OUTPUT_DIR / f"{FIGURE_STEM}.csv", index=False)
-    save_figure(plot_sensitivity(grid), FIGURE_STEM)
-    plot_sensitivity_html(grid).write_html(
-        OUTPUT_DIR / f"{FIGURE_STEM}.html", include_plotlyjs=True
-    )
+    full = grid[grid["window"] == FULL_WINDOW]
+    figures = {
+        FIGURE_STEM: (plot_sensitivity(grid), plot_sensitivity_html(grid)),
+        f"{FIGURE_STEM}_full": (plot_sensitivity(full), plot_sensitivity_html(full)),
+        "p_tail_by_window": (plot_by_window(grid), plot_by_window_html(grid)),
+    }
+    for stem, (static, interactive) in figures.items():
+        save_figure(static, stem)
+        interactive.write_html(OUTPUT_DIR / f"{stem}.html", include_plotlyjs=True)
     columns = ["window", "move", "method", "n_left", "n_right", "xi_left", "xi_right"]
     print(grid[columns].round(3).to_string(index=False))
