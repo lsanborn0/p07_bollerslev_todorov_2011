@@ -297,6 +297,33 @@ def task_table1():
     }
 
 
+def task_validate_tail_extrapolation():
+    """Data validation for Table 1: deeper out-of-the-money options against the fitted Q tails"""
+    return {
+        "actions": ["python ./src/validate_tail_extrapolation.py"],
+        "file_dep": [
+            "./src/validate_tail_extrapolation.py",
+            "./src/validation_tolerances.py",  # check levels and tolerances
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "q_tail_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "q_tail_deep_measures.parquet",
+            OUTPUT_DIR / "tail_extrapolation_check.csv",
+            OUTPUT_DIR / "tail_extrapolation_check.tex",
+            OUTPUT_DIR / "tail_extrapolation_check.png",
+            OUTPUT_DIR / "tail_extrapolation_check.pdf",
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_options():
     """Data-validation exhibits: our implied vol vs. the VIX, and option coverage"""
     return {
