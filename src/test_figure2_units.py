@@ -18,7 +18,7 @@ from estimate_p_tails import (
     overnight_share,
     truncation_level,
 )
-from jump_risk_premia import K, jump_risk_premia, p_integral, q_ratio
+from jump_risk_premia import K, jump_risk_premia, p_integral, p_intensity, q_ratio
 from realized_measures import (
     FULL_DAY_INCREMENTS,
     bipower_alpha_bar,
@@ -98,6 +98,27 @@ def test_overnight_share_and_count_regression():
     # Sampling sd with 200,000 days: about 0.0022 for a and 0.0013 for b.
     assert a_hat == pytest.approx(a, abs=0.0075)
     assert b_hat == pytest.approx(b, abs=0.004)
+
+
+def test_p_intensity_is_per_full_day_including_the_overnight() -> None:
+    """
+    Eq. (27)-(28): the jump intensity a + b sigma^2 is per full day, while the count
+    moment only sees the active part, (1 - pi) a + b CV. With CV the active part's
+    variance (1 - pi of the day's), the daily rate is a + b CV / (1 - pi): at the
+    sample's mean CV, the observed daily count of moves divided by 1 - pi.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    rng = np.random.default_rng(RNG_SEED)
+    cv = pd.Series(np.exp(rng.normal(0, 0.8, 20001))).rolling(5, min_periods=1).mean()
+    pi, a, b = 0.3, -0.2, 0.4  # a < 0, as in our 2003-2008 fit
+    counts = rng.poisson(np.maximum((1 - pi) * a + b * cv[1:].to_numpy(), 0))
+    a_hat, b_hat = jump_intensity(counts, cv[1:].to_numpy(), cv[:-1].to_numpy(), pi)
+    p = {("left", "a"): a_hat, ("left", "b"): b_hat, ("both", "pi"): pi}
+    rate = p_intensity(p, "left", cv[1:].mean())
+    assert rate == pytest.approx(counts.mean() / (1 - pi), rel=1e-9)
+    assert p_intensity(p, "left", 2.0) == pytest.approx(a_hat + b_hat * 2.0 / (1 - pi))
+    assert p_intensity(p, "left", 0.0) == 0.0  # floored: a < 0 with no volatility
 
 
 def _simulated_p_data(n_days=6000, seed=RNG_SEED):
@@ -208,6 +229,7 @@ def test_premia_signs_and_options_only_version():
     ecv = pd.DataFrame({"date": options["date"], "expected_cv_avg": 1.0})
     p = {(s, n): v for s in ("left", "right") for n, v in
          [("sigma", 0.002), ("xi", 0.3), ("a", 0.005), ("b", 0.03)]}  # fmt: skip
+    p[("both", "pi")] = 0.2
     q = {
         ("left", "xi"): 0.26,
         ("left", "sigma"): 0.05,
@@ -227,5 +249,5 @@ def test_premia_signs_and_options_only_version():
     )
     # The P part uses the 0.6% truncation of Table 6.
     assert df["vrp_p_left"].iloc[0] == pytest.approx(
-        252 * (0.005 + 0.03) * p_integral("vrp", "left", 0.3, 0.002)
+        252 * (0.005 + 0.03 / (1 - 0.2)) * p_integral("vrp", "left", 0.3, 0.002)
     )

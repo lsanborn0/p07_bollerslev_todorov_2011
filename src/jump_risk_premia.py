@@ -21,11 +21,12 @@ ratio of integrals over the fitted GPD tail (Table 7's xi and sigma):
 P part (equations 3.6-3.8). The P intensity is (alpha_0 + alpha_1 sigma^2) per tail,
 so the expectation over [t, T] is
 
-    P side_t = 252 (a + b * E^P_t[avg daily CV over the T - t trading days]) * int_{beyond k} f(x) nu^P(x) dx / nu_bar(tr),
+    P side_t = 252 (a + b * E^P_t[avg daily CV over the T - t trading days] / (1 - pi)) * int_{beyond k} f(x) nu^P(x) dx / nu_bar(tr),
 
-with a, b and the GPD shape from estimate_p_tails.py (the paper's Table 6 model)
-and the expected CV from the VAR(22)
-(var_forecasts.py). The intensity a + b E[CV] is floored at zero (our choice): the
+with a, b, pi and the GPD shape from estimate_p_tails.py (the paper's Table 6
+model) and the expected CV from the VAR(22) (var_forecasts.py). CV covers the
+trading hours, a share 1 - pi of the day's variance, so it is scaled by 1 / (1 - pi)
+for the full-day intensity (see p_intensity). The intensity is floored at zero (our choice): the
 model requires alpha_0, alpha_1 >= 0, but on our sample the unrestricted estimate
 of a is negative (see estimate_p_tails.py and the README), which would otherwise
 imply a negative jump rate on calm days. Both parts are annualized over trading days, matching the
@@ -46,7 +47,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from estimate_p_tails import truncation_level
+from estimate_p_tails import TRUNCATION_MOVE, truncation_level
 from settings import config
 from tail_integrals import call_tail_integral, put_tail_integral, tail_integral
 
@@ -72,17 +73,35 @@ def q_ratio(premium, side, xi, sigma):
     return numerator / float(put_tail_integral(LEFT_MONEYNESS, xi, sigma))
 
 
-def p_integral(premium, side, xi, sigma, move=0.006):
+def p_integral(premium, side, xi, sigma, move=TRUNCATION_MOVE):
     """int_{beyond k} f(x) nu^P(x) dx per unit nu_bar(tr), with the P truncation of Table 6."""
     return tail_integral(
         PAYOFFS[premium], side, K[side], xi, sigma, tr=truncation_level(side, move)
     )
 
 
-def p_intensity(p_params, side, expected_cv_avg):
-    """Daily P exceedance intensity a + b * E[avg CV], floored at zero (alpha_0, alpha_1 >= 0)."""
+def p_intensity(
+    p_params: dict, side: str, expected_cv_avg: float | np.ndarray | pd.Series
+) -> float | np.ndarray | pd.Series:
+    """
+    Daily P exceedance intensity over a full day, a + b * E[avg CV] / (1 - pi).
+
+    Eq. (27)-(28) put the intensity alpha_0 + alpha_1 sigma^2 per full day (close to
+    close), while CV covers only the active part of the day, a share 1 - pi of the
+    day's variance (the count moment is (1 - pi) a + b CV). At the sample's mean CV
+    this is the observed daily count of moves divided by 1 - pi. Floored at zero
+    (alpha_0, alpha_1 >= 0): with a < 0 the line can turn negative on calm days.
+
+    Inputs:
+        p_params (dict): (side, name) -> estimate, with a, b per side and ("both", "pi")
+        side (str): "left" or "right"
+        expected_cv_avg (float | np.ndarray | pd.Series): expected average daily CV (percent^2)
+
+    Returns (float | np.ndarray | pd.Series): moves beyond tr per trading day.
+    """
+    pi = p_params[("both", "pi")]
     return np.maximum(
-        p_params[(side, "a")] + p_params[(side, "b")] * expected_cv_avg, 0.0
+        p_params[(side, "a")] + p_params[(side, "b")] * expected_cv_avg / (1 - pi), 0.0
     )
 
 

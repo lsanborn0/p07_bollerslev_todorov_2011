@@ -186,7 +186,9 @@ def estimation_panel(
             "overnight_sq": d["r_on_sq"] * CV_UNITS,
             "rv": d["rv"] * CV_UNITS,
         }
-    ).iloc[1:]
+    ).iloc[1:]  # day 1 has no CV_{t-1}; dropped from every moment, not only the
+    # count moments that need it (the paper sums the others from t = 1): one day
+    # in ~1,300, so it does not matter in practice
     panel = panel.dropna()
     r = returns[returns["date"].isin(panel.index)]
     if jump_conditioned:
@@ -254,10 +256,24 @@ def newey_west_lags(n_days: int) -> int:
     return int(np.floor(4 * (n_days / 100) ** (2 / 9)))
 
 
-def gmm_standard_errors(theta, panel, exceed, lags=None, rel_step=1e-6):
-    """Delta-method standard errors for the exactly identified GMM.
+def gmm_covariance(
+    theta: np.ndarray,
+    panel: pd.DataFrame,
+    exceed: dict,
+    lags: int | None = None,
+    rel_step: float = 1e-6,
+) -> np.ndarray:
+    """
+    Covariance of the exactly identified GMM estimates (sandwich, HAC).
 
-    ``lags`` defaults to the Newey-West rule for the panel's length.
+    Inputs:
+        theta (np.ndarray): the estimates, in parameter_names() order
+        panel (pd.DataFrame): the daily estimation panel
+        exceed (dict): each tail's exceedances
+        lags (int | None): HAC lags; default the Newey-West rule for the panel's length
+        rel_step (float): relative step of the numerical Jacobian
+
+    Returns (np.ndarray): k x k covariance, in parameter_names() order.
     """
     if lags is None:
         lags = newey_west_lags(len(panel))
@@ -275,8 +291,29 @@ def gmm_standard_errors(theta, panel, exceed, lags=None, rel_step=1e-6):
         jac[:, i] = (mean_moments(up) - mean_moments(down)) / (2 * step)
     jac_inv = np.linalg.inv(jac)
     omega = long_run_covariance(daily_moments(theta, panel, exceed), lags)
-    cov = jac_inv @ omega @ jac_inv.T / len(panel)
-    return np.sqrt(np.diag(cov))
+    return jac_inv @ omega @ jac_inv.T / len(panel)
+
+
+def gmm_standard_errors(
+    theta: np.ndarray,
+    panel: pd.DataFrame,
+    exceed: dict,
+    lags: int | None = None,
+    rel_step: float = 1e-6,
+) -> np.ndarray:
+    """
+    Standard errors of the exactly identified GMM estimates (gmm_covariance's diagonal).
+
+    Inputs:
+        theta (np.ndarray): the estimates, in parameter_names() order
+        panel (pd.DataFrame): the daily estimation panel
+        exceed (dict): each tail's exceedances
+        lags (int | None): HAC lags; default the Newey-West rule for the panel's length
+        rel_step (float): relative step of the numerical Jacobian
+
+    Returns (np.ndarray): one standard error per parameter.
+    """
+    return np.sqrt(np.diag(gmm_covariance(theta, panel, exceed, lags, rel_step)))
 
 
 def estimate_p_tail_parameters(
@@ -294,11 +331,12 @@ def estimate_p_tail_parameters(
     if lags is None:
         lags = newey_west_lags(len(panel))
     theta = solve_p_tails(panel, exceed)
-    se = (
-        gmm_standard_errors(theta, panel, exceed, lags)
+    cov = (
+        gmm_covariance(theta, panel, exceed, lags)
         if standard_errors
-        else np.full(len(theta), np.nan)
+        else np.full((len(theta), len(theta)), np.nan)
     )
+    se = np.sqrt(np.diag(cov))
     rows = []
     for (side, name), value, error in zip(parameter_names(), theta, se):
         rows.append(
@@ -315,6 +353,7 @@ def estimate_p_tail_parameters(
             "mean_cv": float(panel["cv"].mean()),
             "move": move,
             "hac_lags": lags,
+            "covariance": cov,  # in the order of the rows (parameter_names())
         }
     )
     return out
