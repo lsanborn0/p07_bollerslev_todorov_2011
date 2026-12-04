@@ -200,7 +200,8 @@ def test_realized_variance_spikes_in_the_covid_crash(clean: pd.DataFrame) -> Non
 def test_update_panel_has_every_day_and_its_overnight_return(panel) -> None:
     """
     The update panel's daily table has every trading day from 2009 through
-    UPDATE_END_DATE, and an overnight return on every day but the first.
+    UPDATE_END_DATE, and an overnight return on every day, the first included
+    (from the replication's last close).
 
     Inputs:
         panel (PPanel): the update P panel
@@ -210,7 +211,7 @@ def test_update_panel_has_every_day_and_its_overnight_return(panel) -> None:
     daily = panel.daily.sort_values("date")
     expected = trading_days("2009-01-01", UPDATE_END_DATE)
     assert pd.DatetimeIndex(daily["date"]).equals(expected)
-    assert daily["r_on"].iloc[1:].notna().all()
+    assert daily["r_on"].notna().all()
 
 
 @pytest.fixture(scope="module")
