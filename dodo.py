@@ -274,6 +274,29 @@ def task_validate_q_tails():
     }
 
 
+def task_table1():
+    """Mean jump intensities under Q and P from the fitted tails (Table 1)"""
+    return {
+        "actions": ["python ./src/jump_intensities.py"],
+        "file_dep": [
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
+            DATA_DIR / "q_tail_measures.parquet",
+            # The P column: once step 5 (Table 6) saves the P tail fit, add
+            # DATA_DIR / "p_tail_fit.parquet" here.
+        ],
+        "targets": [
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "table1_jump_intensities.tex",
+            OUTPUT_DIR / "table1_jump_intensities.png",
+            OUTPUT_DIR / "table1_jump_intensities.pdf",
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_options():
     """Data-validation exhibits: our implied vol vs. the VIX, and option coverage"""
     return {
