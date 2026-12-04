@@ -417,6 +417,23 @@ def task_p_tails():
     }
 
 
+def task_p_tail_simulation():
+    """Monte Carlo of the P tail estimator on our volatility path (paper's Table A.I tails)"""
+    return {
+        "actions": ["python ./src/simulate_p_tails.py"],
+        "file_dep": [
+            "./src/simulate_p_tails.py",
+            "./src/estimate_p_tails.py",  # exceedances, GPD fit
+            "./src/realized_measures.py",  # jump thresholds, load_p_panel
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+        ],
+        "targets": [DATA_DIR / "p_tail_simulation.parquet"],
+        "clean": True,
+    }
+
+
 def task_var_forecasts():
     """VAR(22) forecasts of volatility to each option's expiry (Figure 2 input; Appendix C)"""
     return {
