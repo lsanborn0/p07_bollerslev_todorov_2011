@@ -16,7 +16,6 @@ Output: ``_data/crsp_spy_daily.parquet``.
 from pathlib import Path
 
 import pandas as pd
-import polars as pl
 import wrds
 
 from settings import config
@@ -75,26 +74,18 @@ def load_crsp_spy(data_dir: Path = DATA_DIR) -> pd.DataFrame:
     return pd.read_parquet(Path(data_dir) / "crsp_spy_daily.parquet")
 
 
-def dividends_from_crsp(crsp: pd.DataFrame) -> pl.DataFrame:
+def dividends_from_crsp(crsp: pd.DataFrame) -> pd.DataFrame:
     """
     SPY's ex-dates and total cash distributions per share.
 
     Inputs:
         crsp (pd.DataFrame): CRSP daily SPY records with date, orddivamt, nonorddivamt
 
-    Returns (pl.DataFrame): date (pl.Date), dividend, one row per ex-date.
+    Returns (pd.DataFrame): date, dividend, one row per ex-date.
     """
-    out = pl.from_pandas(crsp[["date", "orddivamt", "nonorddivamt"]])
-    return (
-        out.with_columns(
-            pl.col("date").cast(pl.Date),
-            (
-                pl.col("orddivamt").fill_null(0) + pl.col("nonorddivamt").fill_null(0)
-            ).alias("dividend"),
-        )
-        .filter(pl.col("dividend") > 0)
-        .select("date", "dividend")
-    )
+    dividend = crsp["orddivamt"].fillna(0) + crsp["nonorddivamt"].fillna(0)
+    out = pd.DataFrame({"date": pd.to_datetime(crsp["date"]), "dividend": dividend})
+    return out[out["dividend"] > 0].reset_index(drop=True)
 
 
 if __name__ == "__main__":

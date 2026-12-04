@@ -12,7 +12,7 @@ not been built (e.g. in GitHub Actions).
 from pathlib import Path
 
 import numpy as np
-import polars as pl
+import pandas as pd
 import pytest
 
 from realized_measures import p_panel_paths
@@ -38,35 +38,35 @@ MIN_CORRELATION = 0.70
 
 
 @pytest.fixture(scope="module")
-def tod() -> pl.DataFrame:
+def tod() -> pd.DataFrame:
     """
     The TOD table, joined to the digitized paper curve by bar.
 
-    Returns (pl.DataFrame): bar, time_et, tod, tod_paper.
+    Returns (pd.DataFrame): bar, time_et, tod, tod_paper.
     """
     path = p_panel_paths()["tod"]
     if not path.exists():
         pytest.skip("P panel not built; run `doit p_panel`")
-    paper = pl.read_csv(MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv")
-    return pl.read_parquet(path).join(paper.select("bar", "tod_paper"), on="bar")
+    paper = pd.read_csv(MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv")
+    return pd.read_parquet(path).merge(paper[["bar", "tod_paper"]], on="bar")
 
 
-def test_tod_averages_one(tod: pl.DataFrame):
+def test_tod_averages_one(tod: pd.DataFrame):
     assert abs(tod["tod"].mean() - 1) <= MEAN_TOD_TOLERANCE
 
 
-def test_volatility_is_high_at_the_open(tod: pl.DataFrame):
-    assert tod.filter(pl.col("time_et") == "09:40")["tod"].item() > FIRST_BAR_MIN
+def test_volatility_is_high_at_the_open(tod: pd.DataFrame):
+    assert tod.loc[tod["time_et"] == "09:40", "tod"].item() > FIRST_BAR_MIN
 
 
-def test_midday_trough_is_where_the_paper_has_it(tod: pl.DataFrame):
+def test_midday_trough_is_where_the_paper_has_it(tod: pd.DataFrame):
     lo, hi = MIDDAY_WINDOW_ET
-    midday = tod.filter(pl.col("time_et").is_between(lo, hi))["tod"]
+    midday = tod.loc[tod["time_et"].between(lo, hi), "tod"]
     assert MIDDAY_MIN_RANGE[0] <= midday.min() <= MIDDAY_MIN_RANGE[1]
 
 
-def test_shape_matches_the_papers_figure(tod: pl.DataFrame):
+def test_shape_matches_the_papers_figure(tod: pd.DataFrame):
     lo, hi = CORRELATION_WINDOW_ET
-    session = tod.filter(pl.col("time_et").is_between(lo, hi))
+    session = tod[tod["time_et"].between(lo, hi)]
     corr = np.corrcoef(session["tod"].to_numpy(), session["tod_paper"].to_numpy())[0, 1]
     assert corr >= MIN_CORRELATION

@@ -14,8 +14,8 @@ Implements the realized measures of Bollerslev and Todorov (2011), Section III.A
 - the time-of-day factor TOD_i and the time-varying jump thresholds alpha_{t,i}.
 
 The time-of-day factor and alpha-bar are estimated on P_ESTIMATION_START_DATE to
-P_ESTIMATION_END_DATE (settings.py). Deviations from the paper are listed in
-docs_src/site/deviations.md.
+P_ESTIMATION_END_DATE (settings.py). Deviations from the paper are listed in the
+README's "Deviations from the paper" section.
 
 Output (``_data/p_panel/``):
 - ``increments.parquet``: every 5-minute increment with its threshold alpha_{t,i}
@@ -26,11 +26,10 @@ Output (``_data/p_panel/``):
 """
 
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 
 import numpy as np
-import polars as pl
+import pandas as pd
 
 from settings import config
 
@@ -50,44 +49,44 @@ class PPanel:
     The P panel: every intraday increment, daily realized measures, and the time-of-day factor.
     """
 
-    increments: pl.DataFrame
-    daily: pl.DataFrame
-    tod: pl.DataFrame
+    increments: pd.DataFrame
+    daily: pd.DataFrame
+    tod: pd.DataFrame
 
 
-def increments_long(bars: pl.DataFrame) -> pl.DataFrame:
+def increments_long(bars: pd.DataFrame) -> pd.DataFrame:
     """
     Intraday log increments, one row per 5-minute increment.
 
     Inputs:
-        bars (pl.DataFrame): clean 5-minute bars with date, timestamp, close, n_trades
+        bars (pd.DataFrame): clean 5-minute bars with date, timestamp, close, n_trades
 
-    Returns (pl.DataFrame): date, timestamp (end of the increment), bar (1..80),
+    Returns (pd.DataFrame): date, timestamp (end of the increment), bar (1..80),
     day_index (0-based position of the date), r, n_trades (of the ending bar).
     """
-    return (
-        bars.sort("timestamp")
-        .with_columns(
-            pl.col("close").log().diff().over("date").alias("r"),
-            pl.int_range(pl.len()).over("date").alias("bar"),
-            (pl.col("date").rank("dense") - 1).cast(pl.Int64).alias("day_index"),
-        )
-        .filter(pl.col("bar") > 0)
-        .select("date", "timestamp", "bar", "day_index", "r", "n_trades")
+    bars = bars.sort_values("timestamp", ignore_index=True)
+    out = bars.assign(
+        r=np.log(bars["close"]).groupby(bars["date"]).diff(),
+        bar=bars.groupby("date").cumcount(),
+        day_index=bars["date"].rank(method="dense").astype(int) - 1,
+    )
+    out = out[out["bar"] > 0]
+    return out[["date", "timestamp", "bar", "day_index", "r", "n_trades"]].reset_index(
+        drop=True
     )
 
 
-def increments_matrix(inc: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+def increments_matrix(inc: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     """
     Arrange intraday log increments as a days x 80 matrix.
 
     Inputs:
-        inc (pl.DataFrame): the output of increments_long
+        inc (pd.DataFrame): the output of increments_long
 
     Returns (tuple[np.ndarray, np.ndarray]): the trading dates and the days x 80 matrix of
     log increments, NaN after the last bar of a short (early-close) day.
     """
-    dates = inc["date"].unique(maintain_order=True).to_numpy()
+    dates = inc["date"].unique()
     r = np.full((len(dates), FULL_DAY_INCREMENTS), np.nan)
     r[inc["day_index"].to_numpy(), inc["bar"].to_numpy() - 1] = inc["r"].to_numpy()
     return dates, r
@@ -141,8 +140,8 @@ def jump_thresholds(
     recursion runs day by day. The first day uses alpha_bar in place of
     3 * sqrt(CV_{t-1}). An early-close day covers only part of the day's variance,
     so its CV is scaled up by sum(TOD) / sum(TOD over the bars it has) before it
-    sets the next day's threshold (our choice; the paper's futures always have 81
-    prices). The CV returned for the day itself is not scaled.
+    sets the next day's threshold (our choice; the paper does not discuss short
+    days). The CV returned for the day itself is not scaled.
 
     Inputs:
         r (np.ndarray): days x 80 intraday log increments, NaN where a day has no bar
@@ -168,44 +167,38 @@ def jump_thresholds(
     return alpha, cv
 
 
-def overnight_returns(bars: pl.DataFrame, dividends: pl.DataFrame) -> pl.DataFrame:
+def overnight_returns(bars: pd.DataFrame, dividends: pd.DataFrame) -> pd.DataFrame:
     """
     Overnight log returns, from the previous trading day's last price to today's first.
 
     This is the paper's (p_{t+pi_t} - p_t): the variation between the last price of
     one day (16:15 ET, or 13:15 after an early close) and the first price of the
-    next (09:35 ET). It is null on the first day of the sample. SPY's price drops
+    next (09:35 ET). It is NaN on the first day of the sample. SPY's price drops
     by its dividend on the ex-date, which index futures do not, so the dividend is
     added back to the first price on that day (our adjustment).
 
     Inputs:
-        bars (pl.DataFrame): clean bars (date, timestamp, close)
-        dividends (pl.DataFrame): ex-dates and cash dividends per share (date, dividend)
+        bars (pd.DataFrame): clean bars (date, timestamp, close)
+        dividends (pd.DataFrame): ex-dates and cash dividends per share (date, dividend)
 
-    Returns (pl.DataFrame): date, r_on, r_on_sq.
+    Returns (pd.DataFrame): date, r_on, r_on_sq.
     """
-    first_last = (
-        bars.sort("timestamp")
-        .group_by("date", maintain_order=True)
-        .agg(
-            pl.col("close").first().alias("first"), pl.col("close").last().alias("last")
-        )
-        .join(dividends.select("date", "dividend"), on="date", how="left")
-        .with_columns(pl.col("dividend").fill_null(0.0))
+    by_day = bars.sort_values("timestamp").groupby("date")["close"]
+    first, last = by_day.first(), by_day.last()
+    dividend = (
+        dividends.groupby("date")["dividend"].sum().reindex(first.index, fill_value=0.0)
     )
-    return first_last.select(
-        "date",
-        (
-            (pl.col("first") + pl.col("dividend")).log() - pl.col("last").shift(1).log()
-        ).alias("r_on"),
-    ).with_columns((pl.col("r_on") ** 2).alias("r_on_sq"))
+    r_on = np.log(first + dividend) - np.log(last.shift(1))
+    return pd.DataFrame(
+        {"date": first.index, "r_on": r_on.to_numpy(), "r_on_sq": r_on.to_numpy() ** 2}
+    )
 
 
 def build_p_panel(
-    bars: pl.DataFrame,
-    dividends: pl.DataFrame,
-    est_start: date | None = None,
-    est_end: date | None = None,
+    bars: pd.DataFrame,
+    dividends: pd.DataFrame,
+    est_start: pd.Timestamp | None = None,
+    est_end: pd.Timestamp | None = None,
 ) -> PPanel:
     """
     Compute the P panel from clean SPY 5-minute bars.
@@ -214,10 +207,10 @@ def build_p_panel(
     and est_end; every day in ``bars`` then gets its realized measures.
 
     Inputs:
-        bars (pl.DataFrame): clean bars (date, timestamp, close, n_trades), as clean_taq writes them
-        dividends (pl.DataFrame): SPY ex-dates and cash dividends (date, dividend)
-        est_start (date | None): first day of the estimation window (default: first day of bars)
-        est_end (date | None): last day of the estimation window (default: last day of bars)
+        bars (pd.DataFrame): clean bars (date, timestamp, close, n_trades), as clean_taq writes them
+        dividends (pd.DataFrame): SPY ex-dates and cash dividends (date, dividend)
+        est_start (pd.Timestamp | None): first day of the estimation window (default: first day of bars)
+        est_end (pd.Timestamp | None): last day of the estimation window (default: last day of bars)
 
     Returns (PPanel): the daily realized measures and the time-of-day factor.
     """
@@ -233,7 +226,7 @@ def build_p_panel(
     alpha, cv = jump_thresholds(r, tod, alpha_bar)
     r0 = np.nan_to_num(r)
     sq = r0**2
-    daily = pl.DataFrame(
+    daily = pd.DataFrame(
         {
             "date": dates,
             "rv": sq.sum(axis=1),
@@ -246,60 +239,64 @@ def build_p_panel(
     )
     day_idx, bar_idx = inc["day_index"].to_numpy(), inc["bar"].to_numpy() - 1
     inc_alpha = alpha[day_idx, bar_idx]
-    increments = inc.with_columns(
-        pl.Series("alpha", inc_alpha),
-        pl.Series(
-            "jump",
-            np.where(inc["r"].to_numpy() > inc_alpha, 1, 0)
-            - np.where(inc["r"].to_numpy() < -inc_alpha, 1, 0),
-            dtype=pl.Int8,
-        ),
-        pl.Series("early_close", early_close[day_idx]),
-    ).drop("day_index")
-    counts = increments.group_by("date").agg(
-        (pl.col("jump") == 1).sum().alias("n_jump_pos"),
-        (pl.col("jump") == -1).sum().alias("n_jump_neg"),
-        (pl.col("n_trades") == 0).sum().alias("n_filled_bars"),
+    r_inc = inc["r"].to_numpy()
+    jump = (r_inc > inc_alpha).astype(np.int8) - (r_inc < -inc_alpha).astype(np.int8)
+    increments = inc.drop(columns="day_index").assign(
+        alpha=inc_alpha, jump=jump, early_close=early_close[day_idx]
     )
-    daily = daily.join(overnight_returns(bars, dividends), on="date", how="left").join(
-        counts, on="date", how="left"
+    counts = (
+        pd.DataFrame(
+            {
+                "date": increments["date"],
+                "n_jump_pos": increments["jump"] == 1,
+                "n_jump_neg": increments["jump"] == -1,
+                "n_filled_bars": increments["n_trades"] == 0,
+            }
+        )
+        .groupby("date", as_index=False)
+        .sum()
     )
+    daily = daily.merge(
+        overnight_returns(bars, dividends), on="date", how="left"
+    ).merge(counts, on="date", how="left")
     return PPanel(daily=daily, tod=tod_table(tod), increments=increments)
 
 
-def in_window(dates: np.ndarray, start: date | None, end: date | None) -> np.ndarray:
+def in_window(
+    dates: np.ndarray, start: pd.Timestamp | None, end: pd.Timestamp | None
+) -> np.ndarray:
     """
     Which dates fall inside [start, end] (an open end when None).
 
     Inputs:
         dates (np.ndarray): datetime64 dates
-        start (date | None): first date, or None for no lower bound
-        end (date | None): last date, or None for no upper bound
+        start (pd.Timestamp | None): first date, or None for no lower bound
+        end (pd.Timestamp | None): last date, or None for no upper bound
 
     Returns (np.ndarray): boolean mask, one entry per date.
     """
-    day = dates.astype("datetime64[D]")
+    day = pd.DatetimeIndex(dates).normalize()
     keep = np.ones(len(day), dtype=bool)
     if start is not None:
-        keep &= day >= np.datetime64(start, "D")
+        keep &= day >= pd.Timestamp(start).normalize()
     if end is not None:
-        keep &= day <= np.datetime64(end, "D")
+        keep &= day <= pd.Timestamp(end).normalize()
     return keep
 
 
-def tod_table(tod: np.ndarray) -> pl.DataFrame:
+def tod_table(tod: np.ndarray) -> pd.DataFrame:
     """
     The time-of-day factor with each increment's end time in ET and in CST.
 
     Inputs:
         tod (np.ndarray): TOD_i, length 80
 
-    Returns (pl.DataFrame): bar (1..80), time_et, time_cst ("HH:MM"), tod.
+    Returns (pd.DataFrame): bar (1..80), time_et, time_cst ("HH:MM"), tod.
     """
     minutes_et = 9 * 60 + 35 + 5 * np.arange(1, FULL_DAY_INCREMENTS + 1)
     as_clock = [f"{m // 60:02d}:{m % 60:02d}" for m in minutes_et]
     as_clock_cst = [f"{(m - 60) // 60:02d}:{(m - 60) % 60:02d}" for m in minutes_et]
-    return pl.DataFrame(
+    return pd.DataFrame(
         {
             "bar": np.arange(1, FULL_DAY_INCREMENTS + 1),
             "time_et": as_clock,
@@ -341,23 +338,20 @@ def load_p_panel(data_dir: Path = DATA_DIR) -> PPanel:
     Returns (PPanel): increments, daily and tod tables.
     """
     paths = p_panel_paths(data_dir)
-    return PPanel(**{name: pl.read_parquet(path) for name, path in paths.items()})
+    return PPanel(**{name: pd.read_parquet(path) for name, path in paths.items()})
 
 
 if __name__ == "__main__":
     from clean_taq import CLEAN_PATH
     from pull_crsp_spy import dividends_from_crsp, load_crsp_spy
 
-    bars = pl.read_parquet(CLEAN_PATH).with_columns(
-        pl.col("date").cast(pl.Date), pl.col("timestamp").cast(pl.Datetime("us"))
-    )
     panel = build_p_panel(
-        bars,
+        pd.read_parquet(CLEAN_PATH),
         dividends_from_crsp(load_crsp_spy()),
-        est_start=P_ESTIMATION_START_DATE.date(),
-        est_end=P_ESTIMATION_END_DATE.date(),
+        est_start=P_ESTIMATION_START_DATE,
+        est_end=P_ESTIMATION_END_DATE,
     )
     for name, path in p_panel_paths().items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        getattr(panel, name).write_parquet(path)
-        print(f"{name}: {getattr(panel, name).height:,} rows -> {path}")
+        getattr(panel, name).to_parquet(path, index=False)
+        print(f"{name}: {len(getattr(panel, name)):,} rows -> {path}")

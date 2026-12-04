@@ -7,7 +7,7 @@ eqs. 22-26; Appendix B, eq. A10) and checks it through the public interface.
 """
 
 import numpy as np
-import polars as pl
+import pandas as pd
 import pytest
 
 from realized_measures import (
@@ -24,7 +24,7 @@ def make_bars(
     start: str = "2005-01-03",
     first_price: float = 100.0,
     overnight: np.ndarray | None = None,
-) -> pl.DataFrame:
+) -> pd.DataFrame:
     """
     Build clean 5-minute bars (the clean_taq output schema) from intraday log returns.
 
@@ -34,7 +34,7 @@ def make_bars(
         first_price (float): price at 09:35 on the first day
         overnight (np.ndarray | None): log return from each day's last price to the next day's first price
 
-    Returns (pl.DataFrame): date, timestamp, close, n_trades, one row per bar.
+    Returns (pd.DataFrame): date, timestamp, close, n_trades, one row per bar.
     """
     n_days = log_returns.shape[0]
     dates = np.busday_offset(np.datetime64(start), np.arange(n_days), roll="forward")
@@ -49,17 +49,15 @@ def make_bars(
         first_bar = np.datetime64(dates[d], "us") + np.timedelta64(9 * 60 + 35, "m")
         for i, lp in enumerate(path):
             ts = (first_bar + np.timedelta64(5 * i, "m")).astype("datetime64[us]")
-            rows.append((dates[d].item(), ts.item(), float(np.exp(lp)), 10))
+            rows.append(
+                (pd.Timestamp(dates[d]), pd.Timestamp(ts), float(np.exp(lp)), 10)
+            )
         log_p = path[-1]
-    return pl.DataFrame(
-        rows, schema=["date", "timestamp", "close", "n_trades"], orient="row"
-    ).with_columns(
-        pl.col("date").cast(pl.Date), pl.col("timestamp").cast(pl.Datetime("us"))
-    )
+    return pd.DataFrame(rows, columns=["date", "timestamp", "close", "n_trades"])
 
 
-NO_DIVIDENDS = pl.DataFrame(
-    {"date": [], "dividend": []}, schema={"date": pl.Date, "dividend": pl.Float64}
+NO_DIVIDENDS = pd.DataFrame(
+    {"date": pd.to_datetime([]), "dividend": pd.Series([], dtype=float)}
 )
 
 
@@ -158,8 +156,8 @@ def test_jump_threshold_follows_the_previous_days_continuous_variation():
     r[calm_day, 40] = 0.02
     r[day_after_volatile, 40] = 0.02
     daily = build_p_panel(make_bars(r), NO_DIVIDENDS).daily
-    assert daily["rjv"][calm_day] == pytest.approx(0.02**2, rel=1e-9)
-    assert daily["rjv"][day_after_volatile] == 0
+    assert daily["rjv"].iloc[calm_day] == pytest.approx(0.02**2, rel=1e-9)
+    assert daily["rjv"].iloc[day_after_volatile] == 0
 
 
 def test_early_close_days_are_flagged_and_left_out_of_the_time_of_day_factor():
@@ -175,11 +173,8 @@ def test_early_close_days_are_flagged_and_left_out_of_the_time_of_day_factor():
         mixed.tod["tod"].to_numpy(), full_only.tod["tod"].to_numpy(), rtol=1e-12
     )
     assert mixed.daily["early_close"].sum() == 3
-    assert mixed.daily.filter(pl.col("early_close"))["n_increments"].to_list() == [
-        44,
-        44,
-        44,
-    ]
+    early = mixed.daily.loc[mixed.daily["early_close"], "n_increments"]
+    assert early.tolist() == [44, 44, 44]
 
 
 def test_day_after_an_early_close_is_not_held_to_a_lower_threshold():
@@ -194,8 +189,8 @@ def test_day_after_an_early_close_is_not_held_to_a_lower_threshold():
     r[101, 40] = 0.003  # day after the early close
     r[150, 40] = 0.003  # same move after a full day
     daily = build_p_panel(make_bars(r), NO_DIVIDENDS).daily
-    assert daily["rjv"][150] == 0
-    assert daily["rjv"][101] == 0
+    assert daily["rjv"].iloc[150] == 0
+    assert daily["rjv"].iloc[101] == 0
 
 
 def test_overnight_return_runs_from_the_previous_last_price_to_the_first_price():
@@ -203,7 +198,7 @@ def test_overnight_return_runs_from_the_previous_last_price_to_the_first_price()
     r[1, 44:] = np.nan  # day 1 closes early, so day 2's overnight starts at 13:15
     overnight = np.array([0.0, 0.004, -0.012, 0.007])
     daily = build_p_panel(make_bars(r, overnight=overnight), NO_DIVIDENDS).daily
-    assert daily["r_on"][0] is None
+    assert pd.isna(daily["r_on"].iloc[0])
     np.testing.assert_allclose(daily["r_on"].to_numpy()[1:], overnight[1:], rtol=1e-9)
     np.testing.assert_allclose(
         daily["r_on_sq"].to_numpy()[1:], overnight[1:] ** 2, rtol=1e-9
@@ -218,8 +213,8 @@ def test_dividend_is_added_back_to_the_overnight_return_on_the_ex_date():
         [0.0, 0.0, np.log((last_before_ex - 0.5) / last_before_ex), 0.0]
     )
     bars = make_bars(r, first_price=120.0, overnight=overnight)
-    ex_date = bars["date"].unique().sort()[2]
-    dividends = pl.DataFrame({"date": [ex_date], "dividend": [0.5]})
+    ex_date = sorted(bars["date"].unique())[2]
+    dividends = pd.DataFrame({"date": [ex_date], "dividend": [0.5]})
     daily = build_p_panel(bars, dividends).daily
     np.testing.assert_allclose(daily["r_on"].to_numpy()[1:], 0.0, atol=1e-12)
 
@@ -237,27 +232,31 @@ def test_time_of_day_factor_is_estimated_on_the_estimation_window_only():
     np.testing.assert_allclose(
         full_sample.tod["tod"].to_numpy(), window_only.tod["tod"].to_numpy(), rtol=1e-12
     )
-    assert full_sample.daily.height == 400
+    assert len(full_sample.daily) == 400
 
 
 def test_increments_table_reconciles_with_the_daily_jump_variation():
     r = add_jumps(diffusion(60, seed=11), n_jumps=8, size=0.01, seed=12)
     r[30, 44:] = np.nan
-    bars = make_bars(r).with_columns(
-        pl.when(pl.int_range(pl.len()) % 97 == 5)
-        .then(0)
-        .otherwise(pl.col("n_trades"))
-        .alias("n_trades")
-    )
+    bars = make_bars(r)
+    bars.loc[np.arange(len(bars)) % 97 == 5, "n_trades"] = 0
     panel = build_p_panel(bars, NO_DIVIDENDS)
     inc = panel.increments
-    assert inc.height == int((~np.isnan(r)).sum())
-    by_day = inc.group_by("date").agg(
-        (pl.col("r") ** 2).filter(pl.col("jump") == 1).sum().alias("rjv"),
-        (pl.col("r") ** 2).filter(pl.col("jump") == -1).sum().alias("ljv"),
-        (pl.col("n_trades") == 0).sum().alias("n_filled_bars"),
+    assert len(inc) == int((~np.isnan(r)).sum())
+    sq = inc["r"] ** 2
+    by_day = (
+        pd.DataFrame(
+            {
+                "date": inc["date"],
+                "rjv": sq.where(inc["jump"] == 1, 0.0),
+                "ljv": sq.where(inc["jump"] == -1, 0.0),
+                "n_filled_bars": inc["n_trades"] == 0,
+            }
+        )
+        .groupby("date", as_index=False)
+        .sum()
     )
-    joined = panel.daily.join(by_day, on="date", suffix="_inc")
+    joined = panel.daily.merge(by_day, on="date", suffixes=("", "_inc"))
     np.testing.assert_allclose(
         joined["rjv"].to_numpy(), joined["rjv_inc"].to_numpy(), rtol=1e-12
     )

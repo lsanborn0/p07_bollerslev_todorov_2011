@@ -12,7 +12,7 @@ data. The tests skip when the P panel has not been built.
 
 from datetime import date
 
-import polars as pl
+import pandas as pd
 import pytest
 
 from realized_measures import p_panel_paths
@@ -26,38 +26,39 @@ CRISIS_COUNT_RANGE = (493, 603)  # instructor's count: 548, +-10%
 
 
 @pytest.fixture(scope="module")
-def increments() -> pl.DataFrame:
+def increments() -> pd.DataFrame:
     """
     Every 5-minute increment in the P panel.
 
-    Returns (pl.DataFrame): the increments table.
+    Returns (pd.DataFrame): the increments table.
     """
     path = p_panel_paths()["increments"]
     if not path.exists():
         pytest.skip("P panel not built; run `doit p_panel`")
-    return pl.read_parquet(path)
+    return pd.read_parquet(path)
 
 
-def count_large_moves(increments: pl.DataFrame, window: tuple[date, date]) -> int:
+def count_large_moves(increments: pd.DataFrame, window: tuple[date, date]) -> int:
     """
     Number of 5-minute increments larger than the 0.6% cutoff in absolute value.
 
     Inputs:
-        increments (pl.DataFrame): the increments table
+        increments (pd.DataFrame): the increments table
         window (tuple[date, date]): first and last date
 
     Returns (int): the count.
     """
-    in_window = increments.filter(pl.col("date").is_between(*window))
-    return in_window.filter(pl.col("r").abs() > TAIL_CUTOFF).height
+    start, end = (pd.Timestamp(d) for d in window)
+    in_window = increments["date"].between(start, end)
+    return int((in_window & (increments["r"].abs() > TAIL_CUTOFF)).sum())
 
 
-def test_few_large_moves_before_the_crisis(increments: pl.DataFrame):
+def test_few_large_moves_before_the_crisis(increments: pd.DataFrame):
     assert count_large_moves(increments, PRE_CRISIS) <= PRE_CRISIS_MAX_COUNT
 
 
 def test_large_move_count_in_the_crisis_matches_the_independent_count(
-    increments: pl.DataFrame,
+    increments: pd.DataFrame,
 ):
     lo, hi = CRISIS_COUNT_RANGE
     assert lo <= count_large_moves(increments, CRISIS) <= hi
