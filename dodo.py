@@ -350,12 +350,42 @@ def task_p_panel():
     }
 
 
+def task_validate_p_panel():
+    """P-panel summary and validation exhibits: coverage, and 0.6% moves vs. the instructor's counts"""
+    outputs = [
+        "p_panel_summary.csv",
+        "p_panel_summary.tex",
+        "p_panel_coverage.png",
+        "p_panel_coverage.pdf",
+        "large_moves_06pct.csv",
+        "large_moves_06pct.tex",
+        "large_moves_06pct_monthly.csv",
+        "large_moves_06pct_monthly.png",
+        "large_moves_06pct_monthly.pdf",
+        "p_panel_validation_macros.tex",  # LaTeX macros for the report
+    ]
+    return {
+        "actions": ["python ./src/validate_p_panel.py"],
+        "file_dep": [
+            "./src/validate_p_panel.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+        ],
+        "targets": [OUTPUT_DIR / f for f in outputs],
+        "clean": True,
+    }
+
+
 def task_figure6():
     """Plot Figure 6 (time-of-day factor) against the paper's digitized curve"""
     return {
         "actions": ["python ./src/plot_figure6.py"],
         "file_dep": [
             "./src/plot_figure6.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # the P estimation window in the legend
             DATA_DIR / "p_panel" / "tod_factor.parquet",
             MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
         ],

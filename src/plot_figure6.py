@@ -89,7 +89,7 @@ def figure6_summary(data: pd.DataFrame) -> pd.Series:
     Inputs:
         data (pd.DataFrame): the output of figure6_data
 
-    Returns (pd.Series): mean_tod; open_time_et, open_tod, open_tod_paper (the
+    Returns (pd.Series): n_bars, mean_tod; open_time_et, open_tod, open_tod_paper (the
     first increment); midday_min, midday_min_time_et, midday_min_paper,
     midday_min_paper_time_et (lowest value in MIDDAY_WINDOW_ET); correlation
     (of the two curves over SESSION_WINDOW_ET).
@@ -101,6 +101,7 @@ def figure6_summary(data: pd.DataFrame) -> pd.Series:
     session = data[data["time_et"].between(*SESSION_WINDOW_ET)]
     return pd.Series(
         {
+            "n_bars": len(data),
             "mean_tod": data["tod"].mean(),
             "open_time_et": first["time_et"],
             "open_tod": first["tod"],
@@ -121,7 +122,7 @@ def chart_caption(summary: pd.Series) -> str:
     Inputs:
         summary (pd.Series): the output of figure6_summary
 
-    Returns (str): three lines separated by <br> (plotly's line break).
+    Returns (str): four lines separated by <br> (plotly's line break).
     """
     s = summary
     midday = f"{MIDDAY_WINDOW_ET[0]}-{MIDDAY_WINDOW_ET[1]} ET"
@@ -129,10 +130,12 @@ def chart_caption(summary: pd.Series) -> str:
     first = f"ours {s['open_tod']:.2f}, paper {s['open_tod_paper']:.2f}"
     ours_low = f"ours {s['midday_min']:.2f} at {s['midday_min_time_et']}"
     paper_low = f"paper {s['midday_min_paper']:.2f} at {s['midday_min_paper_time_et']}"
+    mean_note = "(1 by construction, up to the truncation of jumps)"
     lines = [
         f"First increment (ending {s['open_time_et']} ET): {first}.",
         f"Midday low ({midday}): {ours_low}, {paper_low}.",
         f"Correlation of the two curves, increments ending {session}: {s['correlation']:.2f}.",
+        f"Average of our {s['n_bars']} values: {s['mean_tod']:.3f} {mean_note}.",
     ]
     return "<br>".join(lines)
 
