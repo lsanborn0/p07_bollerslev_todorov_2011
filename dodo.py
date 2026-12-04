@@ -449,6 +449,33 @@ def task_p_tail_simulation():
     }
 
 
+def task_p_tail_simulation_exhibit():
+    """Table, figure and macros for the Monte Carlo of the P tail estimator"""
+    return {
+        "actions": ["python ./src/p_tail_simulation_exhibit.py"],
+        "file_dep": [
+            "./src/p_tail_simulation_exhibit.py",
+            "./src/simulate_p_tails.py",  # PAPER_TAILS, SIDES
+            "./src/estimate_p_tails.py",  # estimation_panel (our move counts)
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P estimation window
+            DATA_DIR / "p_tail_simulation.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "p_tail_simulation.csv",
+            OUTPUT_DIR / "p_tail_simulation.tex",
+            OUTPUT_DIR / "p_tail_simulation_macros.tex",  # LaTeX macros for the report
+            OUTPUT_DIR / "p_tail_simulation.png",
+            OUTPUT_DIR / "p_tail_simulation.pdf",
+        ],
+        "clean": True,
+    }
+
+
 def task_var_forecasts():
     """VAR(22) forecasts of volatility to each option's expiry (Figure 2 input; Appendix C)"""
     return {
