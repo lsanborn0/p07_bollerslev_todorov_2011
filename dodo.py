@@ -257,7 +257,7 @@ def task_validate_q_tails():
         "actions": ["python ./src/validate_q_tails.py"],
         "file_dep": [
             "./src/validate_q_tails.py",
-            "./src/test_validation_q_tails.py",  # the tolerances shown in the table
+            "./src/validation_tolerances.py",  # the tolerances shown in the table
             "./src/q_tail_measures.py",
             DATA_DIR / "q_tail_measures.parquet",
             DATA_DIR / "spx_options_clean.parquet",

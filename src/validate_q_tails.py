@@ -29,8 +29,9 @@ depend on the paper's results, and writes:
 The checks cover every day in the measures (January 1996 - December 2008 for
 the paper's sample), not only Table 7's estimation window, because they test
 the data the pipeline builds. The pass/fail tests, with tolerances fixed in
-advance, live in ``test_validation_q_tails.py``; this module reads the same
-tolerances and computes the numbers and exhibits.
+advance, live in ``test_validation_q_tails.py``; the tolerances themselves are
+in ``validation_tolerances.py``, which this module also reads to compute the
+numbers and exhibits.
 """
 
 from pathlib import Path
@@ -48,9 +49,8 @@ from risk_neutral_measures import black_forward_price, load_risk_neutral_measure
 from settings import config
 from tail_integrals import LEFT_MONEYNESS, RIGHT_MONEYNESS
 
-# The tolerances live in the test file, where they were fixed before the first
-# run; the table reads them from there so the two cannot drift apart.
-from test_validation_q_tails import (
+# The tests read the same tolerances, so the table and the tests cannot drift apart.
+from validation_tolerances import (
     FIGURE1_REL_TOL,
     MAX_MEDIAN_LOO_ERROR,
     MIN_SHARE_DAYS_COMPLETE,

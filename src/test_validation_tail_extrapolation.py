@@ -20,40 +20,32 @@ not bias the comparison under the model, because the shape does not vary with
 the level. In the data it can: deep options are only quoted when they are
 worth at least a tick.
 
-Tolerances were fixed before the check was first run. Tests skip when the
-WRDS-derived files are absent (e.g. in GitHub Actions).
+The check levels and tolerances were fixed before the check was first run;
+they live in validation_tolerances.py, which validate_tail_extrapolation.py
+also reads. Tests skip when the WRDS-derived files are absent (e.g. in GitHub
+Actions).
 """
 
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from settings import config
+from validation_tolerances import (  # fixed in advance; see that module
+    DEEP_MONEYNESS,
+    MIN_DAYS_REACHED,
+    extrapolation_tolerance,
+)
 
 DATA_DIR = Path(config("DATA_DIR"))
 MEASURES_PATH = DATA_DIR / "q_tail_measures.parquet"
 DEEP_PATH = DATA_DIR / "q_tail_deep_measures.parquet"
 
-## Check design and tolerances (fixed in advance)
-# Moneyness K/F of the deeper options checked, and of the reference option
-# (the deepest one used in the fit) whose measure the deeper one is compared to.
-DEEP_MONEYNESS = {"left": (0.85, 0.80), "right": (1.15, 1.20)}
-REFERENCE_MONEYNESS = {"left": 0.90, "right": 1.10}
-# Judge a level only if quotes reach it on at least a year of trading days;
-# with fewer, the comparison is too noisy to mean anything. The validation
-# table reports the coverage either way.
-MIN_DAYS = 250
-# The observed ratio passes if it is within N_SE standard errors of the fitted
-# one, or within REL_TOL of it, whichever is wider: the same rule as the
-# replication tests for Tables 1 and 7. The standard error combines the
-# sampling error of the observed ratio (Parzen kernel, as for Table 7) and the
-# estimation error of the fitted shape (delta method). Their correlation is
-# ignored, which makes the test more lenient, not less.
-N_SE = 3
-REL_TOL = 0.25
-
-CHECKS = [(side, m) for side, levels in DEEP_MONEYNESS.items() for m in levels]
+CHECKS = [
+    pytest.param(side, m, id=f"{side}-{m}")
+    for side, levels in DEEP_MONEYNESS.items()
+    for m in levels
+]
 
 
 def _require(path):
@@ -61,12 +53,6 @@ def _require(path):
         pytest.skip(
             f"{path.name} not built; run `doit validate_tail_extrapolation` with WRDS access"
         )
-
-
-def tolerance(row):
-    """Largest allowed gap between the observed and fitted ratios for one check."""
-    se = np.hypot(row["observed_std_error"], row["model_std_error"])
-    return max(N_SE * se, REL_TOL * row["model_ratio"])
 
 
 @pytest.fixture(scope="module")
@@ -85,16 +71,17 @@ def check():
     return table.set_index(["side", "moneyness"])
 
 
-@pytest.mark.parametrize("side,level", CHECKS, ids=lambda v: str(v))
+@pytest.mark.parametrize("side,level", CHECKS)
 def test_deeper_options_match_the_fitted_tail(check, side, level):
     row = check.loc[(side, level)]
-    if row["n_days"] < MIN_DAYS:
+    if row["n_days"] < MIN_DAYS_REACHED:
         pytest.skip(
-            f"quotes reach K/F = {level} on only {row['n_days']} days (< {MIN_DAYS})"
+            f"quotes reach K/F = {level} on only {row['n_days']} days "
+            f"(< {MIN_DAYS_REACHED})"
         )
     gap = abs(row["observed_ratio"] - row["model_ratio"])
-    assert gap <= tolerance(row), (
+    assert gap <= extrapolation_tolerance(row), (
         row["observed_ratio"],
         row["model_ratio"],
-        tolerance(row),
+        extrapolation_tolerance(row),
     )
