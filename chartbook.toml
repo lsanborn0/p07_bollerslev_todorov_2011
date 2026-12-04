@@ -77,7 +77,7 @@ One row per trading day, September 10, 2003 to December 31, 2008.
   today's 09:35 price, with SPY's dividend added back on ex-dates (from CRSP);
   missing on the first day.
 - `n_jump_pos`, `n_jump_neg`: increments above +alpha and below -alpha.
-- `n_filled_bars`: increments whose ending bar had no trades.
+- `n_trades`, `n_filled_bars`: trades in the day, and bars with no trades (whose price is carried forward), over all of the day's bars including the 09:30-09:35 bar that sets the first price.
 """
 
 [dataframes.p_tod_factor]

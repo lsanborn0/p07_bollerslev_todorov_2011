@@ -7,7 +7,12 @@ import pandas as pd
 from pull_crsp_spy import dividends_from_crsp
 
 
-def test_dividends_are_the_ex_dates_with_their_total_cash_amount():
+def test_dividends_are_the_ex_dates_with_their_total_cash_amount() -> None:
+    """
+    Dividends are CRSP's ex-dates, with ordinary and non-ordinary amounts summed.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     crsp = pd.DataFrame(
         {
             "date": pd.to_datetime(["2005-03-17", "2005-03-18", "2005-12-16"]),

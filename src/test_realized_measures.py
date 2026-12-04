@@ -11,8 +11,11 @@ import pandas as pd
 import pytest
 
 from realized_measures import (
+    DELTA_N,
+    VARPI,
     bipower_alpha_bar,
     build_p_panel,
+    jump_thresholds,
     time_of_day_factor,
 )
 
@@ -61,7 +64,12 @@ NO_DIVIDENDS = pd.DataFrame(
 )
 
 
-def test_realized_variance_is_continuous_plus_right_and_left_jump_variation():
+def test_realized_variance_is_continuous_plus_right_and_left_jump_variation() -> None:
+    """
+    RV splits exactly into CV + RJV + LJV, and RV is the day's sum of squared increments.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     rng = np.random.default_rng(0)
     r = rng.normal(0, 0.001, size=(30, 80))
     r[10, 40] = 0.02  # a clear positive jump
@@ -124,7 +132,12 @@ def add_jumps(r: np.ndarray, n_jumps: int, size: float, seed: int) -> np.ndarray
     return out
 
 
-def test_time_of_day_factor_is_the_intraday_variance_pattern():
+def test_time_of_day_factor_is_the_intraday_variance_pattern() -> None:
+    """
+    Without truncation, TOD recovers a known U-shaped intraday variance pattern.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # With the truncation far away, TOD_i is bar i's mean squared return relative
     # to the average bar, i.e. the true pattern up to sampling error (~1% here).
     r = diffusion(20_000, seed=1)
@@ -132,7 +145,12 @@ def test_time_of_day_factor_is_the_intraday_variance_pattern():
     np.testing.assert_allclose(tod, u_shape(), rtol=0.05)
 
 
-def test_time_of_day_factor_screens_out_jumps():
+def test_time_of_day_factor_screens_out_jumps() -> None:
+    """
+    Adding jumps leaves the (truncated) TOD essentially unchanged.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # The paper's estimator truncates at one level for every bar, which trims some
     # diffusive moves in the busiest bars; that is its design, so here we check only
     # that adding jumps leaves it essentially unchanged.
@@ -143,7 +161,12 @@ def test_time_of_day_factor_screens_out_jumps():
     np.testing.assert_allclose(with_jumps, clean, rtol=0.02)
 
 
-def test_jump_threshold_follows_the_previous_days_continuous_variation():
+def test_jump_threshold_follows_the_previous_days_continuous_variation() -> None:
+    """
+    The same 2% move is a jump after a calm day but not after a volatile stretch.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # Daily volatility 1% for 20 days, ramps up 25%/day to ~9%, stays there, then
     # one calm day. A 2% move is a jump after a calm day (threshold ~0.35%) but
     # continuous right after the volatile stretch (threshold ~3%).
@@ -160,7 +183,12 @@ def test_jump_threshold_follows_the_previous_days_continuous_variation():
     assert daily["rjv"].iloc[day_after_volatile] == 0
 
 
-def test_early_close_days_are_flagged_and_left_out_of_the_time_of_day_factor():
+def test_early_close_days_are_flagged_and_left_out_of_the_time_of_day_factor() -> None:
+    """
+    Early-close days are flagged, keep their 44 increments, and do not enter TOD.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     r_full = diffusion(200, seed=5)
     half_days = diffusion(3, seed=6)
     half_days[:, 44:] = np.nan  # 13:15 ET close: 45 prices, 44 increments
@@ -177,7 +205,12 @@ def test_early_close_days_are_flagged_and_left_out_of_the_time_of_day_factor():
     assert early.tolist() == [44, 44, 44]
 
 
-def test_day_after_an_early_close_is_not_held_to_a_lower_threshold():
+def test_day_after_an_early_close_is_not_held_to_a_lower_threshold() -> None:
+    """
+    A half day's CV is scaled up, so the next day's threshold is not too low.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # Every bar moves exactly +-1%/sqrt(80), so a full day's CV is 1e-4, TOD = 1 and
     # the threshold is 3 * 0.01 * Delta_n^0.49 ~ 0.35%. A half day has about half the
     # CV; unscaled, the next day's threshold would drop to ~0.26% and the 0.30% move
@@ -193,7 +226,14 @@ def test_day_after_an_early_close_is_not_held_to_a_lower_threshold():
     assert daily["rjv"].iloc[101] == 0
 
 
-def test_overnight_return_runs_from_the_previous_last_price_to_the_first_price():
+def test_overnight_return_runs_from_the_previous_last_price_to_the_first_price() -> (
+    None
+):
+    """
+    r_on runs from the previous day's last price (13:15 after an early close) to 09:35.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     r = diffusion(4, seed=7)
     r[1, 44:] = np.nan  # day 1 closes early, so day 2's overnight starts at 13:15
     overnight = np.array([0.0, 0.004, -0.012, 0.007])
@@ -205,7 +245,12 @@ def test_overnight_return_runs_from_the_previous_last_price_to_the_first_price()
     )
 
 
-def test_dividend_is_added_back_to_the_overnight_return_on_the_ex_date():
+def test_dividend_is_added_back_to_the_overnight_return_on_the_ex_date() -> None:
+    """
+    On an ex-date the dividend is added back, so the price drop is not an overnight return.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # No overnight moves except that on day 2 SPY goes ex a $0.50 dividend.
     r = diffusion(4, seed=8)
     last_before_ex = 120.0 * np.exp(r[:2].sum())
@@ -219,7 +264,12 @@ def test_dividend_is_added_back_to_the_overnight_return_on_the_ex_date():
     np.testing.assert_allclose(daily["r_on"].to_numpy()[1:], 0.0, atol=1e-12)
 
 
-def test_time_of_day_factor_is_estimated_on_the_estimation_window_only():
+def test_time_of_day_factor_is_estimated_on_the_estimation_window_only() -> None:
+    """
+    Days after the estimation window get realized measures but do not enter TOD.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     # Later days have a flat (not U-shaped) pattern; they get realized measures but
     # do not enter TOD when the estimation window ends before them.
     r_window = diffusion(300, seed=9)
@@ -235,7 +285,12 @@ def test_time_of_day_factor_is_estimated_on_the_estimation_window_only():
     assert len(full_sample.daily) == 400
 
 
-def test_increments_table_reconciles_with_the_daily_jump_variation():
+def test_increments_table_reconciles_with_the_daily_jump_variation() -> None:
+    """
+    The increments table's jump flags and trade counts add up to the daily table.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     r = add_jumps(diffusion(60, seed=11), n_jumps=8, size=0.01, seed=12)
     r[30, 44:] = np.nan
     bars = make_bars(r)
@@ -250,7 +305,6 @@ def test_increments_table_reconciles_with_the_daily_jump_variation():
                 "date": inc["date"],
                 "rjv": sq.where(inc["jump"] == 1, 0.0),
                 "ljv": sq.where(inc["jump"] == -1, 0.0),
-                "n_filled_bars": inc["n_trades"] == 0,
             }
         )
         .groupby("date", as_index=False)
@@ -263,5 +317,46 @@ def test_increments_table_reconciles_with_the_daily_jump_variation():
     np.testing.assert_allclose(
         joined["ljv"].to_numpy(), joined["ljv_inc"].to_numpy(), rtol=1e-12
     )
-    assert (joined["n_filled_bars"] == joined["n_filled_bars_inc"]).all()
+    # Filled bars are counted over every bar, the opening one included.
+    filled = (bars["n_trades"] == 0).groupby(bars["date"]).sum()
+    assert (panel.daily.set_index("date")["n_filled_bars"] == filled).all()
     assert (inc["alpha"] > 0).all()
+
+
+def test_a_day_without_continuous_variation_does_not_zero_later_thresholds() -> None:
+    """
+    A day whose CV is zero (e.g. one with trades in a single bar, so every
+    increment is 0) must not set the next day's threshold to 0, which would flag
+    every later move as a jump. That day's successor falls back to alpha-bar.
+
+    Returns (None): asserts on the thresholds.
+    """
+    rng = np.random.default_rng(3)
+    r = rng.normal(0, 0.001, size=(4, 80))
+    r[1] = 0.0  # no variation at all on day 2
+    tod = np.ones(80)
+    alpha_bar = 0.01
+    alpha, cv = jump_thresholds(r, tod, alpha_bar)
+    assert cv[1] == 0.0
+    np.testing.assert_allclose(alpha[2], alpha_bar * DELTA_N**VARPI)
+    assert cv[2] > 0 and (alpha[3] > 0).all()
+
+
+def test_daily_trade_and_filled_bar_counts_include_the_opening_bar() -> None:
+    """
+    The 09:35 price comes from the 09:30-09:35 bar, which starts no increment
+    but is part of the day's trading: its trades count, and so does an empty one.
+
+    Returns (None): asserts on the daily counts.
+    """
+    r = np.random.default_rng(4).normal(0, 0.001, size=(3, 80))
+    bars = make_bars(r)
+    opening_of_day_2 = bars.index[bars["date"] == bars["date"].unique()[1]][0]
+    bars.loc[opening_of_day_2, "n_trades"] = 0
+    daily = build_p_panel(bars, NO_DIVIDENDS).daily
+    assert daily["n_filled_bars"].tolist() == [0, 1, 0]
+    assert daily["n_trades"].tolist() == [
+        10 * FULL_DAY_PRICES,
+        10 * 80,
+        10 * FULL_DAY_PRICES,
+    ]

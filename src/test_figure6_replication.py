@@ -4,8 +4,8 @@ Replication tests for Figure 6 (JF Figure A.1): the time-of-day factor TOD_i.
 The paper does not publish TOD values, so we compare against a digitized copy of
 its figure (data_manual/figure_a1_tod_digitized.csv) and against the shape the
 paper describes ("the previously well-documented U-shape"). Tolerances were
-fixed, and committed, before the tests were first run on our data; their sources
-are listed in docs_src/site/deviations.md. The tests skip when the P panel has
+fixed, and committed, before the tests were first run on our data; each one's
+source is given next to it below. The tests skip when the P panel has
 not been built (e.g. in GitHub Actions).
 """
 
@@ -51,21 +51,53 @@ def tod() -> pd.DataFrame:
     return pd.read_parquet(path).merge(paper[["bar", "tod_paper"]], on="bar")
 
 
-def test_tod_averages_one(tod: pd.DataFrame):
+def test_tod_averages_one(tod: pd.DataFrame) -> None:
+    """
+    Our 80 TOD values average 1, within MEAN_TOD_TOLERANCE.
+
+    Inputs:
+        tod (pd.DataFrame): our TOD factor merged with the digitized paper curve
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     assert abs(tod["tod"].mean() - 1) <= MEAN_TOD_TOLERANCE
 
 
-def test_volatility_is_high_at_the_open(tod: pd.DataFrame):
+def test_volatility_is_high_at_the_open(tod: pd.DataFrame) -> None:
+    """
+    TOD for the first increment (ending 09:40 ET) exceeds FIRST_BAR_MIN.
+
+    Inputs:
+        tod (pd.DataFrame): our TOD factor merged with the digitized paper curve
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     assert tod.loc[tod["time_et"] == "09:40", "tod"].item() > FIRST_BAR_MIN
 
 
-def test_midday_trough_is_where_the_paper_has_it(tod: pd.DataFrame):
+def test_midday_trough_is_where_the_paper_has_it(tod: pd.DataFrame) -> None:
+    """
+    The lowest TOD between 11:00 and 13:00 ET lies in MIDDAY_MIN_RANGE.
+
+    Inputs:
+        tod (pd.DataFrame): our TOD factor merged with the digitized paper curve
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     lo, hi = MIDDAY_WINDOW_ET
     midday = tod.loc[tod["time_et"].between(lo, hi), "tod"]
     assert MIDDAY_MIN_RANGE[0] <= midday.min() <= MIDDAY_MIN_RANGE[1]
 
 
-def test_shape_matches_the_papers_figure(tod: pd.DataFrame):
+def test_shape_matches_the_papers_figure(tod: pd.DataFrame) -> None:
+    """
+    Our TOD curve correlates with the digitized paper curve at least MIN_CORRELATION.
+
+    Inputs:
+        tod (pd.DataFrame): our TOD factor merged with the digitized paper curve
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     lo, hi = CORRELATION_WINDOW_ET
     session = tod[tod["time_et"].between(lo, hi)]
     corr = np.corrcoef(session["tod"].to_numpy(), session["tod_paper"].to_numpy())[0, 1]

@@ -53,12 +53,28 @@ def count_large_moves(increments: pd.DataFrame, window: tuple[date, date]) -> in
     return int((in_window & (increments["r"].abs() > TAIL_CUTOFF)).sum())
 
 
-def test_few_large_moves_before_the_crisis(increments: pd.DataFrame):
+def test_few_large_moves_before_the_crisis(increments: pd.DataFrame) -> None:
+    """
+    Before July 2007 there are at most PRE_CRISIS_MAX_COUNT 0.6% moves (instructor: 4).
+
+    Inputs:
+        increments (pd.DataFrame): the P panel's increments table
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     assert count_large_moves(increments, PRE_CRISIS) <= PRE_CRISIS_MAX_COUNT
 
 
 def test_large_move_count_in_the_crisis_matches_the_independent_count(
     increments: pd.DataFrame,
-):
+) -> None:
+    """
+    Our July 2007 - Dec 2008 count of 0.6% moves is within 10% of the instructor's 548.
+
+    Inputs:
+        increments (pd.DataFrame): the P panel's increments table
+
+    Returns (None): asserts; fails the test otherwise.
+    """
     lo, hi = CRISIS_COUNT_RANGE
     assert lo <= count_large_moves(increments, CRISIS) <= hi

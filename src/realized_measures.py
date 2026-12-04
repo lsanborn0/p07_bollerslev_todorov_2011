@@ -114,7 +114,8 @@ def time_of_day_factor(r: np.ndarray, alpha_bar: float) -> np.ndarray:
     alpha_bar * Delta_n^0.49 for every bar. As printed, the denominator of (A10)
     has no truncation indicator and an undefined upper limit M; we truncate both
     sums (M = 80), which is what makes NOI_i put "numerator and denominator in the
-    same units" and gives TOD a mean of 1 (see docs_src/site/deviations.md).
+    same units" and gives TOD a mean of 1 (see "Deviations from the paper" in
+    the README).
 
     Inputs:
         r (np.ndarray): days x 80 intraday log increments of full days
@@ -138,7 +139,10 @@ def jump_thresholds(
     alpha_{t,i} = 3 * sqrt(CV_{t-1} * TOD_i) * Delta_n^0.49, where CV_{t-1} is the
     previous day's continuous variation, itself truncated at alpha_{t-1,i}; the
     recursion runs day by day. The first day uses alpha_bar in place of
-    3 * sqrt(CV_{t-1}). An early-close day covers only part of the day's variance,
+    3 * sqrt(CV_{t-1}), and so does any day after one whose CV is zero (a day
+    with no price variation, e.g. trades in a single bar), which would otherwise
+    set every later threshold to 0 (our safeguard; it never binds in 2003-2008,
+    where the smallest daily CV is about 4e-6). An early-close day covers only part of the day's variance,
     so its CV is scaled up by sum(TOD) / sum(TOD over the bars it has) before it
     sets the next day's threshold (our choice; the paper does not discuss short
     days). The CV returned for the day itself is not scaled.
@@ -158,7 +162,7 @@ def jump_thresholds(
     scale = np.sqrt(tod) * DELTA_N**VARPI
     sq = np.nan_to_num(r) ** 2
     for t in range(n_days):
-        if t == 0:
+        if t == 0 or not cv[t - 1] > 0:
             level = alpha_bar
         else:
             level = 3 * np.sqrt(cv[t - 1] / full_day_share[t - 1])
@@ -175,7 +179,9 @@ def overnight_returns(bars: pd.DataFrame, dividends: pd.DataFrame) -> pd.DataFra
     one day (16:15 ET, or 13:15 after an early close) and the first price of the
     next (09:35 ET). It is NaN on the first day of the sample. SPY's price drops
     by its dividend on the ex-date, which index futures do not, so the dividend is
-    added back to the first price on that day (our adjustment).
+    added back to the first price on that day (our adjustment). Every trading day
+    must have bars, or r_on would span the missing day and drop its dividend;
+    test_taq.py checks that every NYSE session is present.
 
     Inputs:
         bars (pd.DataFrame): clean bars (date, timestamp, close)
@@ -244,18 +250,24 @@ def build_p_panel(
     increments = inc.drop(columns="day_index").assign(
         alpha=inc_alpha, jump=jump, early_close=early_close[day_idx]
     )
-    counts = (
+    jumps = (
         pd.DataFrame(
             {
                 "date": increments["date"],
                 "n_jump_pos": increments["jump"] == 1,
                 "n_jump_neg": increments["jump"] == -1,
-                "n_filled_bars": increments["n_trades"] == 0,
             }
         )
         .groupby("date", as_index=False)
         .sum()
     )
+    # Trades over all bars, including the 09:30-09:35 bar that sets the first price.
+    trading = (
+        bars.assign(n_filled_bars=bars["n_trades"] == 0)
+        .groupby("date", as_index=False)[["n_trades", "n_filled_bars"]]
+        .sum()
+    )
+    counts = jumps.merge(trading, on="date", how="left")
     daily = daily.merge(
         overnight_returns(bars, dividends), on="date", how="left"
     ).merge(counts, on="date", how="left")

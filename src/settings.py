@@ -167,7 +167,7 @@ defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
 # to fit a tail. Per the instructor (Dec 2 email), the P parameters (and the
 # time-of-day factor) are estimated on the whole Sep 2003 - Dec 2008 overlap with
 # the paper's sample instead, so Figure 2 has no clean out-of-sample period.
-# See docs_src/site/deviations.md.
+# See "Deviations from the paper" in the README.
 defaults["P_ESTIMATION_START_DATE"] = defaults["SPY_START_DATE"]
 defaults["P_ESTIMATION_END_DATE"] = defaults["END_DATE"]
 
