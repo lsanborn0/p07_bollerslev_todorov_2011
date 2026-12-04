@@ -27,6 +27,21 @@ TRUE_XI = {"left": 0.3865, "right": 0.4361}  # Table A.I
 CALM_MAX_ABS_ERROR = 0.10  # median estimate across replications
 OUR_PATH_MAX_XI = 0.30  # median estimate: biased well below the truth (~0.4)
 
+# Results of the first run (2026-12-04, 50 replications, seed 32800), recorded
+# without changing any tolerance; the xfail marker below was added after that run.
+# 2 of 4 tests passed.
+# - Calm path: median xi 0.221 (left) and 0.278 (right), errors -0.166 and -0.158.
+#   Not a simulation bug: with diffusion switched off the same jumps give 0.403
+#   and 0.376 (pure GPD draws of the same size: about 0.37 / 0.41), so most of the
+#   bias is ordinary diffusive noise (5-minute sd ~0.06%) blurring jumps that sit
+#   just past the cutoff (the paper's GPD scale is ~0.17%). Our premise that the
+#   estimator works in calm times was wrong. The "calm_no_diffusion" run was added
+#   to the simulation afterwards to show this; it is reported, not tested.
+# - Our path: median xi 0.098 (left) and 0.117 (right), below 0.30 as predicted
+#   (our data give 0.118 and 0.197).
+# strict=True makes the test fail if it starts passing; raises=AssertionError
+# keeps any other error a real failure.
+
 
 @pytest.fixture(scope="module")
 def results() -> pd.DataFrame:
@@ -60,6 +75,11 @@ def median_xi(results: pd.DataFrame, run: str, side: str) -> float:
     return float(results.loc[keep, "xi"].median())
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="diffusive noise biases the tail index down even in calm times",
+)
 @pytest.mark.parametrize("side", ["left", "right"])
 def test_calm_volatility_recovers_the_true_tail_index(
     results: pd.DataFrame, side: str
