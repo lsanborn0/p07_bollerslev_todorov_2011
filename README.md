@@ -71,6 +71,11 @@ six-moneyness measures and the validation each take about three minutes):
 ```bash
 doit table7 validate_q_tails
 ```
+Only Table 1 and its data validation (reuses Table 7's six measures; pricing
+the deeper options for the validation takes about four minutes):
+```bash
+doit table1 validate_tail_extrapolation
+```
 Only the SPY 5-minute bars from TAQ (one WRDS login, then one query per month
 from September 2003 to December 2008; an interrupted pull resumes where it
 stopped):
@@ -226,8 +231,9 @@ closed forms against numerical integration, check that Table 7's estimates
 reproduce the Q column of Table 1, and check the six measures and the GMM on
 synthetic data with known answers.
 
-Data validation (`src/test_validation_q_tails.py`, tolerances fixed before the
-first run; exhibits `_output/q_tail_checks.*` and `_output/q_tail_checks_by_year.*`).
+Data validation (`src/test_validation_q_tails.py`, tolerances in
+`src/validation_tolerances.py`, fixed before the first run; exhibits
+`_output/q_tail_checks.*` and `_output/q_tail_checks_by_year.*`).
 The checks cover all 3,272 trading days the pipeline builds (January 1996 -
 December 2008), not only Table 7's estimation window:
 
@@ -273,6 +279,141 @@ Known differences from the paper:
   moneyness, and xi and sigma are within one of the paper's standard errors.
 - **Standard errors:** ours are 0.9 to 1.8 times the paper's; the paper does
   not state its method (see above).
+
+## Table 1: Mean jump intensities
+
+Pipeline (`doit table1 validate_tail_extrapolation`), starting from Table 7's
+six daily measures:
+
+| Step | File | Output |
+|---|---|---|
+| Intensities from the fitted tails, delta-method standard errors, exhibits | `src/jump_intensities.py` | `_output/table1_jump_intensities.{csv,tex,png,pdf}` |
+| Check the fitted Q tails against deeper out-of-the-money options | `src/validate_tail_extrapolation.py` | `_data/q_tail_deep_measures.parquet`, `_output/tail_extrapolation_check.{csv,tex,png,pdf}` |
+
+Method (Table 1 of the working paper, page 18):
+
+- **Intensity:** the average yearly rate of jumps beyond a fitted tail's
+  truncation level, times the share of those jumps that are also larger than
+  the given move under the generalized Pareto tail:
+  rate * (1 + xi (psi(move) - tr) / sigma)^(-1/xi). Moves are percentage
+  changes in the price level, so a 10% fall is psi = 1/(1 - 0.10) on the left
+  tail's scale (`tail_integrals.jump_rate`).
+- **Under Q (step 3):** the fit is Table 7's. `jump_intensities.py` refits it
+  with `estimate_q_tails.py`, because the standard errors need the covariance
+  of (xi, sigma, rate), which Table 7 does not report. The truncation levels
+  are the 7.5% moves themselves, so the ±7.5% rows equal Table 7's rate
+  parameters and their standard errors.
+- **Standard errors:** delta method on that covariance (Parzen kernel, 70
+  lags, as for Table 7).
+- **Under P (step 5): not yet in the repository.** The P column comes from
+  Table 6's P tail fit on high-frequency data. Step 5 should save its fit to
+  `_data/p_tail_fit.parquet` in the format of
+  `jump_intensities.tail_fits_to_frame`: per tail, xi, sigma, tr (e^0.006 - 1
+  for rises, e^0.006 for falls), the average yearly rate of jumps beyond tr
+  (under the paper's (3.6), Table 6's alpha_0 and alpha_1 terms combined with
+  the mean variance), and the covariance of the three. Add that file to the
+  `table1` task's `file_dep`; `doit table1` then fills the P column, and the
+  P tests, whose tolerances are already fixed, stop skipping.
+
+Replication tests (`src/test_table1_replication.py`). Our Q intensities are a
+function of our Table 7 estimates, which were known when these tolerances were
+set, so for Q they cannot be blind: we applied Table 7's pre-registered rule
+unchanged (3 of the paper's standard errors or 25%, whichever is wider).
+Standard errors in parentheses:
+
+| Jump size | Paper, Q | Ours, Q | Tolerance | Paper, P | Ours, P |
+|---|---|---|---|---|---|
+| > 7.5% | 0.5551 (0.0443) | 0.5881 (0.0794) | ±0.1388 (25%) | 0.0098 (0.0142) | step 5 |
+| > 10% | 0.2026 (0.0206) | 0.2144 (0.0362) | ±0.0618 (3 s.e.) | 0.0050 (0.0083) | step 5 |
+| > 20% | 0.0069 (0.0014) | 0.0079 (0.0020) | ±0.0042 (3 s.e.) | 0.0010 (0.0022) | step 5 |
+| < -7.5% | 0.9888 (0.0525) | 1.0446 (0.0885) | ±0.2472 (25%) | 0.0036 (0.0048) | step 5 |
+| < -10% | 0.5640 (0.0346) | 0.5901 (0.0589) | ±0.1410 (25%) | 0.0017 (0.0026) | step 5 |
+| < -20% | 0.0862 (0.0084) | 0.0916 (0.0121) | ±0.0252 (3 s.e.) | 0.0002 (0.0005) | step 5 |
+
+All Q tests pass:
+- Our intensities are 5-14% above the paper's, within 1.1 of its standard
+  errors.
+- Our standard errors are 1.4-1.8 times the paper's (tolerance: a factor of 3).
+- Falls are more likely than rises at every size, the "investor fears" of
+  page 18.
+
+The P tests skip until step 5 is in. Their tolerances are already fixed:
+- each intensity within the same rule, and standard errors within a factor of
+  3;
+- Q above P at every size, and by at least 10 times for falls;
+- the left and right P tails within 2 standard errors of each other, as page
+  18 says.
+
+The unit tests (`src/test_jump_intensities.py`,
+`src/test_tail_extrapolation.py`) check:
+- the delta-method gradient against finite differences;
+- that the refit reproduces Table 7;
+- the P-fit file format;
+- the validation code, on synthetic data.
+
+Data validation (`src/test_validation_tail_extrapolation.py`; levels and
+tolerances in `src/validation_tolerances.py`, fixed before the first run;
+exhibits `_output/tail_extrapolation_check.*`).
+- **What is checked:** the ±20% rows extrapolate the fitted tails well beyond
+  the options the fit uses (K/F = 0.9-0.925 and 1.075-1.1), so deeper
+  options, which the fit never sees, test the extrapolation.
+- **Why a ratio:** under the paper's model the tail's shape does not change
+  over time. So on any set of days, the mean measure at a deeper level divided
+  by the mean measure at K/F = 0.9 (puts) or 1.1 (calls) must equal the fitted
+  tail's ratio.
+- **Which days:** those in Table 7's window whose quotes reach the level.
+- **Tolerance:** within 3 standard errors or 25%, whichever is wider.
+- **Diagnostic:** we also compare, day by day, the first quoted option at or
+  beyond each level with the fitted tail's value at that option's strike. Is
+  the fitted value inside the bid-ask quotes, below the bid (the quotes say
+  the tail is fatter than the fit) or above the ask (thinner)?
+
+| Option | Days with quotes | Observed | Our fit | Gap | Fit vs. first quote: inside / below bid / above ask | Tolerance |
+|---|---|---|---|---|---|---|
+| Put, K/F = 0.85 | 2,524 (87%) | 0.426 (0.010) | 0.421 (0.012) | +1% | 63% / 13% / 24% | met |
+| Put, K/F = 0.80 | 1,859 (64%) | 0.203 (0.009) | 0.194 (0.012) | +5% | 62% / 15% / 23% | met |
+| Call, K/F = 1.15 | 390 (13%) | 0.277 (0.010) | 0.199 (0.014) | +39% | 59% / 39% / 1% | **not met** |
+| Call, K/F = 1.20 | 103 (4%) | 0.108 (0.006) | 0.050 (0.007) | +117% | 45% / 55% / 0% | not judged (< 250 days) |
+
+- **Puts:** the fitted left tail predicts the deeper puts within 1% and 5%.
+  The quotes don't lean against it either: the fitted value is inside them on
+  about 62% of days, and the misses go both ways. So Table 1's crash rows
+  rest on an extrapolation the option prices support.
+- **Not met, calls at K/F = 1.15:**
+  - These calls are quoted on only 13% of days, mostly 1998-2003.
+  - On those days they are richer than the fitted right tail: the observed
+    ratio is 39% above the fit.
+  - Day by day, the first call beyond 1.15 has its bid above the fitted value
+    on 39% of the days, and its ask below it on only 1%.
+  - On those days the median bid is 0.19 index points against a fitted 0.14
+    (the minimum tick is 0.05). So these are not just calls quoted at the
+    smallest possible bid.
+  - So on the days we can check, the quotes point to a fatter right tail
+    beyond 15% than the fit to the 7.5-10% calls. Either the tail's shape
+    varies over time (these are mostly volatile years), or the generalized
+    Pareto fit understates the far right tail.
+  - As for Table 7, we kept the tolerance and mark this test as an expected
+    failure (`xfail`, strict, failing only on the tolerance assertion).
+- **Reading the > 20% row:** the intensity of rises above 20%, ours and the
+  paper's (which extrapolates the same way), may be too low, at least on the
+  days deep calls are quoted. Calls at K/F = 1.20 (103 days, too few to
+  judge) point the same way.
+
+Known differences from the paper:
+
+- **Level:** the Q intensities inherit Table 7's level difference: about 6%
+  higher at ±7.5% and ±10%, and 14% higher for rises above 20%, where our
+  larger xi+ fattens the far tail.
+- **"Twelve times":** page 18 says the Q intensity of falls below -20% is more
+  than twelve times that of rises above 20% (12.5 in Table 1). Ours is 11.6,
+  and the gap is 6.8 standard errors, so the paper's point that it is "highly
+  statistically significant" holds.
+- **Heads-up for step 5:** Table 6's printed P parameters reproduce the shape
+  of Table 1's P column for rises, but not for falls. They put the < -10%
+  intensity at 0.436 of the < -7.5% one, against Table 1's 0.47 (rounding
+  allows 0.45 to 0.49). Also, no single mean variance matches both tails'
+  levels: the rises imply 0.84 and the falls 0.50, in Table 6's daily units.
+  Expect the P falls to differ from Table 1 even with a perfect step 5.
 
 ## SPY 5-minute bars from TAQ (P side)
 
