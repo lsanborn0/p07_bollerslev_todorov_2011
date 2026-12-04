@@ -41,8 +41,33 @@ DATA_DIR = Path(config("DATA_DIR"))
 MEASURES_PATH = DATA_DIR / "q_tail_measures.parquet"
 DEEP_PATH = DATA_DIR / "q_tail_deep_measures.parquet"
 
+# Result of the first run (2026-12-03), recorded without changing any tolerance:
+# deeper puts match the fitted left tail (K/F = 0.85: +1%; 0.80: +5%), but calls
+# at K/F = 1.15, reached on only 390 days (13%, mostly 1998-2003), are 39% above
+# the fitted right tail, outside the tolerance. Day by day, the first quoted call
+# beyond 1.15 has the fitted value inside its bid-ask quotes on 59% of those
+# days, below its bid on 39% and above its ask on 1%. On those 39% the median bid
+# is 0.19 index points against a fitted 0.14 (the minimum tick is 0.05), so these
+# are not just calls quoted at the smallest possible bid. On the days such calls
+# are quoted, the quotes point to a fatter right tail beyond 15% than the fit to
+# the 7.5% to 10% calls; this is not only noise in mid quotes. (K/F = 1.20 is reached on only 103 days, too few to judge.) As for
+# Table 7's known failures, strict=True makes the test fail if it ever starts
+# passing, and raises=AssertionError keeps any other error (a bug) a real
+# failure. See validate_tail_extrapolation.py and the README.
+KNOWN_CALL_FAILURE = pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="pre-set tolerance not met: on the 13% of days with quotes there, deep OTM "
+    "calls are richer than the fitted right tail (bid above the fitted value on 39% "
+    "of those days); see the README",
+)
 CHECKS = [
-    pytest.param(side, m, id=f"{side}-{m}")
+    pytest.param(
+        side,
+        m,
+        marks=KNOWN_CALL_FAILURE if (side, m) == ("right", 1.15) else (),
+        id=f"{side}-{m}",
+    )
     for side, levels in DEEP_MONEYNESS.items()
     for m in levels
 ]
