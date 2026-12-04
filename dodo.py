@@ -511,6 +511,33 @@ def task_p_tail_simulation_exhibit():
     }
 
 
+def task_p_tail_sensitivity():
+    """P tail estimates by window and truncation level (figure requested by the course staff)"""
+    return {
+        "actions": ["python ./src/p_tail_sensitivity.py"],
+        "file_dep": [
+            "./src/p_tail_sensitivity.py",
+            "./src/estimate_p_tails.py",  # the GMM, jump-conditioned panel
+            "./src/jump_risk_premia.py",  # p_intensity, TRADING_DAYS
+            "./src/tail_integrals.py",  # psi
+            "./src/simulate_p_tails.py",  # the paper's Table 6 values
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_tail_sensitivity.parquet",
+            OUTPUT_DIR / "p_tail_sensitivity.csv",
+            OUTPUT_DIR / "p_tail_sensitivity.png",
+            OUTPUT_DIR / "p_tail_sensitivity.pdf",
+            OUTPUT_DIR / "p_tail_sensitivity.html",  # the ChartBook chart
+        ],
+        "clean": True,
+    }
+
+
 def task_var_forecasts():
     """VAR(22) forecasts of volatility to each option's expiry (Figure 2 input; Appendix C)"""
     return {
