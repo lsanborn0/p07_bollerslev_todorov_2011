@@ -290,6 +290,26 @@ def task_p_panel():
     }
 
 
+def task_figure6():
+    """Plot Figure 6 (time-of-day factor) against the paper's digitized curve"""
+    return {
+        "actions": ["python ./src/plot_figure6.py"],
+        "file_dep": [
+            "./src/plot_figure6.py",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+            MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure6_time_of_day.png",
+            OUTPUT_DIR / "figure6_time_of_day.pdf",
+            OUTPUT_DIR / "figure6_time_of_day.html",
+            OUTPUT_DIR / "figure6_summary.csv",
+            OUTPUT_DIR / "figure6_summary.tex",  # LaTeX macros for the report
+        ],
+        "clean": True,
+    }
+
+
 def task_summary_stats():
     """Generate summary statistics tables"""
     file_dep = ["./src/example_table.py"]
@@ -427,6 +447,8 @@ def task_build_chartbook_site():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
+        # Charts registered in chartbook.toml
+        OUTPUT_DIR / "figure6_time_of_day.html",
     ]
 
     return {
