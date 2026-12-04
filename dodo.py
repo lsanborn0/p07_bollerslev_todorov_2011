@@ -400,6 +400,73 @@ def task_figure6():
     }
 
 
+def task_p_tails():
+    """Estimate the P tail parameters by GMM (Figure 2 input; the paper's Table 6 model)"""
+    return {
+        "actions": ["python ./src/estimate_p_tails.py"],
+        "file_dep": [
+            "./src/estimate_p_tails.py",
+            "./src/estimate_q_tails.py",  # long-run covariance
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [DATA_DIR / "p_tail_parameters.csv"],
+        "clean": True,
+    }
+
+
+def task_var_forecasts():
+    """VAR(22) forecasts of volatility to each option's expiry (Figure 2 input; Appendix C)"""
+    return {
+        "actions": ["python ./src/var_forecasts.py"],
+        "file_dep": [
+            "./src/var_forecasts.py",
+            "./src/estimate_p_tails.py",  # estimation window
+            "./src/realized_measures.py",  # load_p_panel
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "risk_neutral_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "expected_cv.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_jump_risk_premia():
+    """Daily ERP(k) and VRP(k): P part (P tails, VAR) minus Q part (Figure 1, Table 7)"""
+    return {
+        "actions": ["python ./src/jump_risk_premia.py"],
+        "file_dep": [
+            "./src/jump_risk_premia.py",
+            "./src/tail_integrals.py",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            DATA_DIR / "expected_cv.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+        ],
+        "targets": [DATA_DIR / "jump_risk_premia.parquet"],
+        "clean": True,
+    }
+
+
+def task_figure2():
+    """Plot Figure 2 (ERP(k), VRP(k)) and its comparison over the paper's 1996-2008 window"""
+    return {
+        "actions": ["python ./src/plot_figure2.py"],
+        "file_dep": ["./src/plot_figure2.py", DATA_DIR / "jump_risk_premia.parquet"],
+        "targets": [
+            OUTPUT_DIR / "figure2_jump_risk_premia.png",
+            OUTPUT_DIR / "figure2_jump_risk_premia.pdf",
+            OUTPUT_DIR / "figure2_paper_window.png",
+            OUTPUT_DIR / "figure2_paper_window.pdf",
+        ],
+        "clean": True,
+    }
+
+
 def task_summary_stats():
     """Generate summary statistics tables"""
     file_dep = ["./src/example_table.py"]

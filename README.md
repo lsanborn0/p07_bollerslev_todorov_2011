@@ -77,6 +77,12 @@ stopped):
 ```bash
 doit pull:taq_spy clean_taq
 ```
+Figure 2 and its P-side inputs (the P tail estimates and the VAR volatility
+forecasts). This builds the P panel, Figure 1's option measures and Table 7
+first if you don't have them yet:
+```bash
+doit figure2
+```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
 `UPDATE_END_DATE`.
 
@@ -321,6 +327,121 @@ Known item: the NYSE calendar has a 15:56 close on 2005-06-01, so that day's
 grid ends at 16:10 (80 bars) and its last traded bar (16:15) is dropped.
 
 
+## Figure 2: Equity and variance risk premia due to large jumps
+
+Figure 2 plots ERP(k) and VRP(k): the parts of the equity and variance risk
+premia that compensate for jumps larger than 10% (log moves above ln 1.1 or
+below ln 0.9). Each is a P (statistical) expectation minus a Q (risk-neutral)
+one, averaged over 22 trading days (equations 1.12-1.13, footnote 32).
+
+Pipeline (`doit figure2`). The P side starts from the P
+panel (`src/realized_measures.py`: realized CV, RJV, LJV, overnight returns and
+every 5-minute increment, in `_data/p_panel/`), which also produces Figure 6:
+
+| Step | File | Output |
+|---|---|---|
+| P tail parameters by GMM (the paper's Table 6 model, Appendix A.1) | `src/estimate_p_tails.py` | `_data/p_tail_parameters.csv` |
+| VAR(22) forecast of volatility to each option's expiry (Appendix C) | `src/var_forecasts.py` | `_data/expected_cv.parquet` |
+| ERP(k), VRP(k): P part minus Q part | `src/jump_risk_premia.py` | `_data/jump_risk_premia.parquet` |
+| Figure 2, and the same axes over 1996-2008 | `src/plot_figure2.py` | `_output/figure2_jump_risk_premia.{png,pdf}`, `_output/figure2_paper_window.{png,pdf}` |
+
+### Sample (deviation from the paper, per the course instructions)
+
+The paper estimates every P and Q parameter on data through June 2007 and
+shows July 2007 - December 2008 as out of sample. TAQ starts in September 2003,
+and SPY has only 2 five-minute moves larger than 0.6% before July 2007
+against 560 from July 2007 to December 2008. So the P tail cannot be fit on
+data through June 2007. Following the course staff's instructions, the P tails
+and the VAR are estimated on **September 2003 - December 2008**
+(`P_ESTIMATION_START_DATE`, `P_ESTIMATION_END_DATE` in `settings.py`), the
+overlap with the paper's sample. Figure 2 therefore has **no separate
+out-of-sample period**. The shaded area in our figure only marks where the
+paper's out-of-sample period was. The Q side uses Table 7 as replicated
+(January 1996 - June 2007).
+
+### Method
+
+- **Q part** (Section 2, Appendix A.2). Under (2.6) the time variation of the
+  Q jump measure is the same for all jump sizes within a tail. So each day's
+  Q expectation is that day's LT^Q(0.9) or RT^Q(1.1) from Figure 1, times a
+  ratio of integrals over the GPD tail fitted in Table 7.
+- **P part** (equations 3.6-3.8). The jump intensity is a + b E[CV] per tail,
+  with a, b and the GPD shape estimated as in the paper's Table 6 and E[CV]
+  the VAR forecast of the
+  average daily continuous variation until the option expires. All tail
+  integrals use `src/tail_integrals.py` (Table 7's code).
+- **Inputs from the P panel:** the 5-minute increments beyond ±0.6% (the
+  tail fit's exceedances), and daily CV, RV, RJV, LJV and the squared overnight
+  return (the jump-count and π moments, and the VAR).
+- **Units** as in the paper: annualized over 252 trading days; the P tail
+  estimates and the VAR use daily percent squared.
+- **Tables 6 and 8 are inputs here, not exhibits.** We estimate the P tails and
+  the VAR only because Figure 2 needs them (the course staff asked for the P
+  tails to be estimated on our window). Their estimators are tested on
+  simulated data with known answers (`src/test_figure2_units.py`), not against
+  the paper's Tables 6 and 8.
+
+Our choices beyond the paper are rows 17-20 of "Deviations from the paper".
+
+### Results
+
+| Check (tolerances fixed before the first run) | Paper | Ours | Tolerance |
+|---|---|---|---|
+| Median ERP(k), Jan 1996 - Jun 2007 (options only) | 5.2% | 4.4% | ±25% |
+| Median ERP(k), Jan 1996 - Dec 2008 (options only) | 5.6% | 4.6% | ±25% |
+| Table 2: Q x² moment, right tail | 0.0032 | 0.0033 | ±25% |
+| Table 2: Q x² moment, left tail | 0.0180 | 0.0210 | ±25% |
+| VRP(k) trough, fall 2008 (22-day average) | about -0.41 | -0.47 | -0.60 to -0.25 |
+| ERP(k), 2004-2006 (22-day median) | about 1-5% | 2.1% | 1-6% |
+| P part / Q part (ERP and VRP) | 1-6% (Table 2) | 0.05% | ≤ 10% |
+| ERP(k) peak, fall 2008 vs. fall 1998 | about equal | 11% vs. 36% | ratio 0.67-1.5 (**not met**) |
+
+Ten tests in `src/test_figure2_replication.py` pass, and the one marked
+**not met** is an expected failure (see below). They include a check that the
+VAR gives a volatility forecast on every option day. The P panel's own
+validation (every NYSE day present, the 0.6% move counts against the course
+staff's) is in the "SPY 5-minute bars" and P-panel tests.
+
+**Over the paper's own window** (`figure2_paper_window.png`), the options-only
+premia track the paper's Figure 2:
+- **ERP(k) peaks:** 28% in October 1997 (paper about 32%), 36% in fall 1998
+  (about 43%), 20% in fall 2001 (about 25%), and 19% in 2002 (about 25%).
+- **Calm period:** flat at 1-5% in 2004-2006.
+- **VRP(k):** -0.12 in 1998 and 2002 (paper about -0.10).
+
+The options-only version is a close stand-in because the P part is tiny: 0.05%
+of the Q part on our window.
+
+### Known differences from the paper
+
+- **P tail estimates, and the 0.6% threshold.** The paper chose 0.6%
+  because it "exceeds the maximum threshold value for α_{t,i}". In other
+  words, every 5-minute move larger than 0.6% was a jump, not ordinary
+  diffusive noise. That holds in our data through June 2007, when the largest
+  threshold is 0.55%. It fails in the crisis: the threshold exceeds 0.6% on 18%
+  of July 2007 - December 2008's increments (peak 2.85%), and only 21% of our
+  0.6% moves are classified as jumps (`_output/large_moves_06pct_monthly.png`).
+  - So the tail fit mostly sees large ordinary moves. That gives thin tails
+    (ξ = 0.12 and 0.20, against the paper's 0.39 and 0.44) and an exceedance count that rises with volatility
+    faster than the linear model allows. The intercept a comes out negative
+    (-0.22 and -0.24) and the slope b is about 10 times the paper's.
+  - Because a < 0 would imply a negative jump rate on calm days, the P
+    intensity is floored at zero when computing ERP(k) and VRP(k). It makes no
+    visible difference, since the P part is 0.05% of the Q part.
+  - How the estimates move with the estimation window and the 0.6% cutoff
+    (the sensitivity figure the course staff asked for) is a separate PR.
+- **Fall 2008 ERP(k).** The paper shows ERP(k) peaking at about 43% in
+  October-November 2008, "about the same" as fall 1998. Ours peaks at 11% and
+  falls to -22%. The P part is not the cause (it is 0.05% of the Q part): ERP(k)
+  is a crash part (from puts, positive) minus a melt-up part (from calls,
+  negative), and with the paper's own Table 7 it is negative whenever
+  RT^Q/LT^Q exceeds 0.63. In fall 2008 that ratio is 0.6-0.7 in both the
+  paper's Figure 1 and ours, so the two tails cancel. VRP(k), whose tails add
+  (x² is positive for both), does match (trough -0.47 vs. about -0.41). The
+  replication test is marked `xfail`; a full diagnostic of this follows in a
+  separate PR.
+
+
 ### Other commands
 
 #### Unit Tests and Doc Tests
@@ -473,6 +594,10 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 14 | QV^Q at K_0 | — | Put/call average via put-call parity | Only OTM quotes kept | Fig 1 | — |
 | 15 | Zero curve on bond holidays | — | Previous day's curve | OptionMetrics gaps | Fig 1 | — |
 | 16 | Threshold after a day with no continuous variation | Not discussed | If CV_{t−1} = 0, the next day's threshold falls back to the first-day rule (row 6) | With CV_{t−1} = 0 the recursion would set every later α_{t,i} to 0 and flag every move as a jump. Never binds in Sep 2003–Dec 2008 (smallest daily CV ≈ 4e-6); a safeguard for the update sample | Thresholds (none in our sample) | p. 2206 |
+| 17 | P jump intensity in ERP(k), VRP(k) | α_0 + α_1 σ² with α_0, α_1 ≥ 0 | a + b E[CV] floored at zero | Unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section) | Fig 2 P part (negligible) | eq. 3.6 |
+| 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, 70 lags (as Table 7) | Daily moment contributions are serially correlated | P tail estimates (`_data/p_tail_parameters.csv`) | App. A.1 |
+| 19 | VAR(22) estimation | OLS, standard errors not stated | OLS on X = (CV, RJV, LJV, overnight²) in daily %², White standard errors; estimated on the P window (row 1) | Heteroskedastic residuals | Fig 2 P part | App. C |
+| 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.05% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
