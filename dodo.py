@@ -88,6 +88,7 @@ def task_config():
 def task_pull():
     """Pull data from external sources"""
     from pull_optionmetrics import option_file_path, option_years
+    from pull_taq import taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
     yield {
@@ -112,6 +113,22 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py"],
         "targets": [DATA_DIR / "fred_vix.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS), replication window; resumes by month",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py"],
+        "targets": [taq_file_path(y, m) for y, m in taq_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy_update",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the paper's end date, through UPDATE_END_DATE",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py update"],
+        "targets": [taq_file_path(y, m) for y, m in update_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
         "clean": [],
     }
     yield {
@@ -208,6 +225,61 @@ def task_table5():
         "targets": [
             OUTPUT_DIR / "table5.csv",
             OUTPUT_DIR / "table5.tex",
+def task_q_tail_measures():
+    """Compute daily RT^Q(k) and LT^Q(k) at the six moneyness levels behind Table 7"""
+    return {
+        "actions": ["python ./src/q_tail_measures.py"],
+        "file_dep": [
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            DATA_DIR / "spx_options_clean.parquet",
+        ],
+        "targets": [DATA_DIR / "q_tail_measures.parquet"],
+        "clean": True,
+    }
+
+
+def task_table7():
+    """Estimate the Q tail parameters by exactly identified GMM (Table 7)"""
+    return {
+        "actions": ["python ./src/estimate_q_tails.py"],
+        "file_dep": [
+            "./src/estimate_q_tails.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
+            DATA_DIR / "q_tail_measures.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.tex",
+            OUTPUT_DIR / "table7_tail_means.csv",
+            OUTPUT_DIR / "table7_tail_means.tex",
+            OUTPUT_DIR / "table7_tail_fit.png",
+            OUTPUT_DIR / "table7_tail_fit.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_q_tails():
+    """Data-validation exhibits for Table 7's inputs: no-arbitrage, interpolation, quote coverage"""
+    return {
+        "actions": ["python ./src/validate_q_tails.py"],
+        "file_dep": [
+            "./src/validate_q_tails.py",
+            "./src/test_validation_q_tails.py",  # the tolerances shown in the table
+            "./src/q_tail_measures.py",
+            DATA_DIR / "q_tail_measures.parquet",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "risk_neutral_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "q_tail_interpolation_check.parquet",
+            OUTPUT_DIR / "q_tail_checks.csv",
+            OUTPUT_DIR / "q_tail_checks.tex",
+            OUTPUT_DIR / "q_tail_checks_by_year.png",
+            OUTPUT_DIR / "q_tail_checks_by_year.pdf",
         ],
         "clean": True,
     }
@@ -232,6 +304,31 @@ def task_validate_options():
             OUTPUT_DIR / "option_coverage.pdf",
         ],
         "clean": True,
+    }
+
+
+def task_clean_taq():
+    """Complete the SPY 5-minute grid (fill empty bars, early-close days)"""
+    from pull_taq import taq_file_path, taq_months
+
+    return {
+        "actions": ["python ./src/clean_taq.py"],
+        "file_dep": [
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",
+            *[taq_file_path(y, m) for y, m in taq_months()],
+        ],
+        "targets": [DATA_DIR / "taq" / "spy_bars_5min.parquet"],
+        "clean": True,
+    }
+
+
+def task_test_taq():
+    """Run only the TAQ tests (unit tests, plus data tests when the bars are pulled)"""
+    return {
+        "actions": ["pytest ./src/test_taq.py"],
+        "uptodate": [False],
+        "verbosity": 2,
     }
 
 
@@ -376,8 +473,8 @@ def task_build_chartbook_site():
 
     return {
         "actions": [
-            "chartbook build -f",
-        ],  # Use docs as build destination
+            "chartbook docs build -f",
+        ],  # Use docs as build destination (chartbook 0.6: `build` became `docs build`)
         "targets": sphinx_targets,
         "file_dep": file_dep,
         "task_dep": [
