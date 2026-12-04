@@ -116,6 +116,14 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "bpq",
+        "doc": "Pull Bollerslev-Patton-Quaedvlieg (2016) daily S&P 500 RV/BPV (validates the P panel)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_bpq.py"],
+        "targets": [DATA_DIR / "bpq_sp500_rv_5min.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_bpq.py"],
+        "clean": [],
+    }
+    yield {
         "name": "taq_spy",
         "doc": "Pull SPY 5-minute bars from TAQ (WRDS), replication window; resumes by month",
         "actions": ["python ./src/settings.py", "python ./src/pull_taq.py"],
@@ -387,6 +395,33 @@ def task_validate_p_panel():
             "./src/settings.py",
             DATA_DIR / "p_panel" / "increments.parquet",
             DATA_DIR / "p_panel" / "daily_realized.parquet",
+        ],
+        "targets": [OUTPUT_DIR / f for f in outputs],
+        "clean": True,
+    }
+
+
+def task_validate_bpq():
+    """Validate the P panel's RV and CV against Bollerslev-Patton-Quaedvlieg (2016)"""
+    outputs = [
+        "validation_bpq.csv",
+        "validation_bpq.tex",
+        "validation_bpq.png",
+        "validation_bpq.pdf",
+        "validation_bpq_macros.tex",  # LaTeX macros for the report
+    ]
+    return {
+        "actions": ["python ./src/validate_bpq.py"],
+        "file_dep": [
+            "./src/validate_bpq.py",
+            "./src/pull_bpq.py",  # load_bpq
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/estimate_p_tails.py",  # CV_UNITS
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P estimation window
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "bpq_sp500_rv_5min.parquet",
         ],
         "targets": [OUTPUT_DIR / f for f in outputs],
         "clean": True,
