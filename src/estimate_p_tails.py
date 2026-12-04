@@ -26,8 +26,14 @@ CV = 1), so a and b are expected exceedances per day; sigma is reported as
 100 sigma.
 
 Standard errors: delta method for exactly identified GMM, Var = G^-1 S G^-1' / T,
-with S the Parzen-kernel long-run covariance of the daily moment contributions
-(70 lags, as for Table 7; the paper does not state its choice for Table 6).
+with S the Parzen-kernel long-run covariance of the daily moment contributions.
+The paper does not state its choice for Table 6. We use the Newey-West rule of
+thumb for the lag count, floor(4 (T/100)^(2/9)): 7 lags for the 1,337 estimation
+days of Sep 2003 - Dec 2008. (The paper's 70 lags are for its rank tests on 1990-2008
+volatility series. Our 0.6% moves are bunched into a few weeks of late 2008, and
+70 lags of mostly empty days add noisy cross-day terms that shrank the standard
+error of xi to about half the textbook (1 + xi)/sqrt(n).) The lag count only
+enters S, so it changes the standard errors, never the estimates.
 
 Sample (deviation from the paper): the paper estimates on January 1990 - June 2007.
 TAQ starts in September 2003, and SPY has only a handful of 0.6% five-minute moves
@@ -56,7 +62,6 @@ P_ESTIMATION_START = pd.Timestamp(config("P_ESTIMATION_START_DATE"))
 P_ESTIMATION_END = pd.Timestamp(config("P_ESTIMATION_END_DATE"))
 
 TRUNCATION_MOVE = 0.006  # log move of 0.6% (Appendix A.1)
-HAC_LAGS = 70
 CV_UNITS = 1e4  # decimal squared returns -> percent squared
 SIDES = ("left", "right")
 TAIL_PARAMETERS = ("sigma", "xi", "a", "b")
@@ -155,13 +160,18 @@ def jump_intensity(counts, cv, cv_lag, pi):
 
 
 def estimation_panel(
-    daily, returns, start=P_ESTIMATION_START, end=P_ESTIMATION_END, move=TRUNCATION_MOVE
-):
+    daily, returns, start=P_ESTIMATION_START, end=P_ESTIMATION_END, move=TRUNCATION_MOVE,
+    jump_conditioned=False,
+):  # fmt: skip
     """Daily inputs to the moments, from day 2 of the window on (CV_{t-1} is needed).
 
     ``daily`` and ``returns`` are the P panel's daily and increments tables
     (realized_measures.load_p_panel): daily has date, cv, rv, r_on_sq (decimal);
     returns has date and the 5-minute log return r.
+
+    ``jump_conditioned=True`` is our robustness variant, not the paper's method
+    (used by p_tail_sensitivity.py): only moves that are also beyond their jump
+    threshold alpha_{t,i} (column ``alpha`` of ``returns``) count as exceedances.
 
     Returns (panel, exceedances by tail), where panel has cv, cv_lag (percent^2),
     overnight_sq, rv and the daily exceedance counts, and the exceedances are lists
@@ -179,6 +189,8 @@ def estimation_panel(
     ).iloc[1:]
     panel = panel.dropna()
     r = returns[returns["date"].isin(panel.index)]
+    if jump_conditioned:
+        r = r[r["r"].abs() > r["alpha"]]
     exceed = {}
     for side in SIDES:
         u = exceedances(r["r"].to_numpy(), side, move)
@@ -230,8 +242,25 @@ def solve_p_tails(panel, exceed):
     return np.array(theta + [pi])
 
 
-def gmm_standard_errors(theta, panel, exceed, lags=HAC_LAGS, rel_step=1e-6):
-    """Delta-method standard errors for the exactly identified GMM."""
+def newey_west_lags(n_days: int) -> int:
+    """
+    The Newey-West (1994) rule-of-thumb lag count for a long-run covariance.
+
+    Inputs:
+        n_days (int): number of daily observations, T
+
+    Returns (int): floor(4 (T / 100)^(2/9)), e.g. 7 for T = 1,337.
+    """
+    return int(np.floor(4 * (n_days / 100) ** (2 / 9)))
+
+
+def gmm_standard_errors(theta, panel, exceed, lags=None, rel_step=1e-6):
+    """Delta-method standard errors for the exactly identified GMM.
+
+    ``lags`` defaults to the Newey-West rule for the panel's length.
+    """
+    if lags is None:
+        lags = newey_west_lags(len(panel))
 
     def mean_moments(th):
         return daily_moments(th, panel, exceed).mean(axis=0)
@@ -252,10 +281,18 @@ def gmm_standard_errors(theta, panel, exceed, lags=HAC_LAGS, rel_step=1e-6):
 
 def estimate_p_tail_parameters(
     daily, returns, start=P_ESTIMATION_START, end=P_ESTIMATION_END,
-    move=TRUNCATION_MOVE, lags=HAC_LAGS, standard_errors=True,
+    move=TRUNCATION_MOVE, lags=None, standard_errors=True, jump_conditioned=False,
 ):  # fmt: skip
-    """Table 6: estimates (sigma in decimal units here) and standard errors, tidy format."""
-    panel, exceed = estimation_panel(daily, returns, start, end, move)
+    """Table 6: estimates (sigma in decimal units here) and standard errors, tidy format.
+
+    ``lags`` (HAC lag count of the standard errors) defaults to the Newey-West rule
+    for the window's length.
+    """
+    panel, exceed = estimation_panel(
+        daily, returns, start, end, move, jump_conditioned=jump_conditioned
+    )
+    if lags is None:
+        lags = newey_west_lags(len(panel))
     theta = solve_p_tails(panel, exceed)
     se = (
         gmm_standard_errors(theta, panel, exceed, lags)
@@ -277,6 +314,7 @@ def estimate_p_tail_parameters(
             "n_exceed_right": len(exceed["right"]),
             "mean_cv": float(panel["cv"].mean()),
             "move": move,
+            "hac_lags": lags,
         }
     )
     return out
