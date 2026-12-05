@@ -21,6 +21,14 @@ and implied-volatility filters, which have no counterpart here):
     price of the underlying future; it is read off the quote midpoints of the
     strikes where call and put are closest in price.
  5. Out-of-the-money: puts with K < F, calls with K > F.
+ 6. No arbitrage between strikes (the E-mini panel only): drop an option whose bid is
+    above the ask of a nearer-the-money option of the same type. Out of the money,
+    a farther strike cannot be worth more, and a bid above a nearer ask would let
+    one buy the nearer and sell the farther for a sure profit. It removes quotes
+    like a call 39% out of the money bid at 1.80 among neighbours at 0.05-0.15,
+    which the interpolation would otherwise carry across the gap to the next strike
+    and inflate the right-tail measure by orders of magnitude. Tick-level noise
+    (bid 0.05 against ask 0.15) does not trigger it.
 
 The price of an option is the midpoint of the closing bid and offer, as with
 OptionMetrics' ``best_bid`` and ``best_offer``.
@@ -163,6 +171,26 @@ def settlement_trading_days(dates, expirations, series, calendar):
     return at_close.where(series == "EW", at_open)
 
 
+def no_arbitrage_quotes(df):
+    """Whether each out-of-the-money option passes the no-arbitrage check across strikes.
+
+    Within a date and option type, ordered from the money outward (calls by rising
+    strike, puts by falling strike), an option fails if its bid exceeds the lowest
+    ask among the options nearer the money.
+
+    >>> d = pd.DataFrame({"date": "d", "cp_flag": "C", "strike": [10, 11, 12, 13],
+    ...                   "best_bid": [1.0, 0.5, 60.0, 0.1], "best_offer": [1.2, 0.7, 70.0, 0.3]})
+    >>> no_arbitrage_quotes(d).tolist()
+    [True, True, False, True]
+    """
+    ok = pd.Series(True, index=df.index)
+    for (_, cp_flag), group in df.groupby(["date", "cp_flag"]):
+        group = group.sort_values("strike", ascending=cp_flag == "C")
+        nearer_ask = group["best_offer"].cummin().shift(fill_value=np.inf)
+        ok[group.index] = group["best_bid"] <= nearer_ask
+    return ok
+
+
 def clean_es_options(options, rates):
     """Apply the filters in order. Returns (clean panel, filter-count table).
 
@@ -205,6 +233,9 @@ def clean_es_options(options, rates):
     otm_call = (df["cp_flag"] == "C") & (df["strike"] > df["forward"])
     df = df[otm_put | otm_call]
     record("Out-of-the-money (relative to forward)", df)
+
+    df = df[no_arbitrage_quotes(df)]
+    record("No bid above a nearer strike's ask", df)
 
     df = df.rename(columns={"strike": "strike_price", "expiration": "exdate"})
     df = df.assign(

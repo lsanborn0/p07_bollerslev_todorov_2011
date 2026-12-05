@@ -437,14 +437,12 @@ def test_clean_panel_has_one_expiry_of_at_least_eight_days_per_session():
 
 
 @needs_pull
-def test_each_session_has_a_left_tail_and_finite_tail_measures():
-    """Puts reach below K/F = 0.9 every session. Calls often have no bid out to 1.1,
-    in which case the measure uses the deepest strike (footnote 29), so the right tail
-    is checked only for being finite and non-negative."""
-    clean = load_clean_es_options(DATA_DIR)
-    puts = clean[clean["cp_flag"] == "P"]
-    assert (puts.groupby("date")["moneyness"].min() < 0.9).all()
-    measures = daily_measures(clean)
+def test_tail_measures_are_finite_and_non_negative():
+    """Every session's RT, LT and QV are finite, and the tails non-negative. (Calls often
+    have no bid out to 1.1; the measure then uses the deepest strike, footnote 29.)
+    Whether puts reach K/F = 0.9 is checked on the monitor's usable days, in
+    ``test_monitor.py``."""
+    measures = daily_measures(load_clean_es_options(DATA_DIR))
     assert measures[["RT", "LT", "QV"]].notna().all().all()
     assert (measures[["RT", "LT"]] >= 0).all().all()
 

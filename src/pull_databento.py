@@ -25,7 +25,8 @@ Weekly options are in neither symbol and are not needed. Two kinds of query:
   best bid and offer, one record per option
   per minute, stamped at the end of the minute (``ts_recv``; ``ts_event`` is only the
   time of the last trade). We keep the last record at or before 3:00 p.m. Central,
-  the close of the regular equity session (4:00 p.m. Eastern). These are the closing
+  the close of the regular equity session (4:00 p.m. Eastern; noon Central on the
+  NYSE's early-close days). These are the closing
   quotes the paper's filters (bid > 0, ask > bid) are applied to, the analogue of
   OptionMetrics' ``best_bid`` and ``best_offer``. A strike with no bid has a missing
   bid price.
@@ -61,6 +62,7 @@ script it pulls every session from LIVE_START_DATE through today (the backfill);
 ``latest_window``).
 """
 
+import functools
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -91,14 +93,32 @@ CLOSE_ZONE = ZoneInfo("America/Chicago")
 QUOTE_LOOKBACK_MINUTES = 2  # records read before the close; the last one counts
 
 
+@functools.cache
+def _nyse_close(session):
+    """The NYSE close of a session as a UTC timestamp, or None if the NYSE is shut."""
+    import pandas_market_calendars as mcal
+
+    schedule = mcal.get_calendar("NYSE").schedule(session, session)
+    return schedule["market_close"].iloc[0].tz_convert("UTC") if len(schedule) else None
+
+
 def close_time_utc(session):
-    """The close of the regular session, 3:00 p.m. Central, as a UTC timestamp.
+    """The close of the regular equity session as a UTC timestamp.
+
+    3:00 p.m. Central (4:00 p.m. Eastern), or 12:00 p.m. Central on the NYSE's early
+    closes (the day after Thanksgiving, Christmas Eve). On a day the NYSE is shut
+    (no quotes are expected) it is 3:00 p.m. Central.
 
     >>> str(close_time_utc("2025-08-15"))  # daylight time
     '2025-08-15 20:00:00+00:00'
     >>> str(close_time_utc("2025-12-15"))  # standard time
     '2025-12-15 21:00:00+00:00'
+    >>> str(close_time_utc("2025-11-28"))  # the day after Thanksgiving closes early
+    '2025-11-28 18:00:00+00:00'
     """
+    close = _nyse_close(pd.Timestamp(session).strftime("%Y-%m-%d"))
+    if close is not None:
+        return close
     local = pd.Timestamp(session).tz_localize(CLOSE_ZONE) + CLOSE_TIME
     return local.tz_convert("UTC")
 
