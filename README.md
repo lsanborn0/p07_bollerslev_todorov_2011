@@ -337,7 +337,7 @@ before any P estimate existed. Standard errors in parentheses:
 | < -20% | 0.0862 (0.0084) | 0.0916 (0.0121) | ±0.0252 (3 s.e.) | 0.0002 (0.0005) | 1.1e-8 (9.6e-8) |
 
 All Q tests pass:
-- Our intensities are 5-14% above the paper's, within 1.1 of its standard
+- Our intensities are 4.6-14% above the paper's, within 1.1 of its standard
   errors.
 - Our standard errors are 1.4-1.8 times the paper's (tolerance: a factor of 3).
 - Falls are more likely than rises at every size, the "investor fears" of
