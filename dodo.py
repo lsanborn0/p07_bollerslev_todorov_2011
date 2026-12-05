@@ -85,6 +85,22 @@ def task_config():
     }
 
 
+def databento_cache_current():
+    """doit up-to-date check: the session cache reaches the last weekday before today.
+
+    False while the backfill is unfinished (or a new session has closed), so
+    ``doit pull:databento_es`` picks up where it stopped. The pull skips cached
+    sessions, so running it when nothing is new costs one free metadata call.
+    """
+    import pandas as pd
+
+    sessions = sorted((DATA_DIR / "databento" / "sessions").glob("*.parquet"))
+    if not sessions:
+        return False
+    yesterday = pd.Timestamp.today().normalize() - pd.offsets.BDay(1)
+    return pd.Timestamp(sessions[-1].stem) >= yesterday
+
+
 def task_pull():
     """Pull data from external sources"""
     from pull_databento import OPTIONS_PARQUET
@@ -137,7 +153,7 @@ def task_pull():
     }
     yield {
         "name": "databento_es",
-        "doc": "Pull E-mini option closing quotes from Databento (free under the course subscription)",
+        "doc": "Pull E-mini option closing quotes from Databento, backfill from LIVE_START_DATE; resumes by session (free under the course subscription)",
         "actions": ["python ./src/settings.py", "python ./src/pull_databento.py"],
         "targets": [DATA_DIR / "databento" / OPTIONS_PARQUET],
         "file_dep": [
@@ -145,6 +161,7 @@ def task_pull():
             "./src/pull_databento.py",
             "./src/source_status.py",
         ],
+        "uptodate": [databento_cache_current],
         "clean": [],
     }
     yield {

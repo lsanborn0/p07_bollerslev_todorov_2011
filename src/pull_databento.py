@@ -15,7 +15,7 @@ Two option series, together a monthly expiry cycle like the paper's SPX monthlie
 
 Weekly options are in neither symbol and are not needed. Two kinds of query:
 
-- ``definition``, once for the whole window: what each ``instrument_id`` is
+- ``definition``, once for each month pulled: what each ``instrument_id`` is
   (expiration, strike, call or put, underlying future). A quote record carries only
   the instrument id and a symbol like ``ESZ6 C9000``, which does not say when the
   option expires.
@@ -53,9 +53,12 @@ $0.00, so running this script never spends money.
 Conventions
 -----------
 ``pull_*`` hits the network and, as a script, caches to ``DATA_DIR/databento``;
-``load_*`` reads the cache. As a script, ``--latest`` pulls the most recent
-session only (the daily monitor's window, ``latest_window``); otherwise the pull
-covers LIVE_START_DATE to LIVE_END_DATE from the settings.
+``load_*`` reads the cache. Each session is cached in ``sessions/`` as it is
+pulled, so an interrupted run resumes and a finished one is not repeated, and the
+script assembles every cached session into ``es_options_quotes.parquet``. As a
+script it pulls every session from LIVE_START_DATE through today (the backfill);
+``--latest`` pulls only the last few days (the daily monitor's window,
+``latest_window``).
 """
 
 from pathlib import Path
@@ -69,7 +72,6 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 DATABENTO_DIR = DATA_DIR / "databento"
 START_DATE = config("LIVE_START_DATE")
-END_DATE = config("LIVE_END_DATE")
 DATABENTO_API_KEY = config("DATABENTO_API_KEY", default="")
 
 DATASET = "GLBX.MDP3"
@@ -80,6 +82,7 @@ STYPE_IN = "parent"
 MIN_DAYS_TO_EXPIRY = 8
 
 OPTIONS_PARQUET = "es_options_quotes.parquet"
+SESSION_DIR = DATABENTO_DIR / "sessions"  # one cached file per session
 LATEST_DAYS = 4  # calendar days back from today; see latest_window
 
 QUOTE_SCHEMA = "bbo-1m"
@@ -332,21 +335,60 @@ def dataset_end(client):
     return end
 
 
-def pull_es_options(start_date=START_DATE, end_date=END_DATE, client=None):
-    """Pull the option definitions once, then each session's closing quotes.
+def month_chunks(sessions):
+    """Group sorted session dates by calendar month.
 
+    >>> month_chunks(["2025-08-29", "2025-09-02", "2025-09-03"])
+    [['2025-08-29'], ['2025-09-02', '2025-09-03']]
+    """
+    chunks = {}
+    for session in sessions:
+        chunks.setdefault(session[:7], []).append(session)
+    return list(chunks.values())
+
+
+def session_cache_path(session, cache_dir=SESSION_DIR):
+    return Path(cache_dir) / f"{session}.parquet"
+
+
+def load_cached_sessions(cache_dir=SESSION_DIR, sessions=None):
+    """Concatenate cached sessions (all of them, or the given ones) into one frame.
+
+    Sessions with no rows (holidays, or no listed expiry far enough out) are cached
+    as empty files so they are not asked for again; they add nothing here.
+    """
+    cache_dir = Path(cache_dir)
+    paths = (
+        sorted(cache_dir.glob("*.parquet"))
+        if sessions is None
+        else [session_cache_path(s, cache_dir) for s in sessions]
+    )
+    frames = [pd.read_parquet(path) for path in paths if path.exists()]
+    frames = [frame for frame in frames if len(frame)]
+    if not frames:
+        raise ValueError(f"No cached closing quotes in {cache_dir}")
+    return pd.concat(frames, ignore_index=True)
+
+
+def pull_es_options(
+    start_date, end_date, client=None, cache_dir=SESSION_DIR, refresh=False
+):
+    """Pull the option closing quotes for the weekdays in [start_date, end_date).
+
+    Each session is saved to ``cache_dir`` as soon as it is pulled, so a run that
+    stops (an outage, a closed laptop) resumes where it left off, and a session
+    already cached is not pulled again unless ``refresh``. The definitions are
+    pulled one month at a time, for the months that still have sessions to pull.
     Only the instruments of each session's nearest expiry at least
     ``MIN_DAYS_TO_EXPIRY`` days away are requested (``nearest_expiry``), about a
-    twentieth of the listed options, since the measures use no other expiry.
-
-    The sessions pulled are the weekdays in [start_date, end_date), as in
-    ``sessions_between``; a session whose close the dataset does not have yet is
-    skipped.
+    twentieth of the listed options, since the measures use no other expiry. A
+    session whose close the dataset does not have yet is skipped.
 
     Returns (pd.DataFrame): one row per option and session with its definition and
-    closing quote: date, symbol, instrument_id, series, expiration, days_to_expiry,
-    strike, cp_flag, underlying, best_bid, best_offer, bid_size, ask_size,
-    bid_count, ask_count, quote_time. Options without a quote record are absent.
+    closing quote, for the sessions in the window: date, symbol, instrument_id,
+    series, expiration, days_to_expiry, strike, cp_flag, underlying, best_bid,
+    best_offer, bid_size, ask_size, bid_count, ask_count, quote_time. Options
+    without a quote record are absent.
     """
     import databento as db
 
@@ -360,46 +402,58 @@ def pull_es_options(start_date=START_DATE, end_date=END_DATE, client=None):
     ]
     if not sessions:
         raise ValueError(f"No sessions with data between {start_date} and {end_date}")
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    pending = [
+        day
+        for day in sessions
+        if refresh or not session_cache_path(day, cache_dir).exists()
+    ]
+    print(f"{len(sessions)} sessions, {len(sessions) - len(pending)} already cached")
 
     def pull(name, query):
         cost = with_retry(client.metadata.get_cost, **query)
         assert_query_is_free(cost, what=f"({name})")
         return with_retry(client.timeseries.get_range, **query).to_df().reset_index()
 
-    contracts = option_contracts(pull("definitions", definition_query(sessions)))
-    quotes = []
-    for session in sessions:
-        expiry = nearest_expiry(contracts, session)
-        if expiry is None:
-            print(f"  {session}: no listed expiry far enough out")
-            continue
-        wanted = contracts[contracts["expiration"] == expiry]
-        bbo = pull(
-            f"closing quotes, {session}", quote_query(session, wanted["instrument_id"])
+    for chunk in month_chunks(pending):
+        contracts = option_contracts(
+            pull(f"definitions, {chunk[0][:7]}", definition_query(chunk))
         )
-        if bbo.empty:
-            print(f"  {session}: no quotes (holiday?)")
-            continue
-        quotes.append(closing_quotes(bbo, session))
-        print(f"  {session}: {len(quotes[-1]):,} quote records")
-    if not quotes:
-        raise ValueError(f"No closing quotes between {start_date} and {end_date}")
+        for session in chunk:
+            rows = pull_session(session, contracts, pull)
+            rows.to_parquet(session_cache_path(session, cache_dir))
+    return load_cached_sessions(cache_dir, sessions)
 
-    merged = pd.concat(quotes, ignore_index=True).merge(
-        contracts, on="instrument_id", how="inner"
-    )
-    merged["days_to_expiry"] = (merged["expiration"] - merged["date"]).dt.days
+
+def pull_session(session, contracts, pull):
+    """One session's closing quotes with their contract details (maybe no rows)."""
     columns = [
         "date", "symbol", "instrument_id", "series", "expiration", "days_to_expiry",
         "strike", "cp_flag", "underlying", "best_bid", "best_offer", "bid_size",
         "ask_size", "bid_count", "ask_count", "quote_time",
     ]  # fmt: skip
-    merged = merged.sort_values(["date", "expiration", "strike", "cp_flag"])[columns]
+    expiry = nearest_expiry(contracts, session)
+    if expiry is None:
+        print(f"  {session}: no listed expiry far enough out")
+        return pd.DataFrame(columns=columns)
+    wanted = contracts[contracts["expiration"] == expiry]
+    bbo = pull(
+        f"closing quotes, {session}", quote_query(session, wanted["instrument_id"])
+    )
+    quotes = closing_quotes(bbo, session) if len(bbo) else None
+    if quotes is None or quotes.empty:
+        print(f"  {session}: no quotes (holiday or early close?)")
+        return pd.DataFrame(columns=columns)
+    merged = quotes.merge(contracts, on="instrument_id", how="inner")
+    merged["days_to_expiry"] = (merged["expiration"] - merged["date"]).dt.days
+    merged = merged.sort_values(["expiration", "strike", "cp_flag"])[columns]
+    print(f"  {session}: {len(merged):,} quote records")
     return merged.reset_index(drop=True)
 
 
 def load_es_options(data_dir=DATABENTO_DIR):
-    """Load the cached option closing quotes (one row per option per session)."""
+    """Load the assembled option closing quotes (one row per option per session)."""
     return pd.read_parquet(Path(data_dir) / OPTIONS_PARQUET)
 
 
@@ -412,8 +466,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--latest",
         action="store_true",
-        help=f"pull the most recent session only (the last {LATEST_DAYS} calendar days), "
-        "as the daily monitor does, instead of LIVE_START_DATE to LIVE_END_DATE",
+        help=f"pull only the last {LATEST_DAYS} calendar days, as the daily monitor "
+        "does, instead of everything from LIVE_START_DATE through today",
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="pull sessions again even if they are already cached",
     )
     args = parser.parse_args()
     source_status.clear()
@@ -425,12 +484,14 @@ if __name__ == "__main__":
     if args.latest:
         start_date, end_date = latest_window()
     else:
-        # sessions_between excludes its end date, so reach one day past LIVE_END_DATE
         start_date = pd.Timestamp(START_DATE).strftime("%Y-%m-%d")
-        end_date = (pd.Timestamp(END_DATE) + pd.DateOffset(days=1)).strftime("%Y-%m-%d")
-    options = pull_es_options(start_date, end_date)
+        end_date = pd.Timestamp.today().normalize().strftime("%Y-%m-%d")
+    pull_es_options(start_date, end_date, refresh=args.refresh)
+    options = load_cached_sessions()  # everything cached, not only this run's window
     DATABENTO_DIR.mkdir(parents=True, exist_ok=True)
-    options.to_parquet(DATABENTO_DIR / OPTIONS_PARQUET)
+    options.sort_values(["date", "expiration", "strike", "cp_flag"]).to_parquet(
+        DATABENTO_DIR / OPTIONS_PARQUET
+    )
     print(
         f"Saved {len(options):,} option quotes over "
         f"{options['date'].nunique()} sessions "
