@@ -203,8 +203,8 @@ the number of moves each fit uses, which falls as the cutoff rises. Rates below
 """
 
 [charts.p_tail_sensitivity_full]
-name = "P tail estimates by cutoff, Sep 2003 - Dec 2025"
-description = "The same as the cutoff chart, on the whole sample including the update to 2025"
+name = "P tail estimates by cutoff, Sep 2003 - Aug 2025"
+description = "The same as the cutoff chart, on the whole sample including the update to Aug 2025"
 dataframe = "p_tail_sensitivity"
 release_lag = "None: rebuilt from the pulled data by doit"
 release_timing = "Not applicable (historical replication and update)"
@@ -212,11 +212,11 @@ series = ["Paper's method: every move beyond the cutoff", "Our check: only moves
 tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
 units = "Tail index xi; moves per year; number of moves"
 frequency = "One estimate per cutoff (0.4% to 1.4%)"
-observation_period = "Sep 2003 - Dec 2025"
+observation_period = "Sep 2003 - Aug 2025"
 path = "./_output/p_tail_sensitivity_full.html"
 docs = """
 As the Sep 2003 - Dec 2008 cutoff chart, on the whole sample: the replication
-panel joined to the update panel (2009-2025), which adds the large moves of
+panel joined to the update panel (Jan 2009 - Aug 2025), which adds the large moves of
 2009-2011, 2020 and 2025 to those of the 2008 crisis.
 """
 
@@ -230,7 +230,7 @@ series = ["Paper's method: every move beyond the cutoff", "Our check: only moves
 tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
 units = "Tail index xi; moves per year (log scale)"
 frequency = "One estimate per window"
-observation_period = "Sep 2003 - Dec 2025, in six windows"
+observation_period = "Sep 2003 - Aug 2025, in six windows"
 path = "./_output/p_tail_by_window.html"
 docs = """
 At the paper's 0.6% cutoff, one row per window: our estimation window (Sep 2003 -

@@ -91,7 +91,7 @@ first if you don't have them yet:
 doit figure2
 ```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
-`UPDATE_END_DATE` (about 17 years of SPY bars, one WRDS query per month), and
+`UPDATE_END_DATE` (Aug 29, 2025: about 17 years of SPY bars, one WRDS query per month), and
 BPQ's realized measures (a public download): the P sensitivity figures need the
 first, the BPQ check the second. To build without them, name the tasks, e.g.
 `doit figure2`.
@@ -597,7 +597,7 @@ the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
 | Tail estimates by window and cutoff (the figures the course staff asked for) | `src/p_tail_sensitivity.py` | `_output/p_tail_sensitivity{,_full}.*`, `_output/p_tail_by_window.*`, `_output/p_tail_sensitivity.csv` |
 | Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,png,pdf}`, `p_tail_simulation_macros.tex` |
 | Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,png,pdf}`, `validation_bpq_macros.tex` |
-| Update bars and P panel, Jan 2009 - Dec 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
+| Update bars and P panel, Jan 2009 - Aug 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
 
 Tolerances were fixed before each first run.
 
@@ -633,11 +633,11 @@ Tolerances were fixed before each first run.
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
 - **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
-  January 2009 to December 2025 has the full grid; the largest 5-minute move is
+  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
   3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's;
-  realized variance on 2020-03-16 is 86 times the median day; and Figure 6's
+  realized variance on 2020-03-16 is 85 times the median day; and Figure 6's
   shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
-  first bar 1.87, midday low 0.71, correlation with the paper's curve 0.80).
+  first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 
 ### Other commands
 
@@ -795,7 +795,7 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, lag count by Newey and West's (1994) rule for the Parzen kernel, ⌊4(T/100)^{4/25}⌋ (6 lags for Sep 2003–Dec 2008) | Daily moment contributions are serially correlated, so a long-run covariance is needed. The rule is a convention, not a bound: the standard error of Table 1's P rate grows with the lag count (24 at 6 lags, 42 at 30, 55 at 70, for falls), because the moves bunch into late 2008. The paper's 70 lags are for its rank tests on 1990–2008 volatility series; our 0.6% moves are bunched into late 2008, and 70 lags of mostly empty days shrank the standard error of ξ to about half the textbook (1+ξ)/√n (checked on simulated data, `test_p_tail_standard_errors.py`). The lag count changes only standard errors, not estimates | Standard errors of the P tail estimates (`_data/p_tail_parameters.csv`) and the sensitivity figure's bands | App. A.1 |
 | 19 | VAR(22) estimation | OLS, standard errors not stated | OLS on X = (CV, RJV, LJV, overnight²) in daily %², White standard errors; estimated on the P window (row 1) | Heteroskedastic residuals | Fig 2 P part | App. C |
 | 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.08% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
-| 21 | Update data (after Dec 2008) | — | SPY 5-minute bars from TAQ through Dec 2025, the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: `_data/taq/spy_bars_5min_update.parquet` and `_data/p_panel_update/`, with TOD and ᾱ re-estimated on Jan 2009–Dec 2025 | One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication's data checks with tolerances committed before the data were cleaned (`test_p_update.py`) | All P-side update exhibits | — |
+| 21 | Update data (after Dec 2008) | — | SPY 5-minute bars from TAQ through Aug 29, 2025 (`UPDATE_END_DATE`: the last OptionMetrics date, so options and SPY end together), the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: `_data/taq/spy_bars_5min_update.parquet` and `_data/p_panel_update/`, with TOD and ᾱ re-estimated on Jan 2009–Aug 2025 | One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication's data checks with tolerances committed before the data were cleaned (`test_p_update.py`) | All P-side update exhibits | — |
 | 22 | Windows spanning 2008/2009 in the P sensitivity figures | — | The replication and update panels joined (`realized_measures.join_panels`); each keeps its own jump thresholds α_{t,i} | The two panels have their own TOD and ᾱ (row 21); the paper's method does not use α_{t,i}, so only the jump-conditioned check is affected | `p_tail_sensitivity_full`, `p_tail_by_window` | — |
 | 23 | Table 7 standard errors | Not stated | Delta method on the exactly identified GMM; Parzen kernel with 70 lags (`estimate_q_tails.py`) | The daily option measures are highly persistent, and 70-lag Parzen is the paper's own choice for its rank test on these measures (Table 4); ours are 0.9-1.8 times the paper's | Table 7, Table 1 (Q standard errors) | Table A.II |
 | 24 | Level of the Q tail measures | The six mean tail measures implied by Table 7 | Our six sample means are 5.5-8% higher (`_output/table7_tail_means.csv`), so the jump rates (alpha nu_bar) are about 6% higher; xi and sigma are within one standard error | Not a choice: the OptionMetrics vintage and implied vols backed out of mid quotes (row 11) | Table 7, Table 1 (Q column), Fig 2 (Q part) | Table A.II |
