@@ -36,7 +36,8 @@ FULL_DAY_BARS = 81  # 09:35 ... 16:15, as in the replication
 # 5% bound on a 5-minute move is too tight here; a bad print would be far larger.
 MAX_ABS_5MIN_RETURN = 0.08
 # TAQ's last trade in the bar ending at the NYSE close vs CRSP's official closing
-# price for SPY (the same instrument): the closing auction can differ by a few cents.
+# price for SPY (the same instrument). CRSP's is the closing auction's price, whose
+# print lands in the next bar (16:05), so the two can differ by a few cents.
 MEDIAN_TAQ_CRSP_DEVIATION = 0.001
 MAX_TAQ_CRSP_DEVIATION = 0.02
 MIN_CRSP_COVERAGE = 0.99  # share of update days with a CRSP close to compare

@@ -15,7 +15,7 @@ tails are re-estimated with the paper's GMM (estimate_p_tails.py, Appendix A.1):
 Reported per cell: the number of moves fitted in each tail, the tail index xi
 (with its GMM standard error), and the implied yearly intensity of moves beyond
 -10% and +10%, as in Table 1: the yearly rate of moves beyond the level,
-252 (a + b mean CV) floored at zero as for Figure 2 (jump_risk_premia.py),
+252 (a + b mean CV / (1 - pi)) floored at zero as for Figure 2 (jump_risk_premia.py),
 times the fitted GPD's share of them beyond 10%. Cells where either tail has
 fewer than MIN_FIT moves are left empty; those with fewer than MIN_RELIABLE are
 fitted but flagged.

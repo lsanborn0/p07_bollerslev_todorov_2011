@@ -84,7 +84,10 @@ first if you don't have them yet:
 doit figure2
 ```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
-`UPDATE_END_DATE`.
+`UPDATE_END_DATE` (about 17 years of SPY bars, one WRDS query per month), and
+BPQ's realized measures (a public download): the P sensitivity figures need the
+first, the BPQ check the second. To build without them, name the tasks, e.g.
+`doit figure2`.
 
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
@@ -453,8 +456,8 @@ the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
 |---|---|---|
 | P tail fit for Table 1 (xi, sigma, full-day rate beyond 0.6%, covariance) | `src/p_tail_fit.py` | `_data/p_tail_fit.parquet` |
 | Tail estimates by window and cutoff (the figures the course staff asked for) | `src/p_tail_sensitivity.py` | `_output/p_tail_sensitivity{,_full}.*`, `_output/p_tail_by_window.*`, `_output/p_tail_sensitivity.csv` |
-| Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,tex,png,pdf}`, `p_tail_simulation_macros.tex` |
-| Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,tex,png,pdf}`, `validation_bpq_macros.tex` |
+| Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,png,pdf}`, `p_tail_simulation_macros.tex` |
+| Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,png,pdf}`, `validation_bpq_macros.tex` |
 | Update bars and P panel, Jan 2009 - Dec 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
 
 Tolerances were fixed before each first run.
@@ -463,7 +466,10 @@ Tolerances were fixed before each first run.
   per tail, xi and sigma (psi scale), the truncation level, and the yearly rate of
   moves beyond it over full days, 252 (a + b mean CV / (1 - pi)), the same
   intensity as Figure 2 (deviation 17), with the covariance of the three for
-  delta-method standard errors (`test_p_tail_fit.py`).
+  delta-method standard errors. The rate's covariance includes the sampling
+  error of mean CV, most of its uncertainty since our moves bunch into late 2008:
+  its standard error is that of 252 mean(N) / (1 - pi) computed directly
+  (`test_p_tail_fit.py`).
 - **Sensitivity.** The paper's GMM is re-fitted for each window (one pooled fit
   per window, not an average) and each cutoff from 0.4% to 1.4%, by the paper's
   method and by a jump-conditioned check (only moves also beyond their jump
@@ -472,11 +478,17 @@ Tolerances were fixed before each first run.
   `_output/p_tail_sensitivity.csv`.
 - **Monte Carlo.** The paper's own tails (Table A.I) are simulated on top of
   normal diffusive 5-minute returns with our CV path and time-of-day factor (50
-  replications), and fitted as the paper does. On our 2003-2008 volatility the
-  estimator returns xi of about 0.10 / 0.12 against a true 0.39 / 0.44 (test:
-  median below 0.30, passes), which explains our thin tails. On calm volatility
-  it still returns about 0.22 / 0.28 (test: within 0.10 of the truth, `xfail`):
-  diffusive moves beyond 0.6% bias xi down even then; jumps alone recover it.
+  replications), and fitted as the paper does. Jumps are drawn from 0.5% up (the
+  same GPD, extended below the cutoff), so diffusion can carry them across 0.6%
+  both ways. On calm volatility (our pre-July-2007 path) the estimator recovers
+  the paper's tails: median xi 0.38 / 0.41 against 0.39 / 0.44 (test: within
+  0.10). On our 2003-2008 volatility it returns 0.09 / 0.11 (tests: below 0.30,
+  and at least 0.15 below the calm path), close to our data's 0.12 / 0.20: the
+  0.6% cutoff admits ordinary crisis moves, about 5-6 fitted per true jump beyond
+  0.6% (test: at least 3). Fitting only the moves flagged as jumps leaves 1.3 per
+  true jump but still gives 0.07 / 0.08, as crisis diffusion blurs the jumps too
+  (reported, not tested). The first version drew jumps only beyond 0.6%, which
+  biased xi down even on calm volatility; the reviewer of PR #9 caught it.
 - **BPQ (2016).** Our daily measures against BPQ's S&P 500 index measures, on
   their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
@@ -640,8 +652,8 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 14 | QV^Q at K_0 | — | Put/call average via put-call parity | Only OTM quotes kept | Fig 1 | — |
 | 15 | Zero curve on bond holidays | — | Previous day's curve | OptionMetrics gaps | Fig 1 | — |
 | 16 | Threshold after a day with no continuous variation | Not discussed | If CV_{t−1} = 0, the next day's threshold falls back to the first-day rule (row 6) | With CV_{t−1} = 0 the recursion would set every later α_{t,i} to 0 and flag every move as a jump. Never binds in Sep 2003–Dec 2008 (smallest daily CV ≈ 4e-6); a safeguard for the update sample | Thresholds (none in our sample) | p. 2206 |
-| 17 | P jump intensity in ERP(k), VRP(k) | α_0 + α_1 σ² per full day (close to close), α_0, α_1 ≥ 0 | a + b E[CV] / (1 − π) floored at zero | CV covers only the active part of the day, a share 1 − π of its variance (the count moment is (1 − π) a + b CV), so the full-day rate scales CV by 1/(1 − π); at the mean CV it equals the observed moves per day / (1 − π) (`test_p_intensity_is_per_full_day_including_the_overnight`). The paper's Table I cannot settle the convention: the daily rate at 0.6% that Table I implies with Table A.I's parameters is close to the trading-hours count of moves (p. 2201) for falls, but to the full-day rate for rises. The floor: unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section) | Fig 2 P part (negligible); the 10% rates in the P sensitivity figures | eq. (27)-(28); eq. 3.6 |
-| 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, lag count by the Newey–West rule ⌊4(T/100)^{2/9}⌋ (7 lags for Sep 2003–Dec 2008) | Daily moment contributions are serially correlated, so a long-run covariance is needed. The paper's 70 lags are for its rank tests on 1990–2008 volatility series; our 0.6% moves are bunched into late 2008, and 70 lags of mostly empty days shrank the standard error of ξ to about half the textbook (1+ξ)/√n (checked on simulated data, `test_p_tail_standard_errors.py`). The lag count changes only standard errors, not estimates | Standard errors of the P tail estimates (`_data/p_tail_parameters.csv`) and the sensitivity figure's bands | App. A.1 |
+| 17 | P jump intensity in ERP(k), VRP(k) | α_0 + α_1 σ² per full day (close to close), α_0, α_1 ≥ 0. Appendix C approximates expected integrated volatility "from the sum of the relevant forecasts for the first element in X_t" (CV), i.e. a + b E[CV] | a + b E[CV] / (1 − π) floored at zero | Our deviation from Appendix C. CV covers only the active part of the day, a share 1 − π of its variance, and the paper's own count moment is (1 − π) a + b CV; with the intensity per full day (eqs. 27–28), the model-consistent full-day rate scales CV by 1/(1 − π). At the mean CV it equals the observed moves per day / (1 − π) (`test_p_intensity_is_per_full_day_including_the_overnight`). Table I does not show which the paper's exhibits used: the daily rate at 0.6% that it implies with Table A.I's parameters is close to the trading-hours count of moves (p. 2201) for falls, but to the full-day rate for rises. Appendix C's version is one line in `p_intensity`. The floor: unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section) | Fig 2 P part (negligible: 0.08% of the Q part, 0.05% with Appendix C's version); Table 1's P rate; the 10% rates in the P sensitivity figures | eq. (27)-(28); App. C (p. 2206); eq. 3.6 |
+| 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, lag count by Newey and West's (1994) rule for the Parzen kernel, ⌊4(T/100)^{4/25}⌋ (6 lags for Sep 2003–Dec 2008) | Daily moment contributions are serially correlated, so a long-run covariance is needed. The rule is a convention, not a bound: the standard error of Table 1's P rate grows with the lag count (24 at 6 lags, 42 at 30, 55 at 70, for falls), because the moves bunch into late 2008. The paper's 70 lags are for its rank tests on 1990–2008 volatility series; our 0.6% moves are bunched into late 2008, and 70 lags of mostly empty days shrank the standard error of ξ to about half the textbook (1+ξ)/√n (checked on simulated data, `test_p_tail_standard_errors.py`). The lag count changes only standard errors, not estimates | Standard errors of the P tail estimates (`_data/p_tail_parameters.csv`) and the sensitivity figure's bands | App. A.1 |
 | 19 | VAR(22) estimation | OLS, standard errors not stated | OLS on X = (CV, RJV, LJV, overnight²) in daily %², White standard errors; estimated on the P window (row 1) | Heteroskedastic residuals | Fig 2 P part | App. C |
 | 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.08% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
 | 21 | Update data (after Dec 2008) | — | SPY 5-minute bars from TAQ through Dec 2025, the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: `_data/taq/spy_bars_5min_update.parquet` and `_data/p_panel_update/`, with TOD and ᾱ re-estimated on Jan 2009–Dec 2025 | One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication's data checks with tolerances committed before the data were cleaned (`test_p_update.py`) | All P-side update exhibits | — |

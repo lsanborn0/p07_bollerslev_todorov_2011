@@ -9,7 +9,9 @@ The paper's claims tested here (JF pp. 2181, 2202, 2207):
 - pi, the share of total variance that accrues overnight, is 0.2076 (s.e. 0.0448).
 
 Tolerances were fixed from the paper alone and committed before we (James and
-Claude) ran the VAR or the P tail estimation on our data. They are not loosened to
+Claude) ran the VAR or the P tail estimation on our data. The values were
+computable beforehand, though: the scripts on main from #8 print pi and the CV
+persistence. They are not loosened to
 make a failing test pass. pi is not fully blind: the yearly overnight shares of
 variance (18-31%) were seen while building the P panel (#7). The GPD parameters
 (xi, sigma) and the jump intensities (a, b) are not tested here, because their

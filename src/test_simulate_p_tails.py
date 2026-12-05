@@ -11,6 +11,7 @@ import pytest
 from estimate_p_tails import TRUNCATION_MOVE, exceedances, fit_gpd
 from simulate_p_tails import (
     CALM_DAYS,
+    JUMP_FLOOR_MOVE,
     METHODS,
     SIDES,
     fit_tail,
@@ -96,6 +97,38 @@ def test_jump_sizes_beyond_the_cutoff_have_the_true_tail_index() -> None:
         assert xi == pytest.approx(tails[side]["xi"], abs=0.05)
 
 
+def test_jumps_start_below_the_cutoff_with_the_same_tail_beyond_it() -> None:
+    """
+    Jumps are drawn from the floor (0.5%) up, not only beyond the 0.6% cutoff, so
+    that diffusion can carry a jump across the cutoff in both directions. Beyond
+    0.6% they keep the given tail: the same rate a per day and the same xi.
+
+    One tail jumps per run, so no two jumps in one bar can offset each other.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    for sign, side in ((1, "right"), (-1, "left")):
+        tails = {
+            s: {"xi": 0.4, "sigma": 0.0017, "a": 1.0 if s == side else 0.0, "b": 0.0}
+            for s in SIDES
+        }
+        r = simulate_returns(
+            np.full(20_000, 1e-4),
+            u_shaped_tod(),
+            tails,
+            pi=0.0,
+            rng=np.random.default_rng(8),
+            diffusion=False,
+        )
+        moves = sign * r[sign * r > 0]
+        assert moves.min() > JUMP_FLOOR_MOVE
+        assert (moves < TRUNCATION_MOVE).mean() > 0.2  # jumps between 0.5% and 0.6%
+        beyond = (sign * r > TRUNCATION_MOVE).sum(axis=1)
+        assert beyond.mean() == pytest.approx(1.0, rel=0.03)
+        _, xi = fit_gpd(exceedances(r.ravel(), side))
+        assert xi == pytest.approx(0.4, abs=0.04)
+
+
 def test_jump_conditioned_fit_drops_moves_inside_the_jump_threshold() -> None:
     """
     The paper's method fits every move beyond 0.6%; the variant only those beyond alpha.
@@ -126,6 +159,8 @@ def test_simulation_runs_our_threshold_pipeline_and_is_reproducible() -> None:
     """
     run_simulation re-estimates alpha_{t,i} on each simulated sample, fits both
     methods on both tails, returns one row per estimate, and repeats with its seed.
+    Each row also has the expected number of true jumps beyond 0.6% on the path,
+    sum_t (1 - pi) a + b CV_t, to compare with the moves fitted.
 
     Returns (None): asserts; fails the test otherwise.
     """
@@ -142,13 +177,15 @@ def test_simulation_runs_our_threshold_pipeline_and_is_reproducible() -> None:
     results = run_simulation(paths, **kwargs)
 
     assert list(results.columns) == [
-        "run", "method", "side", "replication", "xi", "n_fitted"
+        "run", "method", "side", "replication", "xi", "n_fitted", "n_true_jumps"
     ]  # fmt: skip
+    assert results["n_true_jumps"].to_numpy() == pytest.approx(0.8 * 2.0 * 2_000)
     assert len(results) == 1 * 2 * 2 * 2  # runs x methods x sides x replications
     assert set(results["method"]) == {"paper", "jump_conditioned"}
     pd.testing.assert_frame_equal(results, run_simulation(paths, **kwargs))
     paper = results[results["method"] == "paper"]
     assert (paper["xi"] - 0.4).abs().max() <= 0.15
+    assert paper["n_fitted"].to_numpy() == pytest.approx(3_200, rel=0.05)
 
 
 def test_calm_path_repeats_only_the_days_before_july_2007() -> None:
@@ -190,8 +227,8 @@ def test_switching_diffusion_off_leaves_only_the_jumps() -> None:
         diffusion=False,
     )
     moved = r != 0
-    assert moved.sum() > 300  # about 0.4 jumps a day
-    assert np.all(r[moved] > TRUNCATION_MOVE)
+    assert moved.sum() > 300  # about 0.4 jumps beyond 0.6% a day, more beyond the floor
+    assert np.all(r[moved] > JUMP_FLOOR_MOVE)
 
 
 def test_runs_without_diffusion_fit_only_the_papers_method() -> None:

@@ -13,6 +13,9 @@ beyond 0.6%) recovers:
   truth, which would explain why the tail fitted to our data is thin.
 
 Tolerances were fixed, and committed, before the simulation was written or run.
+After review (PR #9) the jumps are drawn from 0.5% instead of 0.6% (see
+simulate_p_tails.py), and two tests of the mechanism were added; their tolerances
+were set after seeing 12-replication runs of the new design (below).
 The jump-conditioned variant (only moves beyond both 0.6% and alpha_{t,i}) is
 reported in the exhibit, not tested. The tests skip until the simulation has run.
 """
@@ -26,21 +29,25 @@ simulate_p_tails = pytest.importorskip("simulate_p_tails")
 TRUE_XI = {"left": 0.3865, "right": 0.4361}  # Table A.I
 CALM_MAX_ABS_ERROR = 0.10  # median estimate across replications
 OUR_PATH_MAX_XI = 0.30  # median estimate: biased well below the truth (~0.4)
+# Added after review, set after seeing 12-replication runs of the new design
+# (calm 0.35 / 0.45, our path 0.13 / 0.08; ~260 moves fitted per tail against
+# ~45 true jumps on our path):
+MIN_CALM_MINUS_OUR_PATH_XI = 0.15  # median xi, calm path minus our path
+MIN_FITTED_PER_TRUE_JUMP = 3.0  # our path: moves fitted / true jumps beyond 0.6%
 
 # Results of the first run (2026-12-04, 50 replications, seed 32800), recorded
-# without changing any tolerance; the xfail marker below was added after that run.
+# without changing any tolerance; an xfail marker was added after that run.
 # 2 of 4 tests passed.
-# - Calm path: median xi 0.221 (left) and 0.278 (right), errors -0.166 and -0.158.
-#   Not a simulation bug: with diffusion switched off the same jumps give 0.403
-#   and 0.376 (pure GPD draws of the same size: about 0.37 / 0.41), so most of the
-#   bias is ordinary diffusive noise (5-minute sd ~0.06%) blurring jumps that sit
-#   just past the cutoff (the paper's GPD scale is ~0.17%). Our premise that the
-#   estimator works in calm times was wrong. The "calm_no_diffusion" run was added
-#   to the simulation afterwards to show this; it is reported, not tested.
+# - Calm path: median xi 0.221 (left) and 0.278 (right), errors -0.166 and -0.158,
+#   so the calm test was marked xfail. With diffusion switched off the jumps of
+#   the same distribution gave 0.403 and 0.376, and we concluded that diffusive
+#   noise biases xi down even in calm times. The reviewer of PR #9 showed that
+#   this came from the design: jumps were drawn only beyond 0.6%, so diffusion
+#   could push a jump below the cutoff but never one from below it above, which
+#   thinned the moves just past the cutoff. With jumps drawn from 0.5% the calm
+#   path recovers the true tails and the xfail was removed.
 # - Our path: median xi 0.098 (left) and 0.117 (right), below 0.30 as predicted
 #   (our data give 0.118 and 0.197).
-# strict=True makes the test fail if it starts passing; raises=AssertionError
-# keeps any other error a real failure.
 
 
 @pytest.fixture(scope="module")
@@ -75,11 +82,6 @@ def median_xi(results: pd.DataFrame, run: str, side: str) -> float:
     return float(results.loc[keep, "xi"].median())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="diffusive noise biases the tail index down even in calm times",
-)
 @pytest.mark.parametrize("side", ["left", "right"])
 def test_calm_volatility_recovers_the_true_tail_index(
     results: pd.DataFrame, side: str
@@ -111,3 +113,47 @@ def test_our_volatility_path_biases_the_tail_index_down(
     Returns (None): asserts; fails the test otherwise.
     """
     assert median_xi(results, "our_path", side) < OUR_PATH_MAX_XI
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_the_crisis_not_the_estimator_thins_the_tail(
+    results: pd.DataFrame, side: str
+) -> None:
+    """
+    Jumps of the same distribution give a median xi at least 0.15 lower on our
+    2003-2008 volatility path than on the calm path: the thin tail comes from the
+    crisis volatility.
+
+    Inputs:
+        results (pd.DataFrame): the simulation results
+        side (str): "left" or "right"
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    gap = median_xi(results, "calm", side) - median_xi(results, "our_path", side)
+    assert gap >= MIN_CALM_MINUS_OUR_PATH_XI
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_on_our_path_most_moves_fitted_are_not_jumps(
+    results: pd.DataFrame, side: str
+) -> None:
+    """
+    On our 2003-2008 path the paper's method fits at least 3 moves beyond 0.6% per
+    true jump beyond 0.6% (median across replications): ordinary crisis moves
+    enter the fit.
+
+    Inputs:
+        results (pd.DataFrame): the simulation results
+        side (str): "left" or "right"
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    keep = (
+        (results["run"] == "our_path")
+        & (results["method"] == "paper")
+        & (results["side"] == side)
+    )
+    rows = results[keep]
+    ratio = (rows["n_fitted"] / rows["n_true_jumps"]).median()
+    assert ratio >= MIN_FITTED_PER_TRUE_JUMP

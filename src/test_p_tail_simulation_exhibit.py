@@ -13,7 +13,6 @@ from p_tail_simulation_exhibit import (
     number,
     plot_simulation,
     summary_table,
-    summary_tex,
 )
 
 
@@ -110,33 +109,6 @@ def test_numbers_that_round_to_zero_carry_no_minus_sign() -> None:
     """
     assert number(-0.001) == "0.00"
     assert number(-0.023) == "$-$0.02"
-
-
-def test_table_sets_each_simulation_against_the_truth_and_our_data() -> None:
-    """
-    The table shows the true xi, each simulation's median [10th, 90th] and moves,
-    and our data's estimate (standard error) and moves.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    results = fake_results()
-    tex = summary_tex(
-        summary_table(results), our_estimates(), {"left": 312, "right": 298}
-    )
-    calm = next(
-        line
-        for line in tex.splitlines()
-        if line.startswith("Calm volatility (our pre-2007 path) &")
-    )
-    assert "0.30 [0.14, 0.46]" in calm  # left tail
-    assert "0.50 [0.34, 0.66]" in calm  # right tail
-    assert "120" in calm
-    true = next(line for line in tex.splitlines() if line.startswith("True"))
-    assert "0.39" in true and "0.44" in true
-    ours = next(line for line in tex.splitlines() if line.startswith("Our SPY data"))
-    assert "0.12 (0.03)" in ours and "312" in ours
-    assert "0.20 (0.06)" in ours and "298" in ours
-    assert "Sep 2003--Dec 2008" in tex  # LaTeX en dash
 
 
 def test_figure_shows_the_papers_method_in_three_settings_and_our_data() -> None:

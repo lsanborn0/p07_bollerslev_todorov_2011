@@ -11,7 +11,9 @@ the same intensity as Figure 2 (jump_risk_premia.p_intensity, README deviation
 17). At the sample's mean CV it equals 252 times the observed daily count of
 moves beyond tr, divided by 1 - pi. The covariance of (xi, sigma, rate) comes
 from the GMM's (estimate_p_tails.py) by the delta method, with the sample's
-mean CV taken as given.
+mean CV as one more estimated parameter (moment CV_t - mean CV): with our 0.6%
+moves bunched into late 2008, its sampling error is most of the rate's. The
+rate's variance is then that of 252 mean(N) / (1 - pi) computed directly.
 
 Output: ``_data/p_tail_fit.parquet``: one row per tail and parameter, with
 columns side, parameter, estimate, tr, cov_xi, cov_sigma, cov_rate.
@@ -33,24 +35,25 @@ FIT_PARAMETERS = ("xi", "sigma", "rate")  # jump_intensities.PARAMETERS
 
 def rate_jacobian(estimates: pd.DataFrame, side: str) -> np.ndarray:
     """
-    Derivatives of (xi, sigma, rate) of one tail in every GMM parameter.
+    Derivatives of (xi, sigma, rate) of one tail in every GMM parameter and mean CV.
 
     Inputs:
         estimates (pd.DataFrame): estimate_p_tail_parameters output (with attrs)
         side (str): "left" or "right"
 
-    Returns (np.ndarray): 3 x k, rows xi, sigma, rate; columns in the order of the rows of estimates.
+    Returns (np.ndarray): 3 x (k + 1), rows xi, sigma, rate; columns in the order of the rows of estimates, then mean CV.
     """
     names = list(zip(estimates["side"], estimates["parameter"]))
     value = dict(zip(names, estimates["estimate"]))
     pi, b = value[("both", "pi")], value[(side, "b")]
     full_day_cv = estimates.attrs["mean_cv"] / (1 - pi)
-    jac = np.zeros((3, len(names)))
+    jac = np.zeros((3, len(names) + 1))
     jac[0, names.index((side, "xi"))] = 1
     jac[1, names.index((side, "sigma"))] = 1
     jac[2, names.index((side, "a"))] = TRADING_DAYS
     jac[2, names.index((side, "b"))] = TRADING_DAYS * full_day_cv
     jac[2, names.index(("both", "pi"))] = TRADING_DAYS * b * full_day_cv / (1 - pi)
+    jac[2, -1] = TRADING_DAYS * b / (1 - pi)  # mean CV
     return jac
 
 
@@ -80,7 +83,7 @@ def p_tail_fit(estimates: pd.DataFrame) -> pd.DataFrame:
         jac = rate_jacobian(estimates, side)
         if rate == 0:  # floored at zero (p_intensity): a reported 0 has no variance
             jac[2] = 0
-        cov = jac @ estimates.attrs["covariance"] @ jac.T
+        cov = jac @ estimates.attrs["covariance_with_mean_cv"] @ jac.T
         for i, name in enumerate(FIT_PARAMETERS):
             row = {"side": side, "parameter": name, "estimate": point[name],
                    "tr": truncation_level(side, estimates.attrs["move"])}  # fmt: skip

@@ -89,7 +89,9 @@ def p_intensity(
     Eq. (27)-(28) put the intensity alpha_0 + alpha_1 sigma^2 per full day (close to
     close), while CV covers only the active part of the day, a share 1 - pi of the
     day's variance (the count moment is (1 - pi) a + b CV). At the sample's mean CV
-    this is the observed daily count of moves divided by 1 - pi. Floored at zero
+    this is the observed daily count of moves divided by 1 - pi. Appendix C instead
+    uses the summed CV forecasts as expected integrated volatility, i.e.
+    a + b * E[avg CV]: our deviation (README row 17). Floored at zero
     (alpha_0, alpha_1 >= 0): with a < 0 the line can turn negative on calm days.
 
     Inputs:

@@ -68,6 +68,23 @@ def test_jump_conditioned_panel_keeps_only_moves_beyond_their_jump_threshold() -
     assert len(variant_exceed["right"]) == 1 and len(paper_exceed["right"]) == 2
 
 
+def test_a_window_keeps_its_first_day_when_the_day_before_is_in_the_panel() -> None:
+    """
+    A window that starts after the panel does (e.g. Jan 2009 on the joined panel)
+    keeps its first day, with CV_{t-1} from the day before the window; only the
+    panel's very first day, which has no previous day, is dropped.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    daily, increments = tiny_panel()
+    daily = daily.assign(cv=[1e-4, 2e-4, 3e-4])
+    panel, _ = estimation_panel(daily, increments, "2005-03-02", "2005-12-31")
+    assert panel.index.tolist() == list(pd.to_datetime(["2005-03-02", "2005-03-03"]))
+    assert panel["cv_lag"].tolist() == pytest.approx([1.0, 2.0])
+    whole, _ = estimation_panel(daily, increments, "2005-01-01", "2005-12-31")
+    assert whole.index.min() == pd.Timestamp("2005-03-02")
+
+
 def simulated_panel(
     n_days: int = 1500, seed: int = 7
 ) -> tuple[pd.DataFrame, pd.DataFrame]:

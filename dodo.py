@@ -444,7 +444,6 @@ def task_validate_bpq():
     """Validate the P panel's RV and CV against Bollerslev-Patton-Quaedvlieg (2016)"""
     outputs = [
         "validation_bpq.csv",
-        "validation_bpq.tex",
         "validation_bpq.png",
         "validation_bpq.pdf",
         "validation_bpq_macros.tex",  # LaTeX macros for the report
@@ -541,7 +540,6 @@ def task_p_tail_simulation_exhibit():
         ],
         "targets": [
             OUTPUT_DIR / "p_tail_simulation.csv",
-            OUTPUT_DIR / "p_tail_simulation.tex",
             OUTPUT_DIR / "p_tail_simulation_macros.tex",  # LaTeX macros for the report
             OUTPUT_DIR / "p_tail_simulation.png",
             OUTPUT_DIR / "p_tail_simulation.pdf",

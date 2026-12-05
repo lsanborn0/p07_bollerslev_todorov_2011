@@ -27,8 +27,8 @@ CV = 1), so a and b are expected exceedances per day; sigma is reported as
 
 Standard errors: delta method for exactly identified GMM, Var = G^-1 S G^-1' / T,
 with S the Parzen-kernel long-run covariance of the daily moment contributions.
-The paper does not state its choice for Table 6. We use the Newey-West rule of
-thumb for the lag count, floor(4 (T/100)^(2/9)): 7 lags for the 1,337 estimation
+The paper does not state its choice for Table 6. We use Newey and West's (1994)
+rule for the Parzen kernel, floor(4 (T/100)^(4/25)): 6 lags for the 1,337 estimation
 days of Sep 2003 - Dec 2008. (The paper's 70 lags are for its rank tests on 1990-2008
 volatility series. Our 0.6% moves are bunched into a few weeks of late 2008, and
 70 lags of mostly empty days add noisy cross-day terms that shrank the standard
@@ -163,7 +163,8 @@ def estimation_panel(
     daily, returns, start=P_ESTIMATION_START, end=P_ESTIMATION_END, move=TRUNCATION_MOVE,
     jump_conditioned=False,
 ):  # fmt: skip
-    """Daily inputs to the moments, from day 2 of the window on (CV_{t-1} is needed).
+    """Daily inputs to the moments over the window; CV_{t-1} is needed, so a window
+    starting on the panel's first day starts on its second.
 
     ``daily`` and ``returns`` are the P panel's daily and increments tables
     (realized_measures.load_p_panel): daily has date, cv, rv, r_on_sq (decimal);
@@ -178,17 +179,21 @@ def estimation_panel(
     of (day position, u) per tail.
     """
     d = daily.sort_values("date").set_index("date")
+    # CV_{t-1} from the whole panel, before the window is cut, so that a window
+    # starting after the panel does (e.g. Jan 2009) keeps its first day
+    d = d.assign(cv_lag=d["cv"].shift(1))
     d = d[(d.index >= pd.Timestamp(start)) & (d.index <= pd.Timestamp(end))]
     panel = pd.DataFrame(
         {
             "cv": d["cv"] * CV_UNITS,
-            "cv_lag": d["cv"].shift(1) * CV_UNITS,
+            "cv_lag": d["cv_lag"] * CV_UNITS,
             "overnight_sq": d["r_on_sq"] * CV_UNITS,
             "rv": d["rv"] * CV_UNITS,
         }
-    ).iloc[1:]  # day 1 has no CV_{t-1}; dropped from every moment, not only the
-    # count moments that need it (the paper sums the others from t = 1): one day
-    # in ~1,300, so it does not matter in practice
+    )
+    # The panel's first day has no CV_{t-1} and is dropped from every moment, not
+    # only the count moments that need it (the paper sums the others from t = 1):
+    # one day in ~1,300, so it does not matter in practice
     panel = panel.dropna()
     r = returns[returns["date"].isin(panel.index)]
     if jump_conditioned:
@@ -246,14 +251,14 @@ def solve_p_tails(panel, exceed):
 
 def newey_west_lags(n_days: int) -> int:
     """
-    The Newey-West (1994) rule-of-thumb lag count for a long-run covariance.
+    Newey and West's (1994) rule-of-thumb lag count for a Parzen-kernel long-run covariance.
 
     Inputs:
         n_days (int): number of daily observations, T
 
-    Returns (int): floor(4 (T / 100)^(2/9)), e.g. 7 for T = 1,337.
+    Returns (int): floor(4 (T / 100)^(4/25)), e.g. 6 for T = 1,337.
     """
-    return int(np.floor(4 * (n_days / 100) ** (2 / 9)))
+    return int(np.floor(4 * (n_days / 100) ** (4 / 25)))
 
 
 def gmm_covariance(
@@ -262,9 +267,15 @@ def gmm_covariance(
     exceed: dict,
     lags: int | None = None,
     rel_step: float = 1e-6,
+    mean_of: np.ndarray | None = None,
 ) -> np.ndarray:
     """
     Covariance of the exactly identified GMM estimates (sandwich, HAC).
+
+    With ``mean_of``, the sample mean of that daily series is one more parameter,
+    with moment x_t - mean, appended last: its covariance with the estimates is
+    what a function of both (Table 1's rate, at the mean CV) needs. The k x k block
+    of the estimates is the same either way (the Jacobian is block diagonal).
 
     Inputs:
         theta (np.ndarray): the estimates, in parameter_names() order
@@ -272,8 +283,9 @@ def gmm_covariance(
         exceed (dict): each tail's exceedances
         lags (int | None): HAC lags; default the Newey-West rule for the panel's length
         rel_step (float): relative step of the numerical Jacobian
+        mean_of (np.ndarray | None): a daily series whose mean is appended as a parameter
 
-    Returns (np.ndarray): k x k covariance, in parameter_names() order.
+    Returns (np.ndarray): k x k covariance in parameter_names() order, or (k + 1) x (k + 1) with mean_of.
     """
     if lags is None:
         lags = newey_west_lags(len(panel))
@@ -289,8 +301,12 @@ def gmm_covariance(
         up[i] += step
         down[i] -= step
         jac[:, i] = (mean_moments(up) - mean_moments(down)) / (2 * step)
+    moments = daily_moments(theta, panel, exceed)
+    if mean_of is not None:
+        jac = np.block([[jac, np.zeros((k, 1))], [np.zeros((1, k)), -np.ones((1, 1))]])
+        moments = np.column_stack([moments, mean_of - mean_of.mean()])
     jac_inv = np.linalg.inv(jac)
-    omega = long_run_covariance(daily_moments(theta, panel, exceed), lags)
+    omega = long_run_covariance(moments, lags)
     return jac_inv @ omega @ jac_inv.T / len(panel)
 
 
@@ -331,11 +347,13 @@ def estimate_p_tail_parameters(
     if lags is None:
         lags = newey_west_lags(len(panel))
     theta = solve_p_tails(panel, exceed)
-    cov = (
-        gmm_covariance(theta, panel, exceed, lags)
+    k = len(theta)
+    cov_with_mean_cv = (
+        gmm_covariance(theta, panel, exceed, lags, mean_of=panel["cv"].to_numpy())
         if standard_errors
-        else np.full((len(theta), len(theta)), np.nan)
+        else np.full((k + 1, k + 1), np.nan)
     )
+    cov = cov_with_mean_cv[:k, :k]
     se = np.sqrt(np.diag(cov))
     rows = []
     for (side, name), value, error in zip(parameter_names(), theta, se):
@@ -354,6 +372,8 @@ def estimate_p_tail_parameters(
             "move": move,
             "hac_lags": lags,
             "covariance": cov,  # in the order of the rows (parameter_names())
+            # the same, with mean_cv appended as a last parameter (p_tail_fit.py)
+            "covariance_with_mean_cv": cov_with_mean_cv,
         }
     )
     return out

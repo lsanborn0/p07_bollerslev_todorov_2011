@@ -88,7 +88,12 @@ def test_xi_standard_error_is_unbiased_when_moves_are_bunched() -> None:
 # Tolerance set before running. Observed (2026-12-04): one of 24 samples at 0.59,
 # the rest in [0.65, 1.28]; with the 70 lags used before, 0.33 to 1.59. Kept as
 # set and marked expected-to-fail rather than loosened.
-@pytest.mark.xfail(strict=True, raises=AssertionError)
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="one of 24 samples at 0.59, just under the band's 0.6; the band and the "
+    "observed values were committed together (959e935)",
+)
 def test_xi_standard_error_is_within_a_band_of_the_textbook_value_in_every_sample() -> (
     None
 ):
@@ -104,14 +109,15 @@ def test_xi_standard_error_is_within_a_band_of_the_textbook_value_in_every_sampl
 
 def test_default_lags_follow_the_newey_west_rule_for_the_sample_length() -> None:
     """
-    The default lag count is floor(4 (T / 100)^(2/9)) for T days: 7 for our
-    1,338-day window, growing slowly for the longer update windows.
+    The default lag count is Newey and West's (1994) rule for the Parzen kernel,
+    floor(4 (T / 100)^(4/25)) for T days: 6 for the 1,337 days of our estimation
+    panel, growing slowly for the longer update windows.
 
     Returns (None): asserts; fails the test otherwise.
     """
-    assert newey_west_lags(1337) == 7
+    assert newey_west_lags(1337) == 6
     assert newey_west_lags(100) == 4
-    assert newey_west_lags(5600) == 9
+    assert newey_west_lags(5600) == 7
     daily, returns = bunched_panel(0)
     est = estimate_p_tail_parameters(daily, returns, "2004-01-01", "2030-01-01")
     assert est.attrs["hac_lags"] == newey_west_lags(est.attrs["n_days"])

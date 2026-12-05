@@ -20,7 +20,7 @@ their 09:30-09:35 return, which we do not have.
 The pass/fail checks (tolerances fixed in advance) are in
 ``test_validation_bpq.py``; this module makes the comparison and its exhibit.
 
-Outputs, in ``_output/``: validation_bpq.{csv,tex} (by year), validation_bpq.{png,pdf}
+Outputs, in ``_output/``: validation_bpq.csv (by year), validation_bpq.{png,pdf}
 (day-by-day scatter) and validation_bpq_macros.tex.
 """
 
@@ -176,40 +176,6 @@ def latex_macros(yearly: pd.DataFrame, table: pd.DataFrame, our_days: int) -> st
     return "\n".join(lines) + "\n"
 
 
-def yearly_tex(yearly: pd.DataFrame) -> str:
-    """
-    The yearly comparison as a LaTeX tabular (booktabs).
-
-    Inputs:
-        yearly (pd.DataFrame): the output of yearly_comparison
-
-    Returns (str): the tabular; the whole window's row is labelled by its years.
-    """
-    years = yearly.loc[yearly["period"] != "All", "period"]
-    t = pd.DataFrame(
-        {
-            "Year": yearly["period"].replace(
-                "All", f"{years.iloc[0]}--{years.iloc[-1]}"
-            ),
-            "Days": yearly["days"],
-            r"$\rho(\log RV)$": yearly["rv_log_corr"].map("{:.3f}".format),
-            "RV ratio": yearly["rv_ratio"].map("{:.2f}".format),
-            r"$\rho(\log CV, \log BPV)$": yearly["cv_bpv_log_corr"].map(
-                "{:.3f}".format
-            ),
-            r"Jumps, ours (\%)": yearly["jump_share_ours"].map(
-                lambda x: f"{100 * x:.1f}"
-            ),
-            r"Jumps, BPQ (\%)": yearly["jump_share_bpq"].map(
-                lambda x: f"{100 * x:.1f}"
-            ),
-        }
-    )
-    tex = t.to_latex(index=False, column_format="l" + "r" * (t.shape[1] - 1))
-    last = tex.rfind(f"\n{t['Year'].iloc[-1]} &")
-    return tex[:last] + "\n\\midrule" + tex[last:]  # rule above the whole window
-
-
 def plot_comparison(table: pd.DataFrame, yearly: pd.DataFrame) -> plt.Figure:
     """
     Day-by-day scatter of our measures against BPQ's, on log scales.
@@ -269,7 +235,6 @@ if __name__ == "__main__":
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     yearly.to_csv(OUTPUT_DIR / "validation_bpq.csv", index=False)
-    (OUTPUT_DIR / "validation_bpq.tex").write_text(yearly_tex(yearly))
     (OUTPUT_DIR / "validation_bpq_macros.tex").write_text(
         latex_macros(yearly, table, our_days)
     )

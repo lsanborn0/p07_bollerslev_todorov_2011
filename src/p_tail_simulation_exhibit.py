@@ -8,13 +8,12 @@ what the fit recovers, next to what the same method gives on our SPY data:
 - ``summary_table``: per simulation and tail, the median estimated xi across
   replications, its 10th-90th percentile range, the median number of moves
   fitted, and the median's bias relative to the true xi.
-- ``summary_tex``: that table in LaTeX, between the true xi and our data's estimate.
 - ``latex_macros``: the same numbers as macros for the report's text.
 - ``plot_simulation``: every replication's xi-hat from the paper's method, per
   setting and tail, against the true xi and our data's estimate (the
-  jump-conditioned fits are in the table only).
+  jump-conditioned fits are in the CSV and macros only).
 
-Outputs, in ``_output/``: p_tail_simulation.{csv,tex,png,pdf} and
+Outputs, in ``_output/``: p_tail_simulation.{csv,png,pdf} and
 p_tail_simulation_macros.tex.
 
 The pass/fail checks (tolerances fixed in advance) are in
@@ -166,71 +165,6 @@ def latex_macros(
     return "\n".join(lines) + "\n"
 
 
-METHOD_LABELS = {"paper": "Paper's", "jump_conditioned": "Jump-cond."}
-
-
-def summary_tex(
-    summary: pd.DataFrame, estimates: pd.DataFrame, our_moves: dict[str, int]
-) -> str:
-    """
-    The simulation summary as a LaTeX tabular (booktabs).
-
-    Rows: the true xi (the paper's estimates, given to the simulated jumps), each
-    simulation (median [10th, 90th percentile] of xi-hat and median moves fitted),
-    and our SPY data (estimate (standard error) and moves fitted).
-
-    Inputs:
-        summary (pd.DataFrame): the output of summary_table
-        estimates (pd.DataFrame): our P tail estimates in tidy format
-        our_moves (dict[str, int]): moves beyond 0.6% in our data, by side
-
-    Returns (str): the tabular.
-    """
-
-    def cells(xi: str, moves: str) -> str:
-        return f"{xi} & {moves}"
-
-    lines = [
-        r"\begin{tabular}{llrrrr}",
-        r"\toprule",
-        r" & & \multicolumn{2}{c}{Left tail} & \multicolumn{2}{c}{Right tail} \\",
-        r"\cmidrule(lr){3-4} \cmidrule(lr){5-6}",
-        r"Volatility & Method & $\hat\xi^-$ & Moves & $\hat\xi^+$ & Moves \\",
-        r"\midrule",
-        "True (paper's Table 6) & & "
-        + " & ".join(cells(number(PAPER_TAILS[side]["xi"]), "") for side in SIDES)
-        + r" \\",
-    ]
-    for (key, label, method), rows in summary.groupby(
-        ["key", "label", "method"], sort=False
-    ):
-        by_side = rows.set_index("side")
-        side_cells = []
-        for side in SIDES:
-            r = by_side.loc[side]
-            xi = f"{number(r['median'])} [{number(r['p10'])}, {number(r['p90'])}]"
-            side_cells.append(cells(xi, f"{r['n_fitted']:.0f}"))
-        text = label.replace("–", "--")
-        lines.append(
-            f"{text} & {METHOD_LABELS[method]} & " + " & ".join(side_cells) + r" \\"
-        )
-    ours = our_xi(estimates)
-    our_cells = [
-        cells(
-            f"{number(ours.loc[side, 'estimate'])} ({number(ours.loc[side, 'std_error'])})",
-            f"{our_moves[side]}",
-        )
-        for side in SIDES
-    ]
-    lines += [
-        r"\midrule",
-        "Our SPY data & Paper's & " + " & ".join(our_cells) + r" \\",
-        r"\bottomrule",
-        r"\end{tabular}",
-    ]
-    return "\n".join(lines) + "\n"
-
-
 INK = "#222222"  # medians and our data
 
 
@@ -244,7 +178,7 @@ def plot_simulation(
     calm volatility (our pre-2007 path, tiled), and with our Sep 2003 - Dec 2008
     volatility; each has one dot per replication and a dark tick at the median.
     The bottom row is our SPY data (estimate +- 2 standard errors). The dashed
-    line is the true xi. The jump-conditioned fits are in the table only: in calm
+    line is the true xi. The jump-conditioned fits are in the CSV and macros only: in calm
     volatility they equal the paper's method (no alpha_{t,i} reaches 0.6%).
 
     Inputs:
@@ -308,25 +242,17 @@ def plot_simulation(
 
 
 if __name__ == "__main__":
-    from estimate_p_tails import P_TAIL_PATH, estimation_panel
-    from realized_measures import load_p_panel
+    from estimate_p_tails import P_TAIL_PATH
     from simulate_p_tails import SIMULATION_PATH
 
     results = pd.read_parquet(SIMULATION_PATH)
     estimates = pd.read_csv(P_TAIL_PATH)
-    panel = load_p_panel()
-    _, exceed = estimation_panel(panel.daily, panel.increments)
-    our_moves = {side: len(exceed[side]) for side in SIDES}
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     summary = summary_table(results)
     summary.to_csv(OUTPUT_DIR / "p_tail_simulation.csv", index=False)
-    (OUTPUT_DIR / "p_tail_simulation.tex").write_text(
-        summary_tex(summary, estimates, our_moves)
-    )
     (OUTPUT_DIR / "p_tail_simulation_macros.tex").write_text(
         latex_macros(summary, estimates, results)
     )
     save_figure(plot_simulation(summary, results, estimates), "p_tail_simulation")
     print(summary.drop(columns=["label", "run", "method"]).round(3).to_string())
-    print(f"Our data: moves beyond 0.6% {our_moves}")

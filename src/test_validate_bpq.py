@@ -12,7 +12,6 @@ from validate_bpq import (
     latex_macros,
     plot_comparison,
     yearly_comparison,
-    yearly_tex,
 )
 
 
@@ -154,18 +153,6 @@ def test_macros_quote_the_overall_comparison_for_the_report() -> None:
     assert r"\newcommand{\BPQJumpShareBPQ}{25}" in macros
     assert r"\newcommand{\BPQPostCloseShare}{2.0}" in macros  # percent of RV
     assert r"\newcommand{\BPQCVCorrMinYear}{" in macros
-
-
-def test_table_has_a_row_per_year_and_the_whole_window() -> None:
-    """
-    One LaTeX row per year plus the whole window, with jump shares in percent.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    tex = yearly_tex(yearly_comparison(make_table()))
-    rows = [line for line in tex.splitlines() if line.endswith(r"\\")]
-    assert [row.split(" & ")[0] for row in rows[1:]] == ["2005", "2006", "2005--2006"]
-    assert "50.0 & 25.0" in rows[1]
 
 
 def test_figure_plots_both_comparisons_on_log_scales_with_a_45_degree_line() -> None:
