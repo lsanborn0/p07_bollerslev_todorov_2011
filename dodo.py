@@ -322,6 +322,8 @@ def task_table1():
             OUTPUT_DIR / "table1_jump_intensities.tex",
             OUTPUT_DIR / "table1_jump_intensities.png",
             OUTPUT_DIR / "table1_jump_intensities.pdf",
+            OUTPUT_DIR / "table1_jump_intensities.html",  # ChartBook chart
+            DATA_DIR / "table1_jump_intensities.parquet",  # ChartBook dataframe
         ],
         "clean": True,
     }
@@ -846,6 +848,7 @@ def task_build_chartbook_site():
         *notebook_scripts,
         # Charts registered in chartbook.toml
         OUTPUT_DIR / "figure6_time_of_day.html",
+        OUTPUT_DIR / "table1_jump_intensities.html",
     ]
 
     return {

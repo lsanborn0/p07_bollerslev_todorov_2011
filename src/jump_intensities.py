@@ -33,6 +33,8 @@ Outputs, in ``_output/``:
    next to Table 1's.
  - ``table1_jump_intensities.png/.pdf``: intensity against jump size, ours and
    the paper's.
+ - ``table1_jump_intensities.html``: an interactive version of the figure for the
+   ChartBook site, whose dataframe is ``_data/table1_jump_intensities.parquet``.
 """
 
 from dataclasses import dataclass
@@ -45,6 +47,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
+from plotly.subplots import make_subplots
 
 from estimate_q_tails import (
     ESTIMATION_END_DATE,
@@ -333,17 +336,78 @@ def plot_jump_intensities(fits):
     return fig
 
 
+def plot_jump_intensities_html(table):
+    """Table 1 as an interactive chart for the site: jumps per year against jump size,
+    ours and the paper's, under Q and P."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        shared_yaxes=True,
+        subplot_titles=("Falls: jumps below -x", "Rises: jumps above x"),
+    )
+    styles = {"Q": ("solid", "circle"), "P": ("dot", "square")}
+    hover = "%{y:.3g} a year (s.e. %{customdata:.2g})<extra></extra>"
+    for col, side in enumerate(("left", "right"), start=1):
+        for measure, (dash, symbol) in styles.items():
+            rows = table[(table["side"] == side) & (table["measure"] == measure)]
+            rows = rows.sort_values("move")
+            x = 100 * rows["move"]
+            fig.add_scatter(
+                x=x,
+                y=rows["intensity"],
+                customdata=rows["std_error"],
+                mode="lines+markers",
+                line={"color": OURS, "dash": dash},
+                marker={"color": OURS, "symbol": symbol, "size": 8},
+                name=f"Ours, under {measure}",
+                legendgroup=f"ours_{measure}",
+                showlegend=col == 1,
+                hovertemplate=hover,
+                row=1,
+                col=col,
+            )
+            fig.add_scatter(
+                x=x,
+                y=rows["paper"],
+                customdata=rows["paper_std_error"],
+                mode="markers",
+                marker={
+                    "color": PAPER,
+                    "symbol": f"{symbol}-open",
+                    "size": 10,
+                    "line": {"width": 2},
+                },
+                name=f"Paper, under {measure} (Table 1)",
+                legendgroup=f"paper_{measure}",
+                showlegend=col == 1,
+                hovertemplate=hover,
+                row=1,
+                col=col,
+            )
+    fig.update_yaxes(type="log", exponentformat="power")
+    fig.update_yaxes(title_text="Jumps per year (log scale)", row=1, col=1)
+    fig.update_xaxes(title_text="Size of the jump x (%)", tickvals=[7.5, 10, 20])
+    fig.update_layout(
+        template="plotly_white", height=500, legend={"orientation": "h", "y": -0.2}
+    )
+    return fig
+
+
 if __name__ == "__main__":
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     fits = {"Q": q_tail_fits(load_q_tail_measures()), "P": load_p_tail_fits()}
     table = table1(fits)
     table.to_csv(OUTPUT_DIR / "table1_jump_intensities.csv", index=False)
+    table.to_parquet(DATA_DIR / "table1_jump_intensities.parquet", index=False)
     write_table1_latex(table, OUTPUT_DIR / "table1_jump_intensities.tex")
 
     fig = plot_jump_intensities(fits)
     fig.savefig(OUTPUT_DIR / "table1_jump_intensities.png", dpi=200)
     fig.savefig(OUTPUT_DIR / "table1_jump_intensities.pdf")
     plt.close(fig)
+    plot_jump_intensities_html(table).write_html(
+        OUTPUT_DIR / "table1_jump_intensities.html", include_plotlyjs=True
+    )
 
     if fits["P"] is None:
         print(f"P column left empty: no P tail fit at {P_TAIL_FIT_PATH} (step 5).")

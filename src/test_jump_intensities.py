@@ -16,6 +16,7 @@ from jump_intensities import (
     TailFit,
     intensity_gradient,
     jump_intensities,
+    plot_jump_intensities_html,
     q_tail_fits,
     table1,
     tail_fits_from_frame,
@@ -128,6 +129,20 @@ def test_table1_rows_and_missing_p_column():
         0.0017,
         0.0002,
     ]
+
+
+def test_html_chart_shows_ours_and_the_papers_under_q_and_p():
+    """The site's chart: in each panel, ours and the paper's under Q and P, on a log axis."""
+    fits = {"Q": {s: tail_fit(s, *TABLE_7[s]) for s in ("left", "right")}}
+    fig = plot_jump_intensities_html(table1(fits))
+    assert len(fig.data) == 8  # 2 panels x 2 measures x (ours, paper)
+    assert {trace.name for trace in fig.data} == {
+        "Ours, under Q",
+        "Paper, under Q (Table 1)",
+        "Ours, under P",
+        "Paper, under P (Table 1)",
+    }
+    assert fig.layout.yaxis.type == "log"
 
 
 def test_tail_fit_file_format_round_trip():
