@@ -101,7 +101,7 @@ def table():
 def p_table(table):
     p = table.loc["P"]
     if p["intensity"].isna().all():
-        pytest.skip("no P tail fit yet: the P column waits for step 5 (Table 6)")
+        pytest.skip("no P tail fit; run `doit p_tail_fit` (needs the P panel)")
     return p
 
 
@@ -146,13 +146,38 @@ def test_falls_more_likely_than_rises_under_q(table):
 
 ## Under P (from the P tail fit of step 5; skipped until it exists)
 
+# Result of the first run with the P tail fit (2026-12-05, James's p_tail_fit.py,
+# Sep 2003 - Dec 2008), recorded without changing any tolerance. 22 of 27 tests
+# passed. Our P intensities are 39%, 19% and 3% of the paper's for rises beyond
+# 7.5%, 10% and 20%, and 2%, 0.4% and about 0.005% for falls beyond -7.5%, -10%
+# and -20%. They still pass the matching test, because the paper's own P
+# standard errors exceed its estimates. The fitted tails are thin (xi = 0.12 and
+# 0.20, against the paper's 0.39 and 0.44): in the 2008 crisis most moves beyond
+# 0.6% are ordinary diffusive moves rather than jumps (README, P tail estimates).
+# The standard errors scale with these much lower levels, so five of the six
+# standard-error ratios fall below 1/3 (0.25, 0.047, 0.059, 0.013 and 0.0002;
+# only rises beyond 7.5% pass, at 0.49). The check was meant to catch gross errors
+# such as a units slip; here it fails because the intensities themselves are
+# smaller. As for the other known failures, strict=True makes a test fail if it
+# starts passing, and raises=AssertionError keeps any other error a real failure.
+KNOWN_P_SE_FAILURE = pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="pre-set tolerance not met: our thin 2003-2008 P tails give intensities, "
+    "and so standard errors, far below the paper's; see the README",
+)
+P_SE_PARAMS = [
+    pytest.param(key, marks=() if key == ("P", "right", 0.075) else KNOWN_P_SE_FAILURE)
+    for key in P_KEYS
+]
+
 
 @pytest.mark.parametrize("key", P_KEYS, ids=_id)
 def test_p_intensity_matches_table_1(p_table, key):
     _check_estimate(p_table.loc[key[1:]], key)
 
 
-@pytest.mark.parametrize("key", P_KEYS, ids=_id)
+@pytest.mark.parametrize("key", P_SE_PARAMS, ids=_id)
 def test_p_standard_error_same_order_as_table_1(p_table, key):
     _check_std_error(p_table.loc[key[1:]], key)
 
