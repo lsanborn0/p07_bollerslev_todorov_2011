@@ -87,7 +87,8 @@ def task_config():
 
 def task_pull():
     """Pull data from external sources"""
-    from pull_optionmetrics import option_file_path, option_years
+    from pull_databento import OPTIONS_PARQUET
+    from pull_optionmetrics import LIVE_FILES, option_file_path, option_years
     from pull_taq import taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
@@ -113,6 +114,37 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py"],
         "targets": [DATA_DIR / "fred_vix.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "optionmetrics_live",
+        "doc": "Pull SPX options, forwards, and zero curve for the live validation window (WRDS)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_optionmetrics.py live",
+        ],
+        "targets": [DATA_DIR / "optionmetrics_live" / name for name in LIVE_FILES],
+        "file_dep": ["./src/settings.py", "./src/pull_optionmetrics.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fred_rates",
+        "doc": "Pull 1- and 3-month Treasury yields from FRED (discounting for the live monitor)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fred.py rates"],
+        "targets": [DATA_DIR / "fred_treasury_rates.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "databento_es",
+        "doc": "Pull E-mini option closing quotes from Databento (free under the course subscription)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_databento.py"],
+        "targets": [DATA_DIR / "databento" / OPTIONS_PARQUET],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_databento.py",
+            "./src/source_status.py",
+        ],
         "clean": [],
     }
     yield {
@@ -173,6 +205,27 @@ def task_clean_optionmetrics():
             DATA_DIR / "spx_options_clean.parquet",
             OUTPUT_DIR / "optionmetrics_filter_counts.csv",
             OUTPUT_DIR / "optionmetrics_filter_counts.tex",
+        ],
+        "clean": True,
+    }
+
+
+def task_clean_databento():
+    """Clean E-mini option quotes to the nearest-maturity OTM panel (live monitor)"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/clean_databento.py"],
+        "file_dep": [
+            "./src/clean_databento.py",
+            "./src/pull_databento.py",
+            "./src/clean_optionmetrics.py",
+            databento_dir / "es_options_quotes.parquet",
+            DATA_DIR / "fred_treasury_rates.parquet",
+        ],
+        "targets": [
+            databento_dir / "es_options_clean.parquet",
+            OUTPUT_DIR / "databento_filter_counts.csv",
+            OUTPUT_DIR / "databento_filter_counts.tex",
         ],
         "clean": True,
     }
