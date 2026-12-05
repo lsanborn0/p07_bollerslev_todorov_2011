@@ -12,8 +12,11 @@ import sys
 sys.path.insert(1, "./src/")
 
 import shutil
+from datetime import date
 from os import environ
 from pathlib import Path
+
+from doit.tools import config_changed
 
 from settings import config
 
@@ -85,8 +88,8 @@ def task_config():
     }
 
 
-def databento_cache_current():
-    """doit up-to-date check: the session cache reaches the last weekday before today.
+def databento_cache_current(folder):
+    """doit up-to-date check: the session cache in ``folder`` reaches the last weekday before today.
 
     False while the backfill is unfinished (or a new session has closed), so
     ``doit pull:databento_es`` picks up where it stopped. The pull skips cached
@@ -94,7 +97,7 @@ def databento_cache_current():
     """
     import pandas as pd
 
-    sessions = sorted((DATA_DIR / "databento" / "sessions").glob("*.parquet"))
+    sessions = sorted((DATA_DIR / "databento" / folder).glob("*.parquet"))
     if not sessions:
         return False
     yesterday = pd.Timestamp.today().normalize() - pd.offsets.BDay(1)
@@ -149,6 +152,7 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py rates"],
         "targets": [DATA_DIR / "fred_treasury_rates.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "uptodate": [config_changed(str(date.today()))],  # once a day: rates run to today
         "clean": [],
     }
     yield {
@@ -161,7 +165,21 @@ def task_pull():
             "./src/pull_databento.py",
             "./src/source_status.py",
         ],
-        "uptodate": [databento_cache_current],
+        "uptodate": [(databento_cache_current, ["sessions"])],
+        "clean": [],
+    }
+    yield {
+        "name": "databento_futures",
+        "doc": "Pull E-mini futures 1-minute prices from Databento for the monitor's P side, with a warm-up before LIVE_START_DATE; resumes by session (free)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_databento_futures.py"],
+        "targets": [DATA_DIR / "databento" / "es_futures_prices.parquet"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_databento_futures.py",
+            "./src/pull_databento.py",
+            "./src/source_status.py",
+        ],
+        "uptodate": [(databento_cache_current, ["futures_sessions"])],
         "clean": [],
     }
     yield {
@@ -228,21 +246,98 @@ def task_clean_optionmetrics():
 
 
 def task_clean_databento():
-    """Clean E-mini option quotes to the nearest-maturity OTM panel (live monitor)"""
+    """Clean E-mini option quotes to the nearest-maturity OTM panel, forward from the futures (live monitor)"""
     databento_dir = DATA_DIR / "databento"
     return {
         "actions": ["python ./src/clean_databento.py"],
         "file_dep": [
             "./src/clean_databento.py",
+            "./src/clean_databento_futures.py",
             "./src/pull_databento.py",
+            "./src/pull_databento_futures.py",
             "./src/clean_optionmetrics.py",
             databento_dir / "es_options_quotes.parquet",
+            databento_dir / "es_futures_prices.parquet",  # the forward: the future's price
             DATA_DIR / "fred_treasury_rates.parquet",
         ],
         "targets": [
             databento_dir / "es_options_clean.parquet",
             OUTPUT_DIR / "databento_filter_counts.csv",
             OUTPUT_DIR / "databento_filter_counts.tex",
+        ],
+        "clean": True,
+    }
+
+
+def task_clean_databento_futures():
+    """Clean E-mini futures prices to front-contract 5-minute bars and overnight returns (live monitor)"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/clean_databento_futures.py"],
+        "file_dep": [
+            "./src/clean_databento_futures.py",
+            "./src/pull_databento_futures.py",
+            databento_dir / "es_futures_prices.parquet",
+        ],
+        "targets": [
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_monitor_parameters():
+    """Freeze the replication's estimates the live monitor uses (needs the TAQ-based P panel; result is tracked in data_manual/)"""
+    return {
+        "actions": ["python ./src/monitor_parameters.py"],
+        "file_dep": [
+            "./src/monitor_parameters.py",
+            "./src/realized_measures.py",
+            "./src/var_forecasts.py",
+            "./src/estimate_p_tails.py",
+            "./src/jump_risk_premia.py",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+        ],
+        "targets": [MANUAL_DATA_DIR / "monitor_parameters.json"],
+        "clean": [],
+    }
+
+
+def task_fill_history():
+    """Build the live Investor Fears Index history: pull, clean and compute every session since LIVE_START_DATE"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/monitor_measures.py"],
+        "task_dep": [
+            "pull:databento_es",
+            "pull:fred_rates",
+            "pull:databento_futures",
+            "clean_databento",
+            "clean_databento_futures",
+        ],
+        "file_dep": [
+            "./src/monitor_measures.py",
+            "./src/monitor_parameters.py",
+            "./src/risk_neutral_measures.py",
+            "./src/jump_risk_premia.py",
+            "./src/var_forecasts.py",
+            "./src/realized_measures.py",
+            databento_dir / "es_options_clean.parquet",
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+            databento_dir / "es_futures_prices.parquet",
+            "./src/pull_databento.py",
+            "./src/pull_databento_futures.py",
+            MANUAL_DATA_DIR / "monitor_parameters.json",
+        ],
+        "targets": [
+            OUTPUT_DIR / "monitor_history.csv",
+            OUTPUT_DIR / "monitor_excluded_days.csv",
         ],
         "clean": True,
     }
