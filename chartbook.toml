@@ -23,6 +23,202 @@ path = "_output/01_example_notebook_interactive.ipynb"
 
 [dataframes]
 
+[dataframes.p_increments]
+name = "P panel: 5-minute SPY increments"
+description = "Every 5-minute SPY log return, 09:35-16:15 ET, with its jump threshold and jump flag (Bollerslev and Todorov 2011, eqs. 22-26 and A10)"
+sources = ["WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription; not for redistribution"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/pull_taq.py (WRDS SQL), src/clean_taq.py, src/realized_measures.py"
+tags = ["P side", "High frequency", "Realized measures", "Jumps"]
+date_col = "date"
+path = "./_data/p_panel/increments.parquet"
+docs = """
+One row per 5-minute increment on every trading day from September 10, 2003
+(the start of WRDS Daily TAQ) to December 31, 2008: 80 increments on a full day,
+44 after a 13:00 early close.
+
+- `date`, `timestamp`: the trading day and the end of the increment (ET).
+- `bar`: 1-80, the increment's position in the day.
+- `r`: log return over the increment (last trade in each 5-minute bar).
+- `n_trades`: trades in the ending bar; 0 means the previous price was carried forward.
+- `alpha`: the jump threshold alpha_{t,i} = 3 sqrt(CV_{t-1} TOD_i) Delta_n^0.49.
+- `jump`: +1 if r > alpha, -1 if r < -alpha, else 0.
+- `early_close`: the day closed early.
+
+Kept at full detail so the P-tail estimation can vary the 0.6% cutoff or the
+window without recomputing. Deviations from the paper are listed in the README.
+"""
+
+[dataframes.p_daily_realized]
+name = "P panel: daily realized measures"
+description = "Daily realized variance of SPY split into continuous and right/left jump variation, plus the overnight return"
+sources = ["WRDS Daily TAQ (SPY trades)", "CRSP daily stock file (SPY dividends)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "WRDS subscription; not for redistribution"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/pull_taq.py, src/pull_crsp_spy.py (WRDS SQL), src/realized_measures.py"
+tags = ["P side", "Realized measures", "Jumps", "Overnight"]
+date_col = "date"
+path = "./_data/p_panel/daily_realized.parquet"
+docs = """
+One row per trading day, September 10, 2003 to December 31, 2008.
+
+- `rv`: realized variance, the sum of squared 5-minute returns.
+- `cv`, `rjv`, `ljv`: continuous, right-jump and left-jump variation; rv = cv + rjv + ljv.
+- `n_increments`: 80 on a full day, 44 after an early close (79 on 2005-06-01).
+- `early_close`: the day closed early; its measures cover the hours it traded.
+- `r_on`, `r_on_sq`: overnight log return from the previous day's last price to
+  today's 09:35 price, with SPY's dividend added back on ex-dates (from CRSP);
+  missing on the first day.
+- `n_jump_pos`, `n_jump_neg`: increments above +alpha and below -alpha.
+- `n_trades`, `n_filled_bars`: trades in the day, and bars with no trades (whose price is carried forward), over all of the day's bars including the 09:30-09:35 bar that sets the first price.
+"""
+
+[dataframes.p_tod_factor]
+name = "P panel: time-of-day factor"
+description = "The intraday volatility pattern TOD_i for the 80 five-minute increments (Figure 6; JF Figure A.1)"
+sources = ["WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data"
+pull_method = "src/realized_measures.py"
+tags = ["P side", "Intraday pattern", "Figure 6"]
+path = "./_data/p_panel/tod_factor.parquet"
+docs = """
+TOD_i (eq. A10): the average truncated squared return in increment i relative to
+the average increment, so the 80 values average 1. Estimated on the full trading
+days of the P estimation window (`P_ESTIMATION_START_DATE` to
+`P_ESTIMATION_END_DATE` in settings.py).
+
+- `bar`: 1-80.
+- `time_et`, `time_cst`: end of the increment in ET and in CST (the paper's axis).
+- `tod`: the factor.
+
+We truncate both sums of (A10); the printed denominator has no truncation
+indicator and an undefined limit M (see the README's deviations section).
+"""
+
+
+[dataframes.p_tail_sensitivity]
+name = "P tail estimates by window and cutoff"
+description = "The paper's P tail GMM (Table 6; JF Table A.I) re-fitted for every estimation window, cutoff (0.4%-1.4%) and method"
+sources = ["WRDS Daily TAQ (SPY trades)", "CRSP (SPY dividends)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data (estimates only)"
+pull_method = "src/p_tail_sensitivity.py"
+tags = ["P side", "Tail estimates", "Sensitivity", "Update"]
+path = "./_data/p_tail_sensitivity.parquet"
+docs = """
+One row per window, cutoff (`move`, a log move) and `method`: `paper` (every
+5-minute move beyond the cutoff, the paper's method) or `jump_conditioned` (only
+moves also beyond their jump threshold, our robustness check).
+
+- `n_left`, `n_right`: moves fitted in each tail.
+- `xi_*`, `se_xi_*`, `sigma_*`: the GPD tail index (with its GMM standard error) and scale.
+- `a_*`, `b_*`: the count equation; `mean_cv`: the window's mean daily CV (%^2).
+- `rate_*`: yearly rate of moves beyond the cutoff, per full day (README deviation 17).
+- `intensity_*_10`: yearly rate of moves beyond -10% / +10%, as in Table 1.
+
+Cells with fewer than 10 moves in a tail are left empty. Windows after 2008 use
+the update panel (README deviations 21-22).
+"""
+
 
 [charts]
 
+[charts.figure6_time_of_day]
+name = "Figure 6: time-of-day factor"
+description = "Our intraday volatility pattern for SPY against the paper's (digitized from JF Figure A.1)"
+dataframe = "p_tod_factor"
+tags = ["P side", "Intraday pattern", "Replication"]
+units = "Ratio to the average 5-minute increment"
+frequency = "5-minute (one value per intraday increment)"
+observation_period = "Pooled over the P estimation window (Sep 2003 - Dec 2008)"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+series = ["Ours: SPY (TAQ)", "Paper: S&P 500 futures (digitized)"]
+path = "./_output/figure6_time_of_day.html"
+docs = """
+Volatility is highest at the open, falls to a midday trough and rises into the
+close: the U-shape the paper reports. The chart compares our time-of-day factor
+for SPY, estimated on the P estimation window, with the paper's S&P 500 futures
+curve (January 1990 to June 2007). The comparison statistics under the chart
+(first increment, midday low, correlation) are computed by `src/plot_figure6.py`,
+which also writes them to `_output/figure6_summary.csv` and, as LaTeX macros, to
+`_output/figure6_summary.tex` for the report.
+
+The paper's curve was digitized from its figure
+(`data_manual/figure_a1_tod_digitized.csv`), so its values are accurate to about
+0.01-0.03. The three increments after the NYSE close (16:05-16:15 ET) are
+after-hours trading, for SPY and for the paper's futures.
+"""
+
+
+[charts.p_tail_sensitivity]
+name = "P tail estimates by cutoff, Sep 2003 - Dec 2008"
+description = "How the P tail index, the rate of 10% moves and the moves fitted change with the 0.6% cutoff, on our estimation window"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Requested by the course staff"]
+units = "Tail index xi; moves per year; number of moves"
+frequency = "One estimate per cutoff (0.4% to 1.4%)"
+observation_period = "Sep 2003 - Dec 2008 (the P estimation window)"
+path = "./_output/p_tail_sensitivity.html"
+docs = """
+The course staff asked to see how the tail estimates move with the window and
+with the paper's 0.6% cutoff. Top: the tail index xi of down and up moves, with
++-2 standard errors, against the paper's Table 6 values. Middle: the implied
+yearly rate of moves beyond -10% / +10%, against the paper's Table 1. Bottom:
+the number of moves each fit uses, which falls as the cutoff rises. Rates below
+1e-8 per year (0 for a bounded tail, xi < 0) are drawn at 1e-8.
+"""
+
+[charts.p_tail_sensitivity_full]
+name = "P tail estimates by cutoff, Sep 2003 - Dec 2025"
+description = "The same as the cutoff chart, on the whole sample including the update to 2025"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
+units = "Tail index xi; moves per year; number of moves"
+frequency = "One estimate per cutoff (0.4% to 1.4%)"
+observation_period = "Sep 2003 - Dec 2025"
+path = "./_output/p_tail_sensitivity_full.html"
+docs = """
+As the Sep 2003 - Dec 2008 cutoff chart, on the whole sample: the replication
+panel joined to the update panel (2009-2025), which adds the large moves of
+2009-2011, 2020 and 2025 to those of the 2008 crisis.
+"""
+
+[charts.p_tail_by_window]
+name = "P tail estimates by window, at the 0.6% cutoff"
+description = "The P tail index and the rate of 10% moves for each estimation window, before and after the paper's sample"
+dataframe = "p_tail_sensitivity"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication and update)"
+series = ["Paper's method: every move beyond the cutoff", "Our check: only moves flagged as jumps", "Paper's estimate (Table 6; Table 1)"]
+tags = ["P side", "Sensitivity", "Update", "Requested by the course staff"]
+units = "Tail index xi; moves per year (log scale)"
+frequency = "One estimate per window"
+observation_period = "Sep 2003 - Dec 2025, in six windows"
+path = "./_output/p_tail_by_window.html"
+docs = """
+At the paper's 0.6% cutoff, one row per window: our estimation window (Sep 2003 -
+Dec 2008), the paper's pre-crisis period on our data (Sep 2003 - Jun 2007, too
+few moves to fit), the decade after the paper (2009-2019, including February
+2018), the years since 2020 (including March 2020 and August 2024), both
+together, and the whole sample. xi carries +-2 standard errors; the dash-dot
+lines are the paper's Table 6 xi and Table 1 rates.
+"""

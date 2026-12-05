@@ -116,6 +116,14 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "bpq",
+        "doc": "Pull Bollerslev-Patton-Quaedvlieg (2016) daily S&P 500 RV/BPV (validates the P panel)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_bpq.py"],
+        "targets": [DATA_DIR / "bpq_sp500_rv_5min.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_bpq.py"],
+        "clean": [],
+    }
+    yield {
         "name": "taq_spy",
         "doc": "Pull SPY 5-minute bars from TAQ (WRDS), replication window; resumes by month",
         "actions": ["python ./src/settings.py", "python ./src/pull_taq.py"],
@@ -129,6 +137,14 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_taq.py update"],
         "targets": [taq_file_path(y, m) for y, m in update_months()],
         "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "crsp_spy",
+        "doc": "Pull SPY's daily CRSP records from WRDS (dividends for the P panel's overnight returns)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_crsp_spy.py"],
+        "targets": [DATA_DIR / "crsp_spy_daily.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_crsp_spy.py"],
         "clean": [],
     }
     yield {
@@ -214,6 +230,21 @@ def task_figure1():
     }
 
 
+def task_table5():
+    """Monte Carlo for the risk-neutral tail estimator (Table V)"""
+    return {
+        "actions": ["python ./src/table5_monte_carlo.py"],
+        "file_dep": [
+            "./src/table5_monte_carlo.py",
+            "./src/risk_neutral_measures.py",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table5.tex",
+                    ],
+        "clean": True,
+    }
+    
 def task_q_tail_measures():
     """Compute daily RT^Q(k) and LT^Q(k) at the six moneyness levels behind Table 7"""
     return {
@@ -362,12 +393,318 @@ def task_clean_taq():
     }
 
 
+def task_clean_taq_update():
+    """Complete the SPY 5-minute grid for the update window (after END_DATE)"""
+    from pull_taq import taq_file_path, update_months
+
+    return {
+        "actions": ["python ./src/clean_taq.py update"],
+        "file_dep": [
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",
+            *[taq_file_path(y, m) for y, m in update_months()],
+        ],
+        "targets": [DATA_DIR / "taq" / "spy_bars_5min_update.parquet"],
+        "clean": True,
+    }
+
+
 def task_test_taq():
     """Run only the TAQ tests (unit tests, plus data tests when the bars are pulled)"""
     return {
         "actions": ["pytest ./src/test_taq.py"],
         "uptodate": [False],
         "verbosity": 2,
+    }
+
+
+def task_p_panel():
+    """Build the P panel: 5-minute increments with jump thresholds, daily realized measures, TOD"""
+    return {
+        "actions": ["python ./src/realized_measures.py"],
+        "file_dep": [
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",
+            "./src/pull_crsp_spy.py",
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "taq" / "spy_bars_5min.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_p_panel_update():
+    """Build the update P panel (after END_DATE), with TOD and alpha-bar re-estimated on it"""
+    return {
+        "actions": ["python ./src/realized_measures.py update"],
+        "file_dep": [
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",  # update_months, via clean_taq
+            "./src/pull_crsp_spy.py",
+            "./src/settings.py",  # END_DATE / UPDATE_END_DATE
+            DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
+            DATA_DIR / "taq" / "spy_bars_5min.parquet",  # the last replication day
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_panel_update" / "increments.parquet",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+            DATA_DIR / "p_panel_update" / "tod_factor.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_p_panel():
+    """P-panel summary and validation exhibits: coverage, and 0.6% moves vs. the instructor's counts"""
+    outputs = [
+        "p_panel_summary.csv",
+        "p_panel_summary.tex",
+        "p_panel_coverage.png",
+        "p_panel_coverage.pdf",
+        "large_moves_06pct.csv",
+        "large_moves_06pct.tex",
+        "large_moves_06pct_monthly.csv",
+        "large_moves_06pct_monthly.png",
+        "large_moves_06pct_monthly.pdf",
+        "p_panel_validation_macros.tex",  # LaTeX macros for the report
+    ]
+    return {
+        "actions": ["python ./src/validate_p_panel.py"],
+        "file_dep": [
+            "./src/validate_p_panel.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+        ],
+        "targets": [OUTPUT_DIR / f for f in outputs],
+        "clean": True,
+    }
+
+
+def task_validate_bpq():
+    """Validate the P panel's RV and CV against Bollerslev-Patton-Quaedvlieg (2016)"""
+    outputs = [
+        "validation_bpq.csv",
+        "validation_bpq.png",
+        "validation_bpq.pdf",
+        "validation_bpq_macros.tex",  # LaTeX macros for the report
+    ]
+    return {
+        "actions": ["python ./src/validate_bpq.py"],
+        "file_dep": [
+            "./src/validate_bpq.py",
+            "./src/pull_bpq.py",  # load_bpq
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/estimate_p_tails.py",  # CV_UNITS
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P estimation window
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "bpq_sp500_rv_5min.parquet",
+        ],
+        "targets": [OUTPUT_DIR / f for f in outputs],
+        "clean": True,
+    }
+
+
+def task_figure6():
+    """Plot Figure 6 (time-of-day factor) against the paper's digitized curve"""
+    return {
+        "actions": ["python ./src/plot_figure6.py"],
+        "file_dep": [
+            "./src/plot_figure6.py",
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # the P estimation window in the legend
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+            MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure6_time_of_day.png",
+            OUTPUT_DIR / "figure6_time_of_day.pdf",
+            OUTPUT_DIR / "figure6_time_of_day.html",
+            OUTPUT_DIR / "figure6_summary.csv",
+            OUTPUT_DIR / "figure6_summary.tex",  # LaTeX macros for the report
+        ],
+        "clean": True,
+    }
+
+
+def task_p_tails():
+    """Estimate the P tail parameters by GMM (Figure 2 input; the paper's Table 6 model)"""
+    return {
+        "actions": ["python ./src/estimate_p_tails.py"],
+        "file_dep": [
+            "./src/estimate_p_tails.py",
+            "./src/estimate_q_tails.py",  # long-run covariance
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [DATA_DIR / "p_tail_parameters.csv"],
+        "clean": True,
+    }
+
+
+def task_p_tail_simulation():
+    """Monte Carlo of the P tail estimator on our volatility path (paper's Table A.I tails)"""
+    return {
+        "actions": ["python ./src/simulate_p_tails.py"],
+        "file_dep": [
+            "./src/simulate_p_tails.py",
+            "./src/estimate_p_tails.py",  # exceedances, GPD fit
+            "./src/realized_measures.py",  # jump thresholds, load_p_panel
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+        ],
+        "targets": [DATA_DIR / "p_tail_simulation.parquet"],
+        "clean": True,
+    }
+
+
+def task_p_tail_simulation_exhibit():
+    """Table, figure and macros for the Monte Carlo of the P tail estimator"""
+    return {
+        "actions": ["python ./src/p_tail_simulation_exhibit.py"],
+        "file_dep": [
+            "./src/p_tail_simulation_exhibit.py",
+            "./src/simulate_p_tails.py",  # PAPER_TAILS, SIDES
+            "./src/estimate_p_tails.py",  # estimation_panel (our move counts)
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # P estimation window
+            DATA_DIR / "p_tail_simulation.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "p_tail_simulation.csv",
+            OUTPUT_DIR / "p_tail_simulation_macros.tex",  # LaTeX macros for the report
+            OUTPUT_DIR / "p_tail_simulation.png",
+            OUTPUT_DIR / "p_tail_simulation.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_p_tail_fit():
+    """P tail fit for Table 1: xi, sigma, full-day rate per tail, with their covariance"""
+    return {
+        "actions": ["python ./src/p_tail_fit.py"],
+        "file_dep": [
+            "./src/p_tail_fit.py",
+            "./src/estimate_p_tails.py",  # the GMM and its covariance
+            "./src/jump_risk_premia.py",  # p_intensity (the same rate as Figure 2)
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # the P estimation window
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+        ],
+        "targets": [DATA_DIR / "p_tail_fit.parquet"],  # read by jump_intensities.py (Table 1)
+        "clean": True,
+    }
+
+
+def task_p_tail_sensitivity():
+    """P tail estimates by window and truncation level (figure requested by the course staff)"""
+    return {
+        "actions": ["python ./src/p_tail_sensitivity.py"],
+        "file_dep": [
+            "./src/p_tail_sensitivity.py",
+            "./src/estimate_p_tails.py",  # the GMM, jump-conditioned panel
+            "./src/jump_risk_premia.py",  # p_intensity, TRADING_DAYS
+            "./src/tail_integrals.py",  # psi
+            "./src/simulate_p_tails.py",  # the paper's Table 6 values
+            "./src/validate_p_panel.py",  # colors, save_figure
+            "./src/realized_measures.py",  # load_full_p_panel
+            "./src/settings.py",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",  # windows after 2008
+            DATA_DIR / "p_panel_update" / "increments.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_tail_sensitivity.parquet",
+            OUTPUT_DIR / "p_tail_sensitivity.csv",
+            *[
+                OUTPUT_DIR / f"{stem}.{ext}"
+                for stem in ["p_tail_sensitivity", "p_tail_sensitivity_full", "p_tail_by_window"]
+                for ext in ["png", "pdf", "html"]  # html: the ChartBook charts
+            ],
+        ],
+        "clean": True,
+    }
+
+
+def task_var_forecasts():
+    """VAR(22) forecasts of volatility to each option's expiry (Figure 2 input; Appendix C)"""
+    return {
+        "actions": ["python ./src/var_forecasts.py"],
+        "file_dep": [
+            "./src/var_forecasts.py",
+            "./src/estimate_p_tails.py",  # estimation window
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/risk_neutral_measures.py",  # load_risk_neutral_measures
+            "./src/settings.py",  # P_ESTIMATION_START_DATE / P_ESTIMATION_END_DATE
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "risk_neutral_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "expected_cv.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_jump_risk_premia():
+    """Daily ERP(k) and VRP(k): P part (P tails, VAR) minus Q part (Figure 1, Table 7)"""
+    return {
+        "actions": ["python ./src/jump_risk_premia.py"],
+        "file_dep": [
+            "./src/jump_risk_premia.py",
+            "./src/tail_integrals.py",
+            "./src/estimate_p_tails.py",  # truncation_level, load_p_tail_parameters
+            "./src/var_forecasts.py",  # load_expected_cv
+            "./src/risk_neutral_measures.py",  # load_risk_neutral_measures
+            "./src/settings.py",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            DATA_DIR / "expected_cv.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+        ],
+        "targets": [DATA_DIR / "jump_risk_premia.parquet"],
+        "clean": True,
+    }
+
+
+def task_figure2():
+    """Plot Figure 2 (ERP(k), VRP(k)) and its comparison over the paper's 1996-2008 window"""
+    return {
+        "actions": ["python ./src/plot_figure2.py"],
+        "file_dep": [
+            "./src/plot_figure2.py",
+            "./src/jump_risk_premia.py",  # load_jump_risk_premia
+            "./src/settings.py",
+            DATA_DIR / "jump_risk_premia.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure2_jump_risk_premia.png",
+            OUTPUT_DIR / "figure2_jump_risk_premia.pdf",
+            OUTPUT_DIR / "figure2_paper_window.png",
+            OUTPUT_DIR / "figure2_paper_window.pdf",
+        ],
+        "clean": True,
     }
 
 
@@ -508,6 +845,8 @@ def task_build_chartbook_site():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
+        # Charts registered in chartbook.toml
+        OUTPUT_DIR / "figure6_time_of_day.html",
     ]
 
     return {

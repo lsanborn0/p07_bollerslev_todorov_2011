@@ -12,8 +12,10 @@ calculations need a price at every grid time, so this step:
    interpolation) and sets its ``n_trades`` to 0. A bar empty at the start of
    the day takes the first later close.
 
-Output: ``_data/taq/spy_bars_5min.parquet`` with columns
-``date, timestamp, close, n_trades``. Returns are computed downstream.
+Output: ``_data/taq/spy_bars_5min.parquet`` (the replication window) with columns
+``date, timestamp, close, n_trades``; ``python clean_taq.py update`` writes the
+update window (after END_DATE) to ``_data/taq/spy_bars_5min_update.parquet``.
+Returns are computed downstream.
 """
 
 from pathlib import Path
@@ -21,11 +23,12 @@ from pathlib import Path
 import pandas as pd
 import pandas_market_calendars as mcal
 
-from pull_taq import load_bars
+from pull_taq import load_bars, update_months
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
 CLEAN_PATH = DATA_DIR / "taq" / "spy_bars_5min.parquet"
+UPDATE_CLEAN_PATH = DATA_DIR / "taq" / "spy_bars_5min_update.parquet"
 
 FIRST_BAR = pd.Timedelta(hours=9, minutes=35)
 AFTER_CLOSE = pd.Timedelta(minutes=15)  # SPY trades this long after the NYSE close
@@ -81,7 +84,11 @@ def clean_bars(bars):
 
 
 if __name__ == "__main__":
-    clean = clean_bars(load_bars())
-    CLEAN_PATH.parent.mkdir(parents=True, exist_ok=True)
-    clean.to_parquet(CLEAN_PATH)
-    print(f"{len(clean):,} bars on {clean['date'].nunique():,} days -> {CLEAN_PATH}")
+    import sys
+
+    update = "update" in sys.argv[1:]
+    path = UPDATE_CLEAN_PATH if update else CLEAN_PATH
+    clean = clean_bars(load_bars(update_months() if update else None))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    clean.to_parquet(path)
+    print(f"{len(clean):,} bars on {clean['date'].nunique():,} days -> {path}")
