@@ -71,6 +71,13 @@ six-moneyness measures and the validation each take about three minutes):
 ```bash
 doit table7 validate_q_tails
 ```
+Only Table 1 and its data validation (reuses Table 7's six measures and the P
+tail fit; from a fresh clone it also pulls the TAQ bars and CRSP's SPY file for
+the P side; pricing the deeper options for the validation takes about four
+minutes):
+```bash
+doit table1 validate_tail_extrapolation
+```
 Only the SPY 5-minute bars from TAQ (one WRDS login, then one query per month
 from September 2003 to December 2008; an interrupted pull resumes where it
 stopped):
@@ -235,8 +242,9 @@ closed forms against numerical integration, check that Table 7's estimates
 reproduce the Q column of Table 1, and check the six measures and the GMM on
 synthetic data with known answers.
 
-Data validation (`src/test_validation_q_tails.py`, tolerances fixed before the
-first run; exhibits `_output/q_tail_checks.*` and `_output/q_tail_checks_by_year.*`).
+Data validation (`src/test_validation_q_tails.py`, tolerances in
+`src/validation_tolerances.py`, fixed before the first run; exhibits
+`_output/q_tail_checks.*` and `_output/q_tail_checks_by_year.*`).
 The checks cover all 3,272 trading days the pipeline builds (January 1996 -
 December 2008), not only Table 7's estimation window:
 
@@ -274,14 +282,145 @@ December 2008), not only Table 7's estimation window:
   in 1996 and 2005-2007. It also means the right-tail shape (xi+, sigma+)
   rests partly on that proxy.
 
-Known differences from the paper:
+Known differences from the paper: rows 23 (standard errors) and 24 (level) of
+"Deviations from the paper".
 
-- **Level:** our six sample means are 5.5-8% above the means implied by
-  Table 7 (`_output/table7_tail_means.csv`), so our jump rates are about 6%
-  higher. The shape parameters depend only on how the means fall across
-  moneyness, and xi and sigma are within one of the paper's standard errors.
-- **Standard errors:** ours are 0.9 to 1.8 times the paper's; the paper does
-  not state its method (see above).
+## Table 1: Mean jump intensities
+
+Pipeline (`doit table1 validate_tail_extrapolation`), starting from Table 7's
+six daily measures and the P tail fit:
+
+| Step | File | Output |
+|---|---|---|
+| P tail fit (Table 6 model; see "P tail estimates") | `src/p_tail_fit.py` | `_data/p_tail_fit.parquet` |
+| Intensities from the fitted tails, delta-method standard errors, exhibits | `src/jump_intensities.py` | `_output/table1_jump_intensities.{csv,tex,png,pdf}` |
+| Check the fitted Q tails against deeper out-of-the-money options | `src/validate_tail_extrapolation.py` | `_data/q_tail_deep_measures.parquet`, `_output/tail_extrapolation_check.{csv,tex,png,pdf}` |
+
+Method (Table 1 of the working paper, page 18):
+
+- **Intensity:** the average yearly rate of jumps beyond a fitted tail's
+  truncation level, times the share of those jumps that are also larger than
+  the given move under the generalized Pareto tail:
+  rate * (1 + xi (psi(move) - tr) / sigma)^(-1/xi). Moves are percentage
+  changes in the price level, so a 10% fall is psi = 1/(1 - 0.10) on the left
+  tail's scale (`tail_integrals.jump_rate`).
+- **Under Q (step 3):** the fit is Table 7's. `jump_intensities.py` refits it
+  with `estimate_q_tails.py`, because the standard errors need the covariance
+  of (xi, sigma, rate), which Table 7 does not report. The truncation levels
+  are the 7.5% moves themselves, so the ±7.5% rows equal Table 7's rate
+  parameters and their standard errors.
+- **Under P (step 5):** the fit is the paper's Table 6 model, estimated by
+  `estimate_p_tails.py` and handed over by `p_tail_fit.py` in
+  `_data/p_tail_fit.parquet` (format: `jump_intensities.tail_fits_to_frame`):
+  per tail, xi, sigma, tr (e^0.006 - 1 for rises, e^0.006 for falls), the
+  yearly rate of moves beyond tr over full days (deviation 17), and the
+  covariance of the three. Its sample is September 2003 - December 2008
+  (deviation 1), so the P column covers a different window from the paper's
+  (January 1990 - June 2007) and from our Q column (January 1996 - June 2007).
+- **Standard errors:** delta method on each fit's covariance: for Q, a Parzen
+  kernel with 70 lags, as for Table 7; for P, the P tail GMM's (deviation 18).
+
+Replication tests (`src/test_table1_replication.py`). Our Q intensities are a
+function of our Table 7 estimates, which were known when these tolerances were
+set, so for Q they cannot be blind: we applied Table 7's pre-registered rule
+unchanged (3 of the paper's standard errors or 25%, whichever is wider). The P
+tolerances, the same rule, were blind: they were committed on December 3,
+before any P estimate existed. Standard errors in parentheses:
+
+| Jump size | Paper, Q | Ours, Q | Tolerance | Paper, P | Ours, P |
+|---|---|---|---|---|---|
+| > 7.5% | 0.5551 (0.0443) | 0.5881 (0.0794) | ±0.1388 (25%) | 0.0098 (0.0142) | 0.0038 (0.0069) |
+| > 10% | 0.2026 (0.0206) | 0.2144 (0.0362) | ±0.0618 (3 s.e.) | 0.0050 (0.0083) | 0.0010 (0.0021) |
+| > 20% | 0.0069 (0.0014) | 0.0079 (0.0020) | ±0.0042 (3 s.e.) | 0.0010 (0.0022) | 3.2e-5 (1.0e-4) |
+| < -7.5% | 0.9888 (0.0525) | 1.0446 (0.0885) | ±0.2472 (25%) | 0.0036 (0.0048) | 7.0e-5 (2.8e-4) |
+| < -10% | 0.5640 (0.0346) | 0.5901 (0.0589) | ±0.1410 (25%) | 0.0017 (0.0026) | 6.5e-6 (3.5e-5) |
+| < -20% | 0.0862 (0.0084) | 0.0916 (0.0121) | ±0.0252 (3 s.e.) | 0.0002 (0.0005) | 1.1e-8 (9.6e-8) |
+
+All Q tests pass:
+- Our intensities are 4.6-14% above the paper's, within 1.1 of its standard
+  errors.
+- Our standard errors are 1.4-1.8 times the paper's (tolerance: a factor of 3).
+- Falls are more likely than rises at every size, the "investor fears" of
+  page 18.
+
+Under P, 9 of the 14 tests pass and the other 5 are expected failures:
+- **Pass, but only because the band is wide:** every P intensity is within
+  the tolerance, because the paper's own P standard errors are larger than its
+  estimates. Ours are 39%, 19% and 3% of the paper's for rises beyond 7.5%,
+  10% and 20%, and 2%, 0.4% and about 0.005% for falls.
+- **Pass:** Q is above P at every size, by far more than 10 times for falls
+  (the paper's "orders of magnitude"), and the left and right P tails are
+  within 2 standard errors of each other, as page 18 says.
+- **Not met: standard errors within a factor of 3 of the paper's.** Only
+  rises beyond 7.5% pass (0.49); the other five ratios run from 0.25 down to
+  0.0002. Standard errors scale with the intensities, and ours are far lower.
+  The check was meant to catch a units slip; here it fails because the P
+  tails are thin. The tolerance stays, and the five tests are strict expected
+  failures.
+- **Why the P tails are thin:** the P tail fit sees mostly the 2008 crisis,
+  when most 5-minute moves beyond 0.6% are ordinary volatility rather than
+  jumps, so xi comes out 0.12 (falls) and 0.20 (rises) against the paper's
+  0.39 and 0.44 (see "P tail estimates" and Figure 2's known differences).
+  Extrapolated from 0.6% out to 7.5%-20%, a thin tail falls off very fast,
+  most of all for falls.
+
+The unit tests (`src/test_jump_intensities.py`,
+`src/test_tail_extrapolation.py`) check:
+- the delta-method gradient against finite differences;
+- that the refit reproduces Table 7;
+- the P-fit file format;
+- the validation code, on synthetic data.
+
+Data validation (`src/test_validation_tail_extrapolation.py`; levels and
+tolerances in `src/validation_tolerances.py`, fixed before the first run;
+exhibits `_output/tail_extrapolation_check.*`).
+- **What is checked:** the ±20% rows extrapolate the fitted tails well beyond
+  the options the fit uses (K/F = 0.9-0.925 and 1.075-1.1), so deeper
+  options, which the fit never sees, test the extrapolation.
+- **Why a ratio:** under the paper's model the tail's shape does not change
+  over time. So on any set of days, the mean measure at a deeper level divided
+  by the mean measure at K/F = 0.9 (puts) or 1.1 (calls) must equal the fitted
+  tail's ratio.
+- **Which days:** those in Table 7's window whose quotes reach the level.
+- **Tolerance:** within 3 standard errors or 25%, whichever is wider.
+- **Diagnostic:** we also compare, day by day, the first quoted option at or
+  beyond each level with the fitted tail's value at that option's strike. Is
+  the fitted value inside the bid-ask quotes, below the bid (the quotes say
+  the tail is fatter than the fit) or above the ask (thinner)?
+
+| Option | Days with quotes | Observed | Our fit | Gap | Fit vs. first quote: inside / below bid / above ask | Tolerance |
+|---|---|---|---|---|---|---|
+| Put, K/F = 0.85 | 2,524 (87%) | 0.426 (0.010) | 0.421 (0.012) | +1% | 63% / 13% / 24% | met |
+| Put, K/F = 0.80 | 1,859 (64%) | 0.203 (0.009) | 0.194 (0.012) | +5% | 62% / 15% / 23% | met |
+| Call, K/F = 1.15 | 390 (13%) | 0.277 (0.010) | 0.199 (0.014) | +39% | 59% / 39% / 1% | **not met** |
+| Call, K/F = 1.20 | 103 (4%) | 0.108 (0.006) | 0.050 (0.007) | +117% | 45% / 55% / 0% | not judged (< 250 days) |
+
+- **Puts:** the fitted left tail predicts the deeper puts within 1% and 5%.
+  The quotes don't lean against it either: the fitted value is inside them on
+  about 62% of days, and the misses go both ways. So Table 1's crash rows
+  rest on an extrapolation the option prices support.
+- **Not met, calls at K/F = 1.15:**
+  - These calls are quoted on only 13% of days, mostly 1998-2003.
+  - On those days they are richer than the fitted right tail: the observed
+    ratio is 39% above the fit.
+  - Day by day, the first call beyond 1.15 has its bid above the fitted value
+    on 39% of the days, and its ask below it on only 1%.
+  - On those days the median bid is 0.19 index points against a fitted 0.14
+    (the minimum tick is 0.05). So these are not just calls quoted at the
+    smallest possible bid.
+  - So on the days we can check, the quotes point to a fatter right tail
+    beyond 15% than the fit to the 7.5-10% calls. Either the tail's shape
+    varies over time (these are mostly volatile years), or the generalized
+    Pareto fit understates the far right tail.
+  - As for Table 7, we kept the tolerance and mark this test as an expected
+    failure (`xfail`, strict, failing only on the tolerance assertion).
+- **Reading the > 20% row:** the intensity of rises above 20%, ours and the
+  paper's (which extrapolates the same way), may be too low, at least on the
+  days deep calls are quoted. Calls at K/F = 1.20 (103 days, too few to
+  judge) point the same way.
+
+Known differences from the paper: rows 25 (Q column), 26 (P column) and 27
+(the paper's Table 6 against its Table 1) of "Deviations from the paper".
 
 ## SPY 5-minute bars from TAQ (P side)
 
@@ -658,6 +797,11 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.08% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
 | 21 | Update data (after Dec 2008) | — | SPY 5-minute bars from TAQ through Dec 2025, the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: `_data/taq/spy_bars_5min_update.parquet` and `_data/p_panel_update/`, with TOD and ᾱ re-estimated on Jan 2009–Dec 2025 | One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication's data checks with tolerances committed before the data were cleaned (`test_p_update.py`) | All P-side update exhibits | — |
 | 22 | Windows spanning 2008/2009 in the P sensitivity figures | — | The replication and update panels joined (`realized_measures.join_panels`); each keeps its own jump thresholds α_{t,i} | The two panels have their own TOD and ᾱ (row 21); the paper's method does not use α_{t,i}, so only the jump-conditioned check is affected | `p_tail_sensitivity_full`, `p_tail_by_window` | — |
+| 23 | Table 7 standard errors | Not stated | Delta method on the exactly identified GMM; Parzen kernel with 70 lags (`estimate_q_tails.py`) | The daily option measures are highly persistent, and 70-lag Parzen is the paper's own choice for its rank test on these measures (Table 4); ours are 0.9-1.8 times the paper's | Table 7, Table 1 (Q standard errors) | Table A.II |
+| 24 | Level of the Q tail measures | The six mean tail measures implied by Table 7 | Our six sample means are 5.5-8% higher (`_output/table7_tail_means.csv`), so the jump rates (alpha nu_bar) are about 6% higher; xi and sigma are within one standard error | Not a choice: the OptionMetrics vintage and implied vols backed out of mid quotes (row 11) | Table 7, Table 1 (Q column), Fig 2 (Q part) | Table A.II |
+| 25 | Table 1, Q column | Table 1 | From Table 7's fit: 4.6-14% above the paper, within 1.1 of its standard errors. Falls below -20% are 11.6 times as likely as rises above 20% (paper 12.5, "more than twelve times"); the gap is 6.8 standard errors, so it stays highly significant | Inherited from row 24, plus our larger xi+ (0.091 vs. 0.079) beyond 20% | Table 1 | Table I |
+| 26 | Table 1, P column | The Table 6 fit on 5-minute futures, Jan 1990-Jun 2007 | The P tail fit on Sep 2003-Dec 2008 SPY (rows 1, 17, 18): intensities 3-39% of the paper's for rises and below 2% for falls, with standard errors far below the paper's (five pre-set tests not met, marked xfail) | Thin fitted tails (xi 0.12 / 0.20 vs. 0.39 / 0.44) from the crisis-heavy window, where most moves beyond 0.6% are not jumps | Table 1 | Table I; Table A.I |
+| 27 | The paper's Table 6 against its Table 1 (P) | Table 1's P column, from Table 6 | Table 6's printed parameters reproduce the shape of Table 1's P column for rises but not for falls: the -10% / -7.5% ratio is 0.436 against Table 1's 0.47 (rounding allows 0.45-0.49), and no single mean variance matches both tails' levels (rises imply 0.84, falls 0.50, in daily %²) | An inconsistency in the paper, found while replicating Table 1 | Table 1 (P falls) | Tables I and A.I |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars

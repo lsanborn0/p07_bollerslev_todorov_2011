@@ -288,7 +288,7 @@ def task_validate_q_tails():
         "actions": ["python ./src/validate_q_tails.py"],
         "file_dep": [
             "./src/validate_q_tails.py",
-            "./src/test_validation_q_tails.py",  # the tolerances shown in the table
+            "./src/validation_tolerances.py",  # the tolerances shown in the table
             "./src/q_tail_measures.py",
             DATA_DIR / "q_tail_measures.parquet",
             DATA_DIR / "spx_options_clean.parquet",
@@ -300,6 +300,57 @@ def task_validate_q_tails():
             OUTPUT_DIR / "q_tail_checks.tex",
             OUTPUT_DIR / "q_tail_checks_by_year.png",
             OUTPUT_DIR / "q_tail_checks_by_year.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_table1():
+    """Mean jump intensities under Q and P from the fitted tails (Table 1)"""
+    return {
+        "actions": ["python ./src/jump_intensities.py"],
+        "file_dep": [
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
+            DATA_DIR / "q_tail_measures.parquet",
+            DATA_DIR / "p_tail_fit.parquet",  # the P column (task p_tail_fit, Table 6)
+        ],
+        "targets": [
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "table1_jump_intensities.tex",
+            OUTPUT_DIR / "table1_jump_intensities.png",
+            OUTPUT_DIR / "table1_jump_intensities.pdf",
+            OUTPUT_DIR / "table1_jump_intensities.html",  # ChartBook chart
+            DATA_DIR / "table1_jump_intensities.parquet",  # ChartBook dataframe
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_tail_extrapolation():
+    """Data validation for Table 1: deeper out-of-the-money options against the fitted Q tails"""
+    return {
+        "actions": ["python ./src/validate_tail_extrapolation.py"],
+        "file_dep": [
+            "./src/validate_tail_extrapolation.py",
+            "./src/validation_tolerances.py",  # check levels and tolerances
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "q_tail_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "q_tail_deep_measures.parquet",
+            OUTPUT_DIR / "tail_extrapolation_check.csv",
+            OUTPUT_DIR / "tail_extrapolation_check.tex",
+            OUTPUT_DIR / "tail_extrapolation_check.png",
+            OUTPUT_DIR / "tail_extrapolation_check.pdf",
         ],
         "clean": True,
     }
@@ -797,6 +848,7 @@ def task_build_chartbook_site():
         *notebook_scripts,
         # Charts registered in chartbook.toml
         OUTPUT_DIR / "figure6_time_of_day.html",
+        OUTPUT_DIR / "table1_jump_intensities.html",
     ]
 
     return {

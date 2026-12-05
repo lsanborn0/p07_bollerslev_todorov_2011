@@ -133,6 +133,24 @@ the update panel (README deviations 21-22).
 """
 
 
+[dataframes.table1_jump_intensities]
+name = "Table 1: mean jump intensities"
+description = "Yearly intensity of jumps beyond +-7.5%, 10% and 20% under Q and P, with standard errors, next to the paper's Table 1"
+sources = ["OptionMetrics IvyDB US (SPX options)", "WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/jump_intensities.py (from Table 7's fit and _data/p_tail_fit.parquet)"
+tags = ["Table 1", "Jump intensities", "P and Q"]
+path = "./_data/table1_jump_intensities.parquet"
+docs = """
+One row per measure (Q, P), side and jump size: `intensity` and `std_error`
+(jumps per year), and the paper's `paper` and `paper_std_error`. Q comes from
+Table 7's fit (Jan 1996 - Jun 2007); P from the P tail fit (Sep 2003 - Dec 2008).
+"""
+
 [charts]
 
 [charts.figure6_time_of_day]
@@ -221,4 +239,21 @@ few moves to fit), the decade after the paper (2009-2019, including February
 2018), the years since 2020 (including March 2020 and August 2024), both
 together, and the whole sample. xi carries +-2 standard errors; the dash-dot
 lines are the paper's Table 6 xi and Table 1 rates.
+"""
+
+[charts.table1_jump_intensities]
+name = "Table 1: mean jump intensities"
+description = "Yearly intensity of large jumps under Q and P against jump size, ours and the paper's (log scale)"
+dataframe = "table1_jump_intensities"
+tags = ["Table 1", "Jump intensities", "Replication"]
+units = "Jumps per year"
+frequency = "One estimate per measure (Q, P), side and jump size"
+observation_period = "Q: Jan 1996 - Jun 2007; P: Sep 2003 - Dec 2008"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+path = "./_output/table1_jump_intensities.html"
+docs = """
+Under Q our intensities are 4.6-14% above the paper's, within 1.1 of its
+standard errors. Under P they are far below it: our 2003-2008 P tails are thin
+(README, deviation 26).
 """
