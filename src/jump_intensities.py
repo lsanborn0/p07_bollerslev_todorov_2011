@@ -20,13 +20,13 @@ estimates (xi, sigma, rate) by the delta method.
   covariance of the estimates, which Table 7 does not report. Its truncation
   levels are the 7.5% moves themselves, so the +-7.5% rows equal Table 7's rate
   parameters (0.5551 and 0.9888 in the paper).
-- Under P (step 5), the fit is Table 6's, from high-frequency data, with
+- Under P (step 5), the fit is Table 6's model, from high-frequency data, with
   tr = e^0.006 - 1 (rises) and e^0.006 (falls). Its rate is the average yearly
-  rate of jumps beyond tr, which under the paper's (3.6) combines Table 6's
-  alpha_0 and alpha_1 terms with the mean variance. Step 5 is not in the
-  repository yet. Once it saves its fit to ``_data/p_tail_fit.parquet``, in the
-  format of ``tail_fits_to_frame``, this script fills the P column. That file
-  must then be added to the ``table1`` task's file_dep in dodo.py.
+  rate of moves beyond tr over full days, which under the paper's (3.6)
+  combines Table 6's alpha_0 and alpha_1 terms with the mean variance.
+  p_tail_fit.py saves it to ``_data/p_tail_fit.parquet`` in the format of
+  ``tail_fits_to_frame``, and this script reads it (``load_p_tail_fits``). Its
+  sample is September 2003 - December 2008 (README, deviation 1).
 
 Outputs, in ``_output/``:
  - ``table1_jump_intensities.csv/.tex``: our intensities and standard errors
@@ -227,8 +227,16 @@ def table1(fits):
 def write_table1_latex(table, path):
     """LaTeX tabular of Table 1: intensity (standard error), the paper's and ours, under Q and P."""
 
+    def number(x):
+        # Four decimals like the paper; values below 1e-4 (our P falls) would
+        # print as 0.0000, so they get scientific notation.
+        if x == 0 or abs(x) >= 1e-4:
+            return f"{x:.4f}"
+        mantissa, exponent = f"{x:.1e}".split("e")
+        return rf"${mantissa} \times 10^{{{int(exponent)}}}$"
+
     def cell(value, se):
-        return "--" if np.isnan(value) else f"{value:.4f} ({se:.4f})"
+        return "--" if np.isnan(value) else f"{number(value)} ({number(se)})"
 
     rows = table.set_index(["measure", "side", "move"])
     lines = [
@@ -307,8 +315,9 @@ def plot_jump_intensities(fits):
             label="Paper, under P (Table 1)",
         )
         ax.set_yscale("log")
-        ax.yaxis.set_major_locator(mticker.LogLocator(base=10, subs=(1, 2, 5)))
-        ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda y, _: f"{y:g}"))
+        # Decade ticks: with our P curves the axis spans about ten decades.
+        ax.yaxis.set_major_locator(mticker.LogLocator(base=10, numticks=12))
+        ax.yaxis.set_major_formatter(mticker.LogFormatterMathtext())
         ax.yaxis.set_minor_formatter(mticker.NullFormatter())
         ax.set_xticks([7.5, 10, 15, 20, 25])
         ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))

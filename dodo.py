@@ -315,8 +315,7 @@ def task_table1():
             "./src/tail_integrals.py",
             "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
             DATA_DIR / "q_tail_measures.parquet",
-            # The P column: once step 5 (Table 6) saves the P tail fit, add
-            # DATA_DIR / "p_tail_fit.parquet" here.
+            DATA_DIR / "p_tail_fit.parquet",  # the P column (task p_tail_fit, Table 6)
         ],
         "targets": [
             OUTPUT_DIR / "table1_jump_intensities.csv",
