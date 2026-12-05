@@ -84,7 +84,10 @@ first if you don't have them yet:
 doit figure2
 ```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
-`UPDATE_END_DATE`.
+`UPDATE_END_DATE` (about 17 years of SPY bars, one WRDS query per month), and
+BPQ's realized measures (a public download): the P sensitivity figures need the
+first, the BPQ check the second. To build without them, name the tasks, e.g.
+`doit figure2`.
 
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
@@ -342,6 +345,7 @@ every 5-minute increment, in `_data/p_panel/`), which also produces Figure 6:
 |---|---|---|
 | P tail parameters by GMM (the paper's Table 6 model, Appendix A.1) | `src/estimate_p_tails.py` | `_data/p_tail_parameters.csv` |
 | VAR(22) forecast of volatility to each option's expiry (Appendix C) | `src/var_forecasts.py` | `_data/expected_cv.parquet` |
+| P tail fit for Table 1: xi, sigma, the full-day rate beyond 0.6% and their covariance, per tail (read by `jump_intensities.py`) | `src/p_tail_fit.py` | `_data/p_tail_fit.parquet` |
 | ERP(k), VRP(k): P part minus Q part | `src/jump_risk_premia.py` | `_data/jump_risk_premia.parquet` |
 | Figure 2, and the same axes over 1996-2008 | `src/plot_figure2.py` | `_output/figure2_jump_risk_premia.{png,pdf}`, `_output/figure2_paper_window.{png,pdf}` |
 
@@ -365,9 +369,9 @@ paper's out-of-sample period was. The Q side uses Table 7 as replicated
   Q jump measure is the same for all jump sizes within a tail. So each day's
   Q expectation is that day's LT^Q(0.9) or RT^Q(1.1) from Figure 1, times a
   ratio of integrals over the GPD tail fitted in Table 7.
-- **P part** (equations 3.6-3.8). The jump intensity is a + b E[CV] per tail,
-  with a, b and the GPD shape estimated as in the paper's Table 6 and E[CV]
-  the VAR forecast of the
+- **P part** (equations 3.6-3.8). The jump intensity is a + b E[CV] / (1 - π)
+  per tail and full day (row 17 of the deviations), with a, b, π and the GPD
+  shape estimated as in the paper's Table 6 and E[CV] the VAR forecast of the
   average daily continuous variation until the option expires. All tail
   integrals use `src/tail_integrals.py` (Table 7's code).
 - **Inputs from the P panel:** the 5-minute increments beyond ±0.6% (the
@@ -393,7 +397,7 @@ Our choices beyond the paper are rows 17-20 of "Deviations from the paper".
 | Table 2: Q x² moment, left tail | 0.0180 | 0.0210 | ±25% |
 | VRP(k) trough, fall 2008 (22-day average) | about -0.41 | -0.47 | -0.60 to -0.25 |
 | ERP(k), 2004-2006 (22-day median) | about 1-5% | 2.1% | 1-6% |
-| P part / Q part (ERP and VRP) | 1-6% (Table 2) | 0.05% | ≤ 10% |
+| P part / Q part (ERP and VRP) | 1-6% (Table 2) | 0.08% (ERP), 0.05% (VRP) | ≤ 10% |
 | ERP(k) peak, fall 2008 vs. fall 1998 | about equal | 11% vs. 36% | ratio 0.67-1.5 (**not met**) |
 
 Ten tests in `src/test_figure2_replication.py` pass, and the one marked
@@ -409,7 +413,7 @@ premia track the paper's Figure 2:
 - **Calm period:** flat at 1-5% in 2004-2006.
 - **VRP(k):** -0.12 in 1998 and 2002 (paper about -0.10).
 
-The options-only version is a close stand-in because the P part is tiny: 0.05%
+The options-only version is a close stand-in because the P part is tiny: 0.08%
 of the Q part on our window.
 
 ### Known differences from the paper
@@ -427,12 +431,13 @@ of the Q part on our window.
     (-0.22 and -0.24) and the slope b is about 10 times the paper's.
   - Because a < 0 would imply a negative jump rate on calm days, the P
     intensity is floored at zero when computing ERP(k) and VRP(k). It makes no
-    visible difference, since the P part is 0.05% of the Q part.
+    visible difference, since the P part is 0.08% of the Q part.
   - How the estimates move with the estimation window and the 0.6% cutoff
-    (the sensitivity figure the course staff asked for) is a separate PR.
+    (the figures the course staff asked for): `p_tail_sensitivity`,
+    `p_tail_sensitivity_full` and `p_tail_by_window` (`doit p_tail_sensitivity`).
 - **Fall 2008 ERP(k).** The paper shows ERP(k) peaking at about 43% in
   October-November 2008, "about the same" as fall 1998. Ours peaks at 11% and
-  falls to -22%. The P part is not the cause (it is 0.05% of the Q part): ERP(k)
+  falls to -22%. The P part is not the cause (it is 0.08% of the Q part): ERP(k)
   is a crash part (from puts, positive) minus a melt-up part (from calls,
   negative), and with the paper's own Table 7 it is negative whenever
   RT^Q/LT^Q exceeds 0.63. In fall 2008 that ratio is 0.6-0.7 in both the
@@ -441,6 +446,59 @@ of the Q part on our window.
   replication test is marked `xfail`; a full diagnostic of this follows in a
   separate PR.
 
+
+## P tail estimates: checks, sensitivity, Table 1 input, update data
+
+Pipeline (`doit p_tail_fit p_tail_sensitivity p_tail_simulation_exhibit validate_bpq`;
+the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
+
+| Step | File | Output |
+|---|---|---|
+| P tail fit for Table 1 (xi, sigma, full-day rate beyond 0.6%, covariance) | `src/p_tail_fit.py` | `_data/p_tail_fit.parquet` |
+| Tail estimates by window and cutoff (the figures the course staff asked for) | `src/p_tail_sensitivity.py` | `_output/p_tail_sensitivity{,_full}.*`, `_output/p_tail_by_window.*`, `_output/p_tail_sensitivity.csv` |
+| Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,png,pdf}`, `p_tail_simulation_macros.tex` |
+| Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,png,pdf}`, `validation_bpq_macros.tex` |
+| Update bars and P panel, Jan 2009 - Dec 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
+
+Tolerances were fixed before each first run.
+
+- **Table 1 input.** `jump_intensities.py` (Table 1) reads `_data/p_tail_fit.parquet`:
+  per tail, xi and sigma (psi scale), the truncation level, and the yearly rate of
+  moves beyond it over full days, 252 (a + b mean CV / (1 - pi)), the same
+  intensity as Figure 2 (deviation 17), with the covariance of the three for
+  delta-method standard errors. The rate's covariance includes the sampling
+  error of mean CV, most of its uncertainty since our moves bunch into late 2008:
+  its standard error is that of 252 mean(N) / (1 - pi) computed directly
+  (`test_p_tail_fit.py`).
+- **Sensitivity.** The paper's GMM is re-fitted for each window (one pooled fit
+  per window, not an average) and each cutoff from 0.4% to 1.4%, by the paper's
+  method and by a jump-conditioned check (only moves also beyond their jump
+  threshold). Outside the 2008 crisis xi moves toward the paper's 0.39 / 0.44;
+  every cell, with its standard error and move counts, is in
+  `_output/p_tail_sensitivity.csv`.
+- **Monte Carlo.** The paper's own tails (Table A.I) are simulated on top of
+  normal diffusive 5-minute returns with our CV path and time-of-day factor (50
+  replications), and fitted as the paper does. Jumps are drawn from 0.5% up (the
+  same GPD, extended below the cutoff), so diffusion can carry them across 0.6%
+  both ways. On calm volatility (our pre-July-2007 path) the estimator recovers
+  the paper's tails: median xi 0.38 / 0.41 against 0.39 / 0.44 (test: within
+  0.10). On our 2003-2008 volatility it returns 0.09 / 0.11 (tests: below 0.30,
+  and at least 0.15 below the calm path), close to our data's 0.12 / 0.20: the
+  0.6% cutoff admits ordinary crisis moves, about 5-6 fitted per true jump beyond
+  0.6% (test: at least 3). Fitting only the moves flagged as jumps leaves 1.3 per
+  true jump but still gives 0.07 / 0.08, as crisis diffusion blurs the jumps too
+  (reported, not tested). The first version drew jumps only beyond 0.6%, which
+  biased xi down even on calm volatility; the reviewer of PR #9 caught it.
+- **BPQ (2016).** Our daily measures against BPQ's S&P 500 index measures, on
+  their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
+  median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
+  truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
+- **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
+  January 2009 to December 2025 has the full grid; the largest 5-minute move is
+  3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's;
+  realized variance on 2020-03-16 is 86 times the median day; and Figure 6's
+  shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
+  first bar 1.87, midday low 0.71, correlation with the paper's curve 0.80).
 
 ### Other commands
 
@@ -594,10 +652,12 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 14 | QV^Q at K_0 | — | Put/call average via put-call parity | Only OTM quotes kept | Fig 1 | — |
 | 15 | Zero curve on bond holidays | — | Previous day's curve | OptionMetrics gaps | Fig 1 | — |
 | 16 | Threshold after a day with no continuous variation | Not discussed | If CV_{t−1} = 0, the next day's threshold falls back to the first-day rule (row 6) | With CV_{t−1} = 0 the recursion would set every later α_{t,i} to 0 and flag every move as a jump. Never binds in Sep 2003–Dec 2008 (smallest daily CV ≈ 4e-6); a safeguard for the update sample | Thresholds (none in our sample) | p. 2206 |
-| 17 | P jump intensity in ERP(k), VRP(k) | α_0 + α_1 σ² with α_0, α_1 ≥ 0 | a + b E[CV] floored at zero | Unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section) | Fig 2 P part (negligible) | eq. 3.6 |
-| 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, 70 lags (as Table 7) | Daily moment contributions are serially correlated | P tail estimates (`_data/p_tail_parameters.csv`) | App. A.1 |
+| 17 | P jump intensity in ERP(k), VRP(k) | α_0 + α_1 σ² per full day (close to close), α_0, α_1 ≥ 0. Appendix C approximates expected integrated volatility "from the sum of the relevant forecasts for the first element in X_t" (CV), i.e. a + b E[CV] | a + b E[CV] / (1 − π) floored at zero | Our deviation from Appendix C. CV covers only the active part of the day, a share 1 − π of its variance, and the paper's own count moment is (1 − π) a + b CV; with the intensity per full day (eqs. 27–28), the model-consistent full-day rate scales CV by 1/(1 − π). At the mean CV it equals the observed moves per day / (1 − π) (`test_p_intensity_is_per_full_day_including_the_overnight`). Table I does not show which the paper's exhibits used: the daily rate at 0.6% that it implies with Table A.I's parameters is close to the trading-hours count of moves (p. 2201) for falls, but to the full-day rate for rises. Appendix C's version is one line in `p_intensity`. The floor: unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section) | Fig 2 P part (negligible: 0.08% of the Q part, 0.05% with Appendix C's version); Table 1's P rate; the 10% rates in the P sensitivity figures | eq. (27)-(28); App. C (p. 2206); eq. 3.6 |
+| 18 | P tail standard errors | Not stated | Exactly identified GMM sandwich, Parzen kernel, lag count by Newey and West's (1994) rule for the Parzen kernel, ⌊4(T/100)^{4/25}⌋ (6 lags for Sep 2003–Dec 2008) | Daily moment contributions are serially correlated, so a long-run covariance is needed. The rule is a convention, not a bound: the standard error of Table 1's P rate grows with the lag count (24 at 6 lags, 42 at 30, 55 at 70, for falls), because the moves bunch into late 2008. The paper's 70 lags are for its rank tests on 1990–2008 volatility series; our 0.6% moves are bunched into late 2008, and 70 lags of mostly empty days shrank the standard error of ξ to about half the textbook (1+ξ)/√n (checked on simulated data, `test_p_tail_standard_errors.py`). The lag count changes only standard errors, not estimates | Standard errors of the P tail estimates (`_data/p_tail_parameters.csv`) and the sensitivity figure's bands | App. A.1 |
 | 19 | VAR(22) estimation | OLS, standard errors not stated | OLS on X = (CV, RJV, LJV, overnight²) in daily %², White standard errors; estimated on the P window (row 1) | Heteroskedastic residuals | Fig 2 P part | App. C |
-| 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.05% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
+| 20 | Figure 2 before Oct 2003 | P and Q on 1996-2008 | Options-only premia (P part set to 0) for the comparison with the paper's 1996-2007 numbers | No TAQ before Sep 2003; the P part is 0.08% of the Q part on our window | Fig 2 comparison, replication tests | Table 2 |
+| 21 | Update data (after Dec 2008) | — | SPY 5-minute bars from TAQ through Dec 2025, the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: `_data/taq/spy_bars_5min_update.parquet` and `_data/p_panel_update/`, with TOD and ᾱ re-estimated on Jan 2009–Dec 2025 | One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication's data checks with tolerances committed before the data were cleaned (`test_p_update.py`) | All P-side update exhibits | — |
+| 22 | Windows spanning 2008/2009 in the P sensitivity figures | — | The replication and update panels joined (`realized_measures.join_panels`); each keeps its own jump thresholds α_{t,i} | The two panels have their own TOD and ᾱ (row 21); the paper's method does not use α_{t,i}, so only the jump-conditioned check is affected | `p_tail_sensitivity_full`, `p_tail_by_window` | — |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars

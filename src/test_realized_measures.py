@@ -15,7 +15,9 @@ from realized_measures import (
     VARPI,
     bipower_alpha_bar,
     build_p_panel,
+    join_panels,
     jump_thresholds,
+    p_panel_paths,
     time_of_day_factor,
 )
 
@@ -360,3 +362,68 @@ def test_daily_trade_and_filled_bar_counts_include_the_opening_bar() -> None:
         10 * 80,
         10 * FULL_DAY_PRICES,
     ]
+
+
+def test_update_panel_is_written_to_its_own_folder() -> None:
+    """
+    The update panel (2009 onward) has its own folder, so building it never
+    overwrites the replication panel.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    replication, update = p_panel_paths(), p_panel_paths(update=True)
+    assert set(replication) == set(update)
+    for name in replication:
+        assert replication[name].name == update[name].name
+        assert replication[name].parent != update[name].parent
+
+
+def test_joined_panel_runs_from_the_replication_into_the_update() -> None:
+    """
+    Joining the replication and update panels stacks their days in date order
+    (the update's first day follows the replication's last) and refuses panels
+    whose days overlap.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    rng = np.random.default_rng(0)
+    first = build_p_panel(make_bars(0.001 * rng.standard_normal((3, 80))), NO_DIVIDENDS)
+    second = build_p_panel(
+        make_bars(0.001 * rng.standard_normal((2, 80)), start="2009-01-02"),
+        NO_DIVIDENDS,
+    )
+    joined = join_panels(second, first)  # order of the arguments does not matter
+    days = joined.daily["date"]
+    assert days.is_monotonic_increasing and len(days) == 5
+    assert days.iloc[3] == pd.Timestamp("2009-01-02")
+    assert joined.increments["date"].is_monotonic_increasing
+    assert len(joined.increments) == len(first.increments) + len(second.increments)
+    with pytest.raises(ValueError):
+        join_panels(first, first)
+
+
+def test_days_before_keep_from_serve_only_as_the_previous_day() -> None:
+    """
+    With keep_from, earlier days in the bars set the first kept day's overnight
+    return and jump threshold (from CV_{t-1}) but are not returned: the kept days
+    equal the same days of a build on all the bars.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    rng = np.random.default_rng(3)
+    bars = make_bars(0.001 * rng.standard_normal((4, 80)), overnight=np.full(4, 0.002))
+    days = sorted(bars["date"].unique())
+    full = build_p_panel(bars, NO_DIVIDENDS, est_start=days[1])
+    kept = build_p_panel(bars, NO_DIVIDENDS, est_start=days[1], keep_from=days[1])
+    assert kept.daily["date"].tolist() == days[1:]
+    assert (
+        kept.daily["r_on"].notna().all()
+    )  # the first kept day has its overnight return
+    pd.testing.assert_frame_equal(
+        kept.daily.reset_index(drop=True),
+        full.daily[full.daily["date"] >= days[1]].reset_index(drop=True),
+    )
+    pd.testing.assert_frame_equal(
+        kept.increments.reset_index(drop=True),
+        full.increments[full.increments["date"] >= days[1]].reset_index(drop=True),
+    )
