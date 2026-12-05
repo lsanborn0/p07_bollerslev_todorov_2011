@@ -182,6 +182,17 @@ def test_left_tail_fatter_than_right_under_q(table7: pd.DataFrame) -> None:
     assert est[("left", "xi")] > est[("right", "xi")], est
 
 
+# Known failure, recorded on the first run of the update (2026-12-05; tolerance
+# unchanged): re-estimated through August 2025, both Q tails are fatter than the
+# paper's, left xi 0.375 vs. 0.258 (allowed +-0.084), right 0.170 vs. 0.079 (+-0.044).
+# The asymmetry holds (test_left_tail_fatter_than_right_under_q); the fixed shape of
+# eq. (19) does not. strict=True makes the test fail if it starts passing. See the
+# README, "Update".
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Q tail shape re-estimated through Aug 2025 is fatter than the paper's",
+)
 @pytest.mark.parametrize("side", ["left", "right"])
 def test_tail_shape_stable_since_the_paper(table7: pd.DataFrame, side: str) -> None:
     """
