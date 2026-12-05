@@ -13,8 +13,9 @@ Claude) ran the VAR or the P tail estimation on our data. They are not loosened 
 make a failing test pass. pi is not fully blind: the yearly overnight shares of
 variance (18-31%) were seen while building the P panel (#7). The GPD parameters
 (xi, sigma) and the jump intensities (a, b) are not tested here, because their
-values were already reported in PR #8 before these tolerances were set; they are
-compared with the paper in the Table A.I exhibit instead.
+values were already reported in PR #8 before these tolerances were set; how they
+compare with the paper is shown by the sensitivity figures (p_tail_sensitivity.py)
+and, through the implied rates of large moves, by Table 1.
 
 Our sample is September 2003 - December 2008 (TAQ starts in 2003; see the README),
 against the paper's January 1990 - June 2007, so the tests check the paper's

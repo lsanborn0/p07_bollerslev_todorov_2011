@@ -444,6 +444,50 @@ of the Q part on our window.
   separate PR.
 
 
+## P tail estimates: checks, sensitivity, Table 1 input, update data
+
+Pipeline (`doit p_tail_fit p_tail_sensitivity p_tail_simulation_exhibit validate_bpq`;
+the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
+
+| Step | File | Output |
+|---|---|---|
+| P tail fit for Table 1 (xi, sigma, full-day rate beyond 0.6%, covariance) | `src/p_tail_fit.py` | `_data/p_tail_fit.parquet` |
+| Tail estimates by window and cutoff (the figures the course staff asked for) | `src/p_tail_sensitivity.py` | `_output/p_tail_sensitivity{,_full}.*`, `_output/p_tail_by_window.*`, `_output/p_tail_sensitivity.csv` |
+| Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,tex,png,pdf}`, `p_tail_simulation_macros.tex` |
+| Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,tex,png,pdf}`, `validation_bpq_macros.tex` |
+| Update bars and P panel, Jan 2009 - Dec 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
+
+Tolerances were fixed before each first run.
+
+- **Table 1 input.** `jump_intensities.py` (Table 1) reads `_data/p_tail_fit.parquet`:
+  per tail, xi and sigma (psi scale), the truncation level, and the yearly rate of
+  moves beyond it over full days, 252 (a + b mean CV / (1 - pi)), the same
+  intensity as Figure 2 (deviation 17), with the covariance of the three for
+  delta-method standard errors (`test_p_tail_fit.py`).
+- **Sensitivity.** The paper's GMM is re-fitted for each window (one pooled fit
+  per window, not an average) and each cutoff from 0.4% to 1.4%, by the paper's
+  method and by a jump-conditioned check (only moves also beyond their jump
+  threshold). Outside the 2008 crisis xi moves toward the paper's 0.39 / 0.44;
+  every cell, with its standard error and move counts, is in
+  `_output/p_tail_sensitivity.csv`.
+- **Monte Carlo.** The paper's own tails (Table A.I) are simulated on top of
+  normal diffusive 5-minute returns with our CV path and time-of-day factor (50
+  replications), and fitted as the paper does. On our 2003-2008 volatility the
+  estimator returns xi of about 0.10 / 0.12 against a true 0.39 / 0.44 (test:
+  median below 0.30, passes), which explains our thin tails. On calm volatility
+  it still returns about 0.22 / 0.28 (test: within 0.10 of the truth, `xfail`):
+  diffusive moves beyond 0.6% bias xi down even then; jumps alone recover it.
+- **BPQ (2016).** Our daily measures against BPQ's S&P 500 index measures, on
+  their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
+  median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
+  truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
+- **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
+  January 2009 to December 2025 has the full grid; the largest 5-minute move is
+  3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's;
+  realized variance on 2020-03-16 is 86 times the median day; and Figure 6's
+  shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
+  first bar 1.87, midday low 0.71, correlation with the paper's curve 0.80).
+
 ### Other commands
 
 #### Unit Tests and Doc Tests
