@@ -17,9 +17,13 @@ and implied-volatility filters, which have no counterpart here):
  2. At least 8 calendar days to expiration (footnote 28 of the paper).
  3. Nearest remaining expiration on each day, across both option series (the
     quarterly ``ES`` and end-of-month ``EW`` options together).
- 4. A put-call parity forward exists. For options on futures the forward is the
-    price of the underlying future; it is read off the quote midpoints of the
-    strikes where call and put are closest in price.
+ 4. A forward and a rate exist. For options on futures the forward is the price of
+    the underlying future, taken from the futures' own trades at the close
+    (``clean_databento_futures.futures_price_at_close``). The put-call parity
+    forward read off the quote midpoints is kept as ``parity_forward``, a check on
+    the quotes (``test_monitor.py``): it agrees with the future to a few hundredths
+    of a percent when the market is liquid, and is far off, or missing, when only a
+    handful of strikes are quoted.
  5. Out-of-the-money: puts with K < F, calls with K > F.
  6. No arbitrage between strikes (the E-mini panel only): drop an option whose bid is
     above the ask of a nearer-the-money option of the same type. Out of the money,
@@ -56,8 +60,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from clean_databento_futures import futures_price_at_close
 from clean_optionmetrics import count_trading_days_between, trading_days
 from pull_databento import DATABENTO_DIR, MIN_DAYS_TO_EXPIRY, load_es_options
+from pull_databento_futures import load_es_futures
 from pull_fred import load_treasury_rates
 from settings import config
 
@@ -68,6 +74,11 @@ N_PARITY_STRIKES = 3  # strikes nearest at-the-money used for the forward
 SHORT_RATE_DAYS, LONG_RATE_DAYS = 30, 91  # maturities of DGS1MO and DGS3MO
 CLEAN_PATH = DATABENTO_DIR / "es_options_clean.parquet"
 FILTER_COUNTS_STEM = OUTPUT_DIR / "databento_filter_counts"
+PANEL_COLUMNS = [
+    "date", "exdate", "series", "cp_flag", "strike_price", "best_bid", "best_offer",
+    "mid", "forward", "parity_forward", "moneyness", "rate", "cal_days_to_expiry",
+    "tau_cal", "bus_days_to_settlement", "underlying", "instrument_id",
+]  # fmt: skip
 
 
 def interpolate_rate(dates, days, rates):
@@ -191,13 +202,16 @@ def no_arbitrage_quotes(df):
     return ok
 
 
-def clean_es_options(options, rates):
+def clean_es_options(options, rates, futures=None):
     """Apply the filters in order. Returns (clean panel, filter-count table).
 
     Inputs:
         options (pd.DataFrame): ``pull_databento.load_es_options`` (one row per
             contract per session, with its closing quote)
         rates (pd.DataFrame): ``pull_fred.load_treasury_rates``
+        futures (pd.DataFrame | None): ``pull_databento_futures`` grid prices. The
+            forward is the underlying future's price at the close; without them (as
+            in tests with synthetic quotes) it is the put-call parity forward.
     """
     counts = []
 
@@ -225,9 +239,13 @@ def clean_es_options(options, rates):
         key: parity_forward(group, group["rate"].iloc[0], group["tau_cal"].iloc[0])
         for key, group in df.groupby(["date", "expiration"])
     }
-    df["forward"] = [forwards[key] for key in zip(df["date"], df["expiration"])]
+    df["parity_forward"] = [forwards[key] for key in zip(df["date"], df["expiration"])]
+    if futures is None:
+        df["forward"] = df["parity_forward"]
+    else:
+        df["forward"] = futures_price_at_close(df["date"], df["underlying"], futures)
     df = df[df["forward"].notna() & df["rate"].notna()]
-    record("Parity forward and rate available", df)
+    record("Forward and rate available", df)
 
     otm_put = (df["cp_flag"] == "P") & (df["strike"] < df["forward"])
     otm_call = (df["cp_flag"] == "C") & (df["strike"] > df["forward"])
@@ -236,6 +254,14 @@ def clean_es_options(options, rates):
 
     df = df[no_arbitrage_quotes(df)]
     record("No bid above a nearer strike's ask", df)
+
+    def finish(panel):
+        table = pd.DataFrame(counts)
+        table["rows_removed"] = (-table["rows"].diff()).fillna(0).astype(int)
+        return panel.reset_index(drop=True), table
+
+    if df.empty:  # e.g. no futures price on any day
+        return finish(pd.DataFrame(columns=PANEL_COLUMNS))
 
     df = df.rename(columns={"strike": "strike_price", "expiration": "exdate"})
     df = df.assign(
@@ -249,15 +275,8 @@ def clean_es_options(options, rates):
         df["date"], df["exdate"], df["series"], calendar
     )
 
-    columns = [
-        "date", "exdate", "series", "cp_flag", "strike_price", "best_bid", "best_offer",
-        "mid", "forward", "moneyness", "rate", "cal_days_to_expiry", "tau_cal",
-        "bus_days_to_settlement", "underlying", "instrument_id",
-    ]  # fmt: skip
-    df = df[columns].sort_values(["date", "cp_flag", "strike_price"])
-    counts = pd.DataFrame(counts)
-    counts["rows_removed"] = (-counts["rows"].diff()).fillna(0).astype(int)
-    return df.reset_index(drop=True), counts
+    df = df[PANEL_COLUMNS].sort_values(["date", "cp_flag", "strike_price"])
+    return finish(df)
 
 
 def load_clean_es_options(data_dir=DATABENTO_DIR):
@@ -286,7 +305,9 @@ def write_filter_counts(counts, stem=FILTER_COUNTS_STEM):
 
 
 if __name__ == "__main__":
-    clean, counts = clean_es_options(load_es_options(), load_treasury_rates())
+    clean, counts = clean_es_options(
+        load_es_options(), load_treasury_rates(), load_es_futures()
+    )
     clean.to_parquet(CLEAN_PATH)
     write_filter_counts(counts)
     print(counts.to_string(index=False))
