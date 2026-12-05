@@ -98,7 +98,7 @@ jumps below -10%; `right`: above +10%):
 - `*_ma22`: 22-day moving averages, as plotted (the paper's footnote 32).
 - `RT`, `LT`: the option measures used (from `risk_neutral_measures`).
 
-The P part is about 0.05% of the Q part, so ERP(k) and VRP(k) are set by option
+The P part is under 0.1% of the Q part, so ERP(k) and VRP(k) are set by option
 prices; the options-only series is what we compare with the paper over 1996-2007.
 """
 
@@ -273,9 +273,13 @@ path = "./_output/figure2_jump_risk_premia.html"
 docs = """
 The paper's headline exhibit: the part of the equity premium (ERP(k)) and of
 the variance premium (VRP(k)) that compensates for jumps beyond +-10%. The P
-part needs SPY intraday data (TAQ), which start in September 2003; following
-the course staff, every parameter is estimated through December 2008, so the
-shaded span (the paper's out-of-sample period) is in sample here.
+part needs SPY intraday data (TAQ), which start in September 2003. The shaded
+span is the paper's out-of-sample period (July 2007 - December 2008). Here it is
+out of sample for the Q side, as in the paper (Table 7 is estimated on January
+1996 - June 2007), and in sample for the P side (following the course staff,
+the P tails and the VAR are estimated through December 2008). The P part is
+tiny next to the Q part, so the plotted premia are effectively out of sample
+there.
 
 VRP(k) matches the paper (a fall 2008 trough near -0.4). ERP(k) does not in
 fall 2008: ours peaks near 11% and turns negative, against about 43% in the
@@ -303,7 +307,7 @@ series = ["Options only (P part set to 0)", "Full: P minus Q (TAQ window)"]
 path = "./_output/figure2_paper_window.html"
 docs = """
 The paper's Figure 2 covers 1996-2008, but TAQ data start in 2003. Because the
-P part is tiny next to the Q part (Table 2 of the paper; about 0.05% here), the
+P part is tiny next to the Q part (Table 2 of the paper; under 0.1% here), the
 premia from options alone are a close stand-in, and where both exist the two
 lines coincide. Over the paper's window the timing of every spike matches
 (1997, 1998, 2001, 2002) and the levels run somewhat below the paper's; the

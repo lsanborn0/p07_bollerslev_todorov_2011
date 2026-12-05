@@ -761,6 +761,7 @@ notebook_tasks = {
             "./src/jump_risk_premia.py",
             "./src/realized_measures.py",
             "./src/risk_neutral_measures.py",
+            "./src/settings.py",  # the sample windows it reads and quotes
             DATA_DIR / "risk_neutral_measures.parquet",
             DATA_DIR / "jump_risk_premia.parquet",
             DATA_DIR / "p_panel" / "daily_realized.parquet",
@@ -876,12 +877,17 @@ def task_build_chartbook_site():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
+        # The site's own pages (project overview, goals, ...), so editing one rebuilds it
+        *sorted(p for p in Path("docs_src").rglob("*") if p.is_file()),
         # Charts registered in chartbook.toml
         OUTPUT_DIR / "figure1_implied_measures.html",
         OUTPUT_DIR / "figure2_jump_risk_premia.html",
         OUTPUT_DIR / "figure2_paper_window.html",
         OUTPUT_DIR / "figure6_time_of_day.html",
         OUTPUT_DIR / "table1_jump_intensities.html",
+        OUTPUT_DIR / "p_tail_sensitivity.html",
+        OUTPUT_DIR / "p_tail_sensitivity_full.html",
+        OUTPUT_DIR / "p_tail_by_window.html",
     ]
 
     return {

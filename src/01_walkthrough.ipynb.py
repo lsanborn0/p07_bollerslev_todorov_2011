@@ -222,6 +222,7 @@ display(
 # so ERP(k) from options is a weighted difference of the two Figure 1 series,
 # and it turns negative once calls cost more than a fixed fraction of puts:
 
+
 # %%
 def conversion_constants(params):
     """ERP(k) per unit of LT^Q and of RT^Q, from Table 7's (xi, sigma) per tail."""

@@ -43,7 +43,7 @@ side the way the paper describes, then combine them.
 Q expectation of the jump payoff (the percentage move for ERP, its square for
 VRP) beyond ±10%. Under the fixed-shape assumption, each day's Q part is that
 day's Figure 1 value times a constant set by Table 7's shape. The P part is
-small next to the Q part (about 0.05%), so the premia are set by option prices,
+small next to the Q part (under 0.1%), so the premia are set by option prices,
 and the options-only version extends the comparison back to 1996, before TAQ.
 
 ## Implementation notes

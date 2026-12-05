@@ -5,8 +5,12 @@
 VRP(k) in annualized decimal units, on the paper's axis ranges (widened where our
 estimates go beyond them, e.g. negative ERP(k) in fall 2008). It covers the TAQ window (the moving average
 starts in November 2003). The paper shades July 2007 - December 2008 as out of
-sample; here every parameter is estimated through December 2008 (see
-estimate_p_tails.py), so that span is marked only for reference.
+sample, and we shade the same span. Here it is out of sample for the Q side
+(Table 7 is estimated through ESTIMATION_END_DATE, June 2007, as in the paper)
+but in sample for the P side (the P tails and the VAR are estimated through
+P_ESTIMATION_END_DATE, December 2008; see estimate_p_tails.py). The P part is
+tiny next to the Q part, so the plotted premia there are effectively out of
+sample.
 
 ``figure2_paper_window``: the same axes over the paper's full 1996 - 2008 span. The
 options-only premia (P part set to zero) cover every option day; our full premia
@@ -42,6 +46,9 @@ GRID_COLOR = "#e5e5e5"
 ZERO_LINE_COLOR = "#999999"
 SHADE_COLOR = "#ebebeb"
 PAPER_OOS = (pd.Timestamp("2007-07-01"), pd.Timestamp("2008-12-31"))
+Q_ESTIMATION_END = pd.Timestamp(config("ESTIMATION_END_DATE"))  # Table 7
+P_ESTIMATION_END = pd.Timestamp(config("P_ESTIMATION_END_DATE"))  # P tails, VAR
+SHADE_LABEL = "out of sample for Q,\nin sample for P"  # see the module docstring
 
 # Windows for the summary statistics (inclusive), as in test_figure2_replication.py.
 PAPER_SAMPLE = ("1996-01-01", "2007-06-30")
@@ -88,7 +95,7 @@ def plot_figure2(premia):
         ax.grid(alpha=0.3)
     axes[0].text(
         pd.Timestamp("2007-07-16"), 41,  # just inside the shaded span
-        "paper's out-of-sample period\n(in sample here)", fontsize=8, color="0.35", va="top",
+        f"paper's out-of-sample period\n({SHADE_LABEL})", fontsize=8, color="0.35", va="top",
     )  # fmt: skip
     axes[-1].set_xlabel("Date")
     fig.tight_layout()
@@ -161,7 +168,8 @@ def figure2_summary(premia: pd.DataFrame) -> pd.Series:
         premia (pd.DataFrame): the daily premia (jump_risk_premia.parquet)
 
     Returns (pd.Series): first_date and last_date of the full (P minus Q) 22-day
-    averages; erp_median_paper_sample (median daily options-only ERP(k), Jan 1996 -
+    averages; q_estimation_start, q_estimation_end and p_estimation_end, the
+    windows of Table 7 and of the P side; erp_median_paper_sample (median daily options-only ERP(k), Jan 1996 -
     Jun 2007, as the paper's Section 5.1); erp_median_calm (22-day ERP(k),
     2004-2006); erp_peak_1998 and vrp_trough_1998 (options-only 22-day averages,
     Aug-Nov 1998); erp_peak_2008, erp_trough_2008, vrp_trough_2008 (full 22-day
@@ -170,6 +178,10 @@ def figure2_summary(premia: pd.DataFrame) -> pd.Series:
     """
     full = premia.dropna(subset=["erp_ma22"])
     s = {"first_date": full["date"].min(), "last_date": full["date"].max()}
+    # Estimation windows: Table 7 from the first option day (estimate_q_tails.py)
+    s["q_estimation_start"] = premia["date"].min()
+    s["q_estimation_end"] = Q_ESTIMATION_END
+    s["p_estimation_end"] = P_ESTIMATION_END
     paper = _window(premia, PAPER_SAMPLE)["erp_options_only"].dropna()
     s["erp_median_paper_sample"] = 100 * paper.median()
     s["erp_median_calm"] = 100 * _window(premia, CALM)["erp_ma22"].median()
@@ -202,7 +214,9 @@ def chart_caption(summary: pd.Series) -> str:
         (
             "22-day averages of the daily premia due to jumps beyond ±10%, P part minus Q part, "
             f"{s['first_date']:%b %Y} – {s['last_date']:%b %Y} (the TAQ window). Shaded: the "
-            "paper's out-of-sample period; every parameter here is estimated through Dec 2008."
+            "paper's out-of-sample period, out of sample for the Q side (Table 7, "
+            f"{s['q_estimation_start']:%b %Y} – {s['q_estimation_end']:%b %Y}) and in sample "
+            f"for the P side (estimated through {s['p_estimation_end']:%b %Y})."
         ),
         (
             f"Calm years: median ERP(k) {s['erp_median_calm']:.1f}% in 2004-2006. The P part is "
@@ -334,7 +348,9 @@ def _premia_html(series, title, shade):
         annotation.update(font={"size": 13}, x=0, xanchor="left")
     if shade:  # above the ERP(k) panel, right-aligned with the shaded span
         fig.add_annotation(
-            text="Shaded: the paper's out-of-sample period<br>(in sample here)",
+            text="Shaded: the paper's out-of-sample period<br>("
+            + SHADE_LABEL.replace("\n", " ")
+            + ")",
             x=PAPER_OOS[1], xanchor="right", y=1, yref="y domain", yanchor="bottom",
             showarrow=False, align="right", font={"color": TEXT_SECONDARY, "size": 11},
         )  # fmt: skip

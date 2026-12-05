@@ -95,6 +95,14 @@ def test_generated_text_quotes_the_computed_statistics() -> None:
     caption = chart_caption(s)
     for text in ["10.0% (Nov 14)", "-20.0% (Oct 28)", "-0.50", "3.0%", "1.00%"]:
         assert text in caption
+    # The shaded span: out of sample for Q (Table 7, from the first option day to
+    # ESTIMATION_END_DATE), in sample for P (through P_ESTIMATION_END_DATE).
+    q_window = f"Table 7, Jan 1998 – {s['q_estimation_end']:%b %Y}"
+    assert "out of sample for the Q side" in caption and q_window in caption
+    assert (
+        f"in sample for the P side (estimated through {s['p_estimation_end']:%b %Y})"
+        in caption
+    )
     window = paper_window_caption(s)
     for text in ["30.0% (Oct 02", "-0.12", "5.0%"]:
         assert text in window
