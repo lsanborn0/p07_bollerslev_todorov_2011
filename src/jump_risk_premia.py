@@ -48,6 +48,7 @@ import numpy as np
 import pandas as pd
 
 from estimate_p_tails import TRUNCATION_MOVE, truncation_level
+from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
 from settings import config
 from tail_integrals import call_tail_integral, put_tail_integral, tail_integral
 
@@ -167,13 +168,80 @@ def load_jump_risk_premia(data_dir=DATA_DIR):
     return pd.read_parquet(Path(data_dir) / "jump_risk_premia.parquet")
 
 
-def load_q_tail_parameters(output_dir=OUTPUT_DIR):
-    """Our Table 7 estimates as {(side, parameter): estimate}."""
-    t = pd.read_csv(Path(output_dir) / "table7_q_tail_parameters.csv")
+def load_q_tail_parameters(output_dir=OUTPUT_DIR, sample=REPLICATION):
+    """Our Table 7 estimates (a sample's) as {(side, parameter): estimate}."""
+    t = pd.read_csv(sample.path(output_dir, "table7_q_tail_parameters", "csv"))
     return dict(zip(zip(t["side"], t["parameter"]), t["estimate"]))
 
 
-if __name__ == "__main__":
+def full_span_baseline(
+    data_dir: Path = DATA_DIR, output_dir: Path = OUTPUT_DIR
+) -> pd.DataFrame:
+    """
+    The premia from January 1996 through UPDATE_END_DATE with the replication's
+    parameters held fixed (Q: Table 7; P: the P tails and VAR of Sep 2003 - Dec 2008).
+
+    Inputs:
+        data_dir (Path): the data folder
+        output_dir (Path): the output folder (Table 7's estimates)
+
+    Returns (pd.DataFrame): jump_risk_premia output over both samples; the
+    22-day averages run across the seam.
+    """
+    from estimate_p_tails import load_p_tail_parameters
+    from risk_neutral_measures import load_full_risk_neutral_measures
+    from var_forecasts import load_expected_cv
+
+    expected_cv = join_samples(
+        load_expected_cv(data_dir), load_expected_cv(data_dir, "expected_cv_update")
+    )
+    return jump_risk_premia(
+        load_full_risk_neutral_measures(data_dir),
+        expected_cv,
+        load_p_tail_parameters(data_dir),
+        load_q_tail_parameters(output_dir),
+    )
+
+
+def update_premia(
+    data_dir: Path = DATA_DIR, output_dir: Path = OUTPUT_DIR
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Figure 2's update: the out-of-sample baseline and the re-estimated robustness line.
+
+    Inputs:
+        data_dir (Path): the data folder
+        output_dir (Path): the output folder (Table 7's estimates)
+
+    Returns (tuple[pd.DataFrame, pd.DataFrame]): the baseline's rows from the
+    update's first day (fixed parameters), and the premia over January 1996 -
+    UPDATE_END_DATE with every parameter re-estimated through UPDATE_END_DATE.
+    """
+    from estimate_p_tails import load_p_tail_parameters
+    from risk_neutral_measures import load_full_risk_neutral_measures
+    from var_forecasts import load_expected_cv
+
+    full = full_span_baseline(data_dir, output_dir)
+    baseline = full[full["date"] >= UPDATE.data_start].reset_index(drop=True)
+    reestimated = jump_risk_premia(
+        load_full_risk_neutral_measures(data_dir),
+        load_expected_cv(data_dir, "expected_cv_update_reestimated"),
+        load_p_tail_parameters(data_dir, UPDATE),
+        load_q_tail_parameters(output_dir, UPDATE),
+    )
+    return baseline, reestimated
+
+
+if __name__ == "__main__" and sample_from_argv() == UPDATE:
+    baseline, reestimated = update_premia()
+    baseline.to_parquet(UPDATE.path(DATA_DIR, "jump_risk_premia", "parquet"))
+    reestimated.to_parquet(DATA_DIR / "jump_risk_premia_update_reestimated.parquet")
+    print(
+        f"Update premia: baseline {baseline['date'].min():%Y-%m-%d} to "
+        f"{baseline['date'].max():%Y-%m-%d} ({len(baseline):,} days); re-estimated "
+        f"{reestimated['date'].min():%Y-%m-%d} to {reestimated['date'].max():%Y-%m-%d}"
+    )
+elif __name__ == "__main__":
     from estimate_p_tails import load_p_tail_parameters
     from risk_neutral_measures import load_risk_neutral_measures
     from var_forecasts import load_expected_cv

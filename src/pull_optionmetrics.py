@@ -16,6 +16,13 @@ the measures only ever use the nearest maturity. Every other filter (the
 8-day rule, standard monthly vs. weekly/quarterly contracts, Carr-Wu style
 quote filters) belongs in the cleaning step, so it is not applied here.
 
+The update (``python pull_optionmetrics.py update``: January 2009 through
+UPDATE_END_DATE, into ``_data/optionmetrics_update/``) is the one exception. It
+also applies the cleaning step's standard-monthly rule in SQL (AM-settled, no
+expiry indicator), because after 2015 the weekly and daily SPXW expiries are
+most of the rows: about 3 million a year within 60 days, against 0.4 million
+standard monthly ones. The cleaned data are the same either way.
+
 Tables pulled (all for secid 108105 = SPX):
  - ``optionm.opprcdYYYY``: daily option quotes, implied vols, and greeks
  - ``optionm.secprd``: daily SPX index level
@@ -31,6 +38,7 @@ from pathlib import Path
 import pandas as pd
 import wrds
 
+from samples import REPLICATION, UPDATE, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -70,9 +78,6 @@ OPTION_COLUMNS = [
     "suffix",
 ]
 
-OPTIONS_DIR = DATA_DIR / "optionmetrics"
-
-
 def option_years(start_date=START_DATE, end_date=END_DATE):
     """Return the calendar years of OptionMetrics data to pull.
 
@@ -90,9 +95,51 @@ def option_years(start_date=START_DATE, end_date=END_DATE):
     return list(range(first, last + 1))
 
 
-def option_file_path(year, data_dir=DATA_DIR):
+def options_dir(data_dir: Path = DATA_DIR, sample: Sample = REPLICATION) -> Path:
+    """
+    The folder of a sample's OptionMetrics files.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (Path): data_dir / "optionmetrics" (replication) or "optionmetrics_update".
+    """
+    return Path(data_dir) / f"optionmetrics{sample.suffix}"
+
+
+def option_file_path(year, data_dir=DATA_DIR, sample=REPLICATION):
     """Path of the cached parquet file holding one year of SPX options."""
-    return Path(data_dir) / "optionmetrics" / f"spx_options_{year}.parquet"
+    return options_dir(data_dir, sample) / f"spx_options_{year}.parquet"
+
+
+def spx_options_query(
+    year: int, lo: str, hi: str, standard_monthly_only: bool = False
+) -> str:
+    """
+    The SQL query for one year of SPX option quotes expiring within MAX_DAYS_TO_EXPIRY days.
+
+    Inputs:
+        year (int): the year of the opprcd table
+        lo (str): first date, YYYY-MM-DD
+        hi (str): last date, YYYY-MM-DD
+        standard_monthly_only (bool): keep only AM-settled options with no
+            expiry indicator (the update; see the module docstring)
+
+    Returns (str): the query.
+    """
+    standard = (
+        "\n      AND expiry_indicator IS NULL AND am_settlement = 1"
+        if standard_monthly_only
+        else ""
+    )
+    return f"""
+    SELECT {", ".join(OPTION_COLUMNS)}
+    FROM optionm.opprcd{year}
+    WHERE secid = {SPX_SECID}
+      AND date BETWEEN '{lo}' AND '{hi}'
+      AND exdate - date BETWEEN 0 AND {MAX_DAYS_TO_EXPIRY}{standard}
+    """
 
 
 def pull_spx_options_year(
@@ -101,6 +148,7 @@ def pull_spx_options_year(
     end_date=END_DATE,
     db=None,
     wrds_username=WRDS_USERNAME,
+    standard_monthly_only=False,
 ):
     """Pull one year of SPX option quotes expiring within MAX_DAYS_TO_EXPIRY days.
 
@@ -113,13 +161,9 @@ def pull_spx_options_year(
 
     lo = max(pd.Timestamp(start_date), pd.Timestamp(f"{year}-01-01"))
     hi = min(pd.Timestamp(end_date), pd.Timestamp(f"{year}-12-31"))
-    query = f"""
-    SELECT {", ".join(OPTION_COLUMNS)}
-    FROM optionm.opprcd{year}
-    WHERE secid = {SPX_SECID}
-      AND date BETWEEN '{lo:%Y-%m-%d}' AND '{hi:%Y-%m-%d}'
-      AND exdate - date BETWEEN 0 AND {MAX_DAYS_TO_EXPIRY}
-    """
+    query = spx_options_query(
+        year, f"{lo:%Y-%m-%d}", f"{hi:%Y-%m-%d}", standard_monthly_only
+    )
     df = db.raw_sql(query, date_cols=["date", "exdate", "last_date"])
     if own_connection:
         db.close()
@@ -191,44 +235,57 @@ def pull_zero_curve(
     return df.sort_values(["date", "days"]).reset_index(drop=True)
 
 
-def load_spx_options(data_dir=DATA_DIR, start_date=START_DATE, end_date=END_DATE):
-    """Load the cached SPX option quotes for all years in [start_date, end_date]."""
+def load_spx_options(
+    data_dir=DATA_DIR, start_date=None, end_date=None, sample=REPLICATION
+):
+    """Load a sample's cached SPX option quotes for all years in [start_date, end_date]
+    (by default the sample's own years)."""
+    start_date = sample.data_start if start_date is None else start_date
+    end_date = sample.data_end if end_date is None else end_date
     frames = [
-        pd.read_parquet(option_file_path(y, data_dir))
+        pd.read_parquet(option_file_path(y, data_dir, sample))
         for y in option_years(start_date, end_date)
     ]
     return pd.concat(frames, ignore_index=True)
 
 
-def load_spx_index(data_dir=DATA_DIR):
-    """Load the cached daily SPX index level and dividend yield."""
-    return pd.read_parquet(Path(data_dir) / "optionmetrics" / "spx_index.parquet")
+def load_spx_index(data_dir=DATA_DIR, sample=REPLICATION):
+    """Load a sample's cached daily SPX index level and dividend yield."""
+    return pd.read_parquet(options_dir(data_dir, sample) / "spx_index.parquet")
 
 
-def load_spx_forward_prices(data_dir=DATA_DIR):
-    """Load the cached OptionMetrics SPX forward prices."""
-    return pd.read_parquet(
-        Path(data_dir) / "optionmetrics" / "spx_forward_prices.parquet"
-    )
+def load_spx_forward_prices(data_dir=DATA_DIR, sample=REPLICATION):
+    """Load a sample's cached OptionMetrics SPX forward prices."""
+    return pd.read_parquet(options_dir(data_dir, sample) / "spx_forward_prices.parquet")
 
 
-def load_zero_curve(data_dir=DATA_DIR):
-    """Load the cached OptionMetrics zero-coupon curve."""
-    return pd.read_parquet(Path(data_dir) / "optionmetrics" / "zero_curve.parquet")
+def load_zero_curve(data_dir=DATA_DIR, sample=REPLICATION):
+    """Load a sample's cached OptionMetrics zero-coupon curve."""
+    return pd.read_parquet(options_dir(data_dir, sample) / "zero_curve.parquet")
 
 
 if __name__ == "__main__":
-    OPTIONS_DIR.mkdir(parents=True, exist_ok=True)
+    sample = sample_from_argv()
+    # The replication keeps its committed START_DATE/END_DATE; the update its own span.
+    start, end = (
+        (START_DATE, END_DATE)
+        if sample == REPLICATION
+        else (sample.data_start, sample.data_end)
+    )
+    folder = options_dir(DATA_DIR, sample)
+    folder.mkdir(parents=True, exist_ok=True)
     db = wrds.Connection(wrds_username=WRDS_USERNAME)
 
-    for year in option_years():
-        df = pull_spx_options_year(year, db=db)
-        df.to_parquet(option_file_path(year))
+    for year in option_years(start, end):
+        df = pull_spx_options_year(
+            year, start, end, db=db, standard_monthly_only=sample == UPDATE
+        )
+        df.to_parquet(option_file_path(year, DATA_DIR, sample))
         print(f"SPX options {year}: {len(df):,} rows")
 
-    pull_spx_index(db=db).to_parquet(OPTIONS_DIR / "spx_index.parquet")
-    pull_spx_forward_prices(db=db).to_parquet(
-        OPTIONS_DIR / "spx_forward_prices.parquet"
+    pull_spx_index(start, end, db=db).to_parquet(folder / "spx_index.parquet")
+    pull_spx_forward_prices(start, end, db=db).to_parquet(
+        folder / "spx_forward_prices.parquet"
     )
-    pull_zero_curve(db=db).to_parquet(OPTIONS_DIR / "zero_curve.parquet")
+    pull_zero_curve(start, end, db=db).to_parquet(folder / "zero_curve.parquet")
     db.close()

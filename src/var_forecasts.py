@@ -27,6 +27,16 @@ see estimate_p_tails.py for why it differs from the paper's 1990 - June 2007).
 
 Output: ``_data/expected_cv.parquet`` (per option date: horizon in trading days, and the
 expected sum and average of daily CV over it).
+
+The update (``python var_forecasts.py update``) forecasts on the joined P panels,
+so the 22 lags of January 2009 reach back into December 2008:
+
+- ``expected_cv_update.parquet``: the update's option days, with the
+  replication's VAR (Sep 2003 - Dec 2008) held fixed: Figure 2's out-of-sample
+  baseline;
+- ``expected_cv_update_reestimated.parquet``: every option day with a P panel
+  (Sep 2003 - UPDATE_END_DATE), with the VAR re-estimated on that whole window:
+  the robustness line.
 """
 
 from pathlib import Path
@@ -35,6 +45,7 @@ import numpy as np
 import pandas as pd
 
 from estimate_p_tails import CV_UNITS, P_ESTIMATION_END, P_ESTIMATION_START
+from samples import REPLICATION, UPDATE, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -161,11 +172,66 @@ def estimate_var(daily, start=P_ESTIMATION_START, end=P_ESTIMATION_END):
     return fit
 
 
-def load_expected_cv(data_dir=DATA_DIR):
-    return pd.read_parquet(Path(data_dir) / "expected_cv.parquet")
+def fixed_and_reestimated_var(daily: pd.DataFrame) -> tuple[dict, dict]:
+    """
+    The VAR on the replication's window (held fixed) and on the update's (re-estimated).
+
+    Inputs:
+        daily (pd.DataFrame): a P panel's daily table (the joined panels for the update)
+
+    Returns (tuple[dict, dict]): estimate_var output on REPLICATION's P window,
+    then on UPDATE's.
+    """
+    fixed = estimate_var(
+        daily, REPLICATION.p_estimation_start, REPLICATION.p_estimation_end
+    )
+    reestimated = estimate_var(
+        daily, UPDATE.p_estimation_start, UPDATE.p_estimation_end
+    )
+    return fixed, reestimated
 
 
-if __name__ == "__main__":
+def load_expected_cv(data_dir=DATA_DIR, stem="expected_cv"):
+    """Load saved CV forecasts: expected_cv, expected_cv_update or expected_cv_update_reestimated."""
+    return pd.read_parquet(Path(data_dir) / f"{stem}.parquet")
+
+
+def write_update_forecasts(data_dir: Path = DATA_DIR) -> None:
+    """
+    Write the update's two forecast files (see the module docstring).
+
+    Inputs:
+        data_dir (Path): the data folder
+
+    Returns (None): writes expected_cv_update.parquet and
+    expected_cv_update_reestimated.parquet.
+    """
+    from realized_measures import load_full_p_panel
+    from risk_neutral_measures import (
+        load_full_risk_neutral_measures,
+        load_risk_neutral_measures,
+    )
+
+    daily = load_full_p_panel(data_dir).daily
+    fixed, reestimated = fixed_and_reestimated_var(daily)
+    update_days = load_risk_neutral_measures(data_dir, UPDATE)
+    expected_cv(daily, update_days, fixed["coef"]).to_parquet(
+        UPDATE.path(data_dir, "expected_cv", "parquet")
+    )
+    all_days = load_full_risk_neutral_measures(data_dir)
+    expected_cv(daily, all_days, reestimated["coef"]).to_parquet(
+        Path(data_dir) / "expected_cv_update_reestimated.parquet"
+    )
+    print(
+        f"Update VAR forecasts: fixed VAR ({fixed['first_date']:%Y-%m-%d} to "
+        f"{fixed['last_date']:%Y-%m-%d}) and re-estimated ("
+        f"{reestimated['first_date']:%Y-%m-%d} to {reestimated['last_date']:%Y-%m-%d})"
+    )
+
+
+if __name__ == "__main__" and sample_from_argv() == UPDATE:
+    write_update_forecasts()
+elif __name__ == "__main__":
     from realized_measures import load_p_panel
     from risk_neutral_measures import load_risk_neutral_measures
 

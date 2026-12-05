@@ -26,6 +26,7 @@ import pandas as pd
 
 from estimate_p_tails import truncation_level
 from jump_risk_premia import TRADING_DAYS, p_intensity
+from samples import Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -92,13 +93,25 @@ def p_tail_fit(estimates: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-if __name__ == "__main__":
-    from estimate_p_tails import estimate_p_tail_parameters
-    from realized_measures import load_p_panel
+def p_tail_fit_for(sample: Sample) -> pd.DataFrame:
+    """
+    The P tail fit of one sample, on its estimation window.
 
-    panel = load_p_panel()
-    fit = p_tail_fit(estimate_p_tail_parameters(panel.daily, panel.increments))
-    fit.to_parquet(P_TAIL_FIT_PATH, index=False)
+    Inputs:
+        sample (Sample): REPLICATION (Sep 2003 - Dec 2008) or UPDATE
+            (Sep 2003 - UPDATE_END_DATE)
+
+    Returns (pd.DataFrame): p_tail_fit output for that sample.
+    """
+    from estimate_p_tails import estimate_p_tails_for
+
+    return p_tail_fit(estimate_p_tails_for(sample))
+
+
+if __name__ == "__main__":
+    sample = sample_from_argv()
+    fit = p_tail_fit_for(sample)
+    fit.to_parquet(sample.path(DATA_DIR, "p_tail_fit", "parquet"), index=False)
     fit["std_error"] = [
         np.sqrt(getattr(r, f"cov_{r.parameter}")) for r in fit.itertuples()
     ]

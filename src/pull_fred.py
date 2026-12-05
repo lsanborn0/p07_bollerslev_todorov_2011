@@ -3,7 +3,8 @@
 The VIX is an independent, published estimate of S&P 500 risk-neutral
 volatility. We use it to validate our own option-implied variance QV^Q_t
 (see ``test_validation_options.py`` and ``validate_options.py``). FRED is free
-and needs no API key.
+and needs no API key. ``python pull_fred.py update`` pulls the update's span
+(after END_DATE, through UPDATE_END_DATE) into ``fred_vix_update.parquet``.
 """
 
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 import pandas_datareader.data as web
 
+from samples import REPLICATION, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -26,11 +28,16 @@ def pull_vix(start_date=START_DATE, end_date=END_DATE):
     return df.dropna()
 
 
-def load_vix(data_dir=DATA_DIR):
-    """Load the cached VIX series."""
-    return pd.read_parquet(Path(data_dir) / "fred_vix.parquet")
+def load_vix(data_dir=DATA_DIR, sample=REPLICATION):
+    """Load a sample's cached VIX series."""
+    return pd.read_parquet(sample.path(data_dir, "fred_vix", "parquet"))
 
 
 if __name__ == "__main__":
+    sample = sample_from_argv()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    pull_vix().to_parquet(VIX_PATH)
+    if sample == REPLICATION:
+        pull_vix().to_parquet(VIX_PATH)
+    else:
+        vix = pull_vix(sample.data_start, sample.data_end)
+        vix.to_parquet(sample.path(DATA_DIR, "fred_vix", "parquet"))

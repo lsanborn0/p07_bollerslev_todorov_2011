@@ -5,8 +5,9 @@ Unit tests for samples.py: the replication sample and the update.
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
-from samples import REPLICATION, UPDATE
+from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
 from settings import config
 
 
@@ -63,3 +64,43 @@ def test_update_estimates_on_all_data_through_its_end() -> None:
     assert UPDATE.q_estimation_end == UPDATE.data_end
     assert UPDATE.p_estimation_start == REPLICATION.p_estimation_start
     assert UPDATE.p_estimation_end == UPDATE.data_end
+
+
+def test_scripts_build_the_update_only_when_asked() -> None:
+    """
+    ``python script.py`` builds the replication; ``python script.py update`` the update.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    assert sample_from_argv(["script.py"]) == REPLICATION
+    assert sample_from_argv(["script.py", "update"]) == UPDATE
+    assert sample_from_argv(["script.py", "--DATA_DIR=/x"]) == REPLICATION
+
+
+def test_joining_the_samples_gives_one_dated_series() -> None:
+    """
+    The replication and the update join into one series, in date order.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    replication = pd.DataFrame(
+        {"date": pd.to_datetime(["2008-12-30", "2008-12-31"]), "x": [1, 2]}
+    )
+    update = pd.DataFrame({"date": pd.to_datetime(["2009-01-02"]), "x": [3]})
+    joined = join_samples(replication, update)
+    assert joined["x"].tolist() == [1, 2, 3]
+    assert joined.index.tolist() == [0, 1, 2]
+
+
+def test_joining_refuses_overlapping_dates() -> None:
+    """
+    A date in both samples is an error, not a silent duplicate.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    replication = pd.DataFrame({"date": pd.to_datetime(["2008-12-31"]), "x": [1]})
+    update = pd.DataFrame(
+        {"date": pd.to_datetime(["2008-12-31", "2009-01-02"]), "x": [2, 3]}
+    )
+    with pytest.raises(ValueError, match="2008-12-31"):
+        join_samples(replication, update)

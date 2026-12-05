@@ -44,6 +44,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from clean_optionmetrics import load_clean_options
+from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -216,12 +217,28 @@ def daily_measures(clean):
     return pd.DataFrame(rows)
 
 
-def load_risk_neutral_measures(data_dir=DATA_DIR):
-    """Load the daily RT^Q, LT^Q, and QV^Q series."""
-    return pd.read_parquet(Path(data_dir) / "risk_neutral_measures.parquet")
+def load_risk_neutral_measures(data_dir=DATA_DIR, sample=REPLICATION):
+    """Load a sample's daily RT^Q, LT^Q, and QV^Q series."""
+    return pd.read_parquet(sample.path(data_dir, "risk_neutral_measures", "parquet"))
+
+
+def load_full_risk_neutral_measures(data_dir: Path = DATA_DIR) -> pd.DataFrame:
+    """
+    The daily measures over both samples: January 1996 through UPDATE_END_DATE.
+
+    Inputs:
+        data_dir (Path): the data folder
+
+    Returns (pd.DataFrame): the replication's days, then the update's.
+    """
+    return join_samples(
+        load_risk_neutral_measures(data_dir, REPLICATION),
+        load_risk_neutral_measures(data_dir, UPDATE),
+    )
 
 
 if __name__ == "__main__":
-    measures = daily_measures(load_clean_options())
-    measures.to_parquet(MEASURES_PATH)
+    sample = sample_from_argv()
+    measures = daily_measures(load_clean_options(sample=sample))
+    measures.to_parquet(sample.path(DATA_DIR, "risk_neutral_measures", "parquet"))
     print(measures.describe().T.to_string())
