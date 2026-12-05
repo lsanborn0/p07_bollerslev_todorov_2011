@@ -147,28 +147,6 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_crsp_spy.py"],
         "clean": [],
     }
-    yield {
-        "name": "crsp_stock",
-        "doc": "Pull CRSP stock data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_stock.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_monthly_stock.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_stock.py"],
-        "clean": [],
-    }
-    yield {
-        "name": "crsp_compustat",
-        "doc": "Pull CRSP Compustat data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_Compustat.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_Compustat.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_Compustat.py"],
-        "clean": [],
-    }
 
 
 def _optionmetrics_raw_files():
