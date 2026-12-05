@@ -19,8 +19,8 @@ Friday. Our pull keeps AM-settled options with no expiry indicator, so:
    is the third Friday of its month, or the Thursday before when that Friday is
    an exchange holiday.
 
-The OptionMetrics data on WRDS end on 2025-08-29, so the option side of the
-update ends there. Tolerances were fixed before the update data were pulled
+The OptionMetrics data on WRDS end on 2025-08-29, so the update ends there
+(UPDATE_END_DATE). Tolerances were fixed before the update data were pulled
 (see the README, "Update"). Tests skip when the update files are absent (e.g. in
 GitHub Actions).
 """

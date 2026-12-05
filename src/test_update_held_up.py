@@ -2,14 +2,14 @@
 Did the paper's results hold up after its sample? Tests on the update.
 
 Each test states one of the paper's findings (Journal of Finance, 2011) and
-checks it on the data after the paper's sample: options January 2009 - August
-2025 (the last OptionMetrics date on WRDS), SPY January 2009 - December 2025.
+checks it on the data after the paper's sample: options and SPY, January 2009 -
+August 2025 (UPDATE_END_DATE, the last OptionMetrics date on WRDS).
 
 - Figure 1 and Figure 2 use the update period only. Figure 2 is the paper's
   out-of-sample convention: the tail parameters stay fixed at the replication's
   (Q: Table 7, January 1996 - June 2007; P: September 2003 - December 2008).
 - Tables 7 and 1 are re-estimated on all data through the update's end
-  (Q: January 1996 - August 2025; P: September 2003 - December 2025).
+  (Q: January 1996 - August 2025; P: September 2003 - August 2025).
 
 The tolerances are the replication's where one exists, and were fixed before
 any update exhibit was computed. Two things were seen before: Figure 6's shape
@@ -125,7 +125,7 @@ def table7() -> pd.DataFrame:
 @pytest.fixture(scope="module")
 def table1() -> pd.DataFrame:
     """
-    Table 1 re-estimated (Q through August 2025, P through December 2025).
+    Table 1 re-estimated (Q and P through August 2025).
 
     Returns (pd.DataFrame): intensity and std_error indexed by (measure, side, move).
     """

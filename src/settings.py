@@ -157,8 +157,11 @@ defaults["END_DATE"] = datetime.strptime("2008-12-31", "%Y-%m-%d")
 # First day of the TAQ millisecond product on WRDS (taqm_2003 starts here), so SPY
 # 5-minute bars cannot begin earlier.
 defaults["SPY_START_DATE"] = datetime.strptime("2003-09-10", "%Y-%m-%d")
-# End of the post-paper update window (SPY bars after END_DATE).
-defaults["UPDATE_END_DATE"] = datetime.strptime("2025-12-31", "%Y-%m-%d")
+# End of the post-paper update (options and SPY after END_DATE): the last day of
+# OptionMetrics on WRDS when the update was built (probed 2026-12-05). The option
+# and SPY sides end on the same day, so Figure 2 and Table 1 combine one sample.
+# To extend the update, move this date: `doit update` rebuilds what depends on it.
+defaults["UPDATE_END_DATE"] = datetime.strptime("2025-08-29", "%Y-%m-%d")
 # The paper estimates all P and Q parameters on data through June 2007 and treats
 # July 2007 - Dec 2008 as out-of-sample (shaded area in Figure 2).
 defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
