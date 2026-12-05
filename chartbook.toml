@@ -1,9 +1,19 @@
 [project]
-name = "p07_bollerslev_todorov_2011"
-description = "Replication of 'Tails, Fears, and Risk Premia' by Bollerslev and Todorov (2011)"
-maintainer = "Landin Sanborn"
-contributors = ["Landin Sanborn"]
+# Fixed, so the site's links do not depend on the folder a clone is checked out to.
+id = "lsanborn0/p07_bollerslev_todorov_2011"
+name = "Tails, Fears, and Risk Premia"
+description = """Replication of Bollerslev, Tim, and Viktor Todorov, "Tails, Fears, and Risk \
+Premia," The Journal of Finance 66, no. 6 (2011): 2165-2211. The S&P 500's jump tails are \
+estimated under the statistical measure from 5-minute SPY returns (WRDS TAQ) and under the \
+risk-neutral measure from out-of-the-money index options (OptionMetrics), to measure the \
+equity and variance risk premia due to large jumps. Replicates the data panels, Figure 1 \
+(option-implied tail measures), Tables 5 and 7 (the risk-neutral tail estimation), Figure 2 \
+(the jump risk premia) and Figure 6 (the time-of-day factor)."""
+maintainer = "Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You"
+contributors = ["Landin Sanborn", "James Rosenberger", "Henry Felgenhauer", "Shawn You"]
 os_compatibility = ["Windows", "Linux", "macOS"]
+repo_url = "https://github.com/lsanborn0/p07_bollerslev_todorov_2011"
+copyright = "2026"
 requires_chartbook = ">=0.6.0"
 
 [scripts]
@@ -13,15 +23,84 @@ build = "doit"
 [notebooks]
 
 
-[notebooks.01_example_notebook_interactive]
-name = "Example Notebook Interactive"
-description = "Example notebook for demonstrating how to construct a Chartbook notebook."
-path = "_output/01_example_notebook_interactive.ipynb"
+[notebooks.01_walkthrough]
+name = "Walkthrough: replicating Bollerslev and Todorov (2011)"
+description = "A guided tour of the two data panels, the option-implied tail measures (Figure 1), the tail estimates (Table 7), the jump risk premia (Figure 2) and why fall 2008 differs, and the time-of-day factor (Figure 6)."
+path = "_output/01_walkthrough.ipynb"
 
 
 
 
 [dataframes]
+
+[dataframes.risk_neutral_measures]
+name = "Q side: daily option-implied measures"
+description = "Daily RT^Q(1.1), LT^Q(0.9) and QV^Q from the nearest-maturity S&P 500 options (Figure 1; Bollerslev and Todorov 2011, eqs. 2.1, 2.4-2.5)"
+sources = ["OptionMetrics IvyDB US (SPX options)", "OptionMetrics IvyDB US (zero-coupon curve)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "Derived from WRDS data (daily measures only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/pull_optionmetrics.py (WRDS SQL), src/clean_optionmetrics.py, src/risk_neutral_measures.py"
+tags = ["Q side", "Options", "Tail measures", "Figure 1"]
+date_col = "date"
+path = "./_data/risk_neutral_measures.parquet"
+docs = """
+SPX options are OptionMetrics secid 108105. One row per trading day, January
+1996 to December 2008, from the nearest option expiry at least 8 calendar days
+away (Section 4.2). All measures are annualized decimals (0.04 = 4%); Figure 1
+plots 100 x RT, 100 x LT and 100 x sqrt(QV).
+
+- `date`, `exdate`: the trading day and the expiry of the options used.
+- `bus_days_to_settlement`: trading days to settlement; (T - t) = this / 252
+  annualizes the tail measures, as the paper's business-time convention.
+- `cal_days_to_expiry`: calendar days to expiry, for option pricing.
+- `forward`: the S&P 500 forward price to that expiry.
+- `RT`: RT^Q(1.1), the undiscounted price of a call struck 10% above the forward,
+  divided by (T - t) and the forward: the price of jump risk beyond +10%.
+- `LT`: LT^Q(0.9), the same for a put struck 10% below the forward.
+- `QV`: QV^Q, the implied total variance (the VIX formula, Carr and Wu 2009).
+- `n_puts`, `n_calls`: out-of-the-money quotes used that day.
+
+The prices at 0.9 and 1.1 interpolate implied volatilities backed out of the
+mid quotes (a deviation: the paper uses OptionMetrics' volatilities; see the
+README's deviations section).
+"""
+
+[dataframes.jump_risk_premia]
+name = "Figure 2: daily jump risk premia"
+description = "Daily ERP(k) and VRP(k), the equity and variance risk premia due to jumps beyond +-10%, with their P and Q parts per tail (Figure 2)"
+sources = ["OptionMetrics IvyDB US (SPX options)", "WRDS Daily TAQ (SPY trades)", "CRSP daily stock file (SPY dividends)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription", "University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/jump_risk_premia.py (from risk_neutral_measures, Table 7, the P tails and the VAR forecasts)"
+tags = ["Risk premia", "Jumps", "P and Q", "Figure 2"]
+date_col = "date"
+path = "./_data/jump_risk_premia.parquet"
+docs = """
+One row per option day, January 1996 to December 2008. Annualized decimals
+(0.05 = 5% a year for ERP(k)).
+
+For each premium (`erp`: payoff e^x - 1; `vrp`: payoff x^2) and tail (`left`:
+jumps below -10%; `right`: above +10%):
+
+- `<premium>_q_<tail>`: the Q part, that day's RT^Q or LT^Q times a ratio of
+  integrals over Table 7's tail (eq. 19 / working paper 2.6).
+- `<premium>_p_<tail>`: the P part, the P tail (estimate_p_tails.py) times the
+  expected jump rate from the VAR(22) volatility forecast (`expected_cv_avg`).
+- `<premium>_<tail>`: P part minus Q part.
+- `<premium>`: the sum of the two tails; missing before the TAQ data start (Sep 2003).
+- `<premium>_options_only`: the same with the P part set to 0, on every day since 1996.
+- `*_ma22`: 22-day moving averages, as plotted (the paper's footnote 32).
+- `RT`, `LT`: the option measures used (from `risk_neutral_measures`).
+
+The P part is under 0.1% of the Q part, so ERP(k) and VRP(k) are set by option
+prices; the options-only series is what we compare with the paper over 1996-2007.
+"""
 
 [dataframes.p_increments]
 name = "P panel: 5-minute SPY increments"
@@ -152,6 +231,88 @@ Table 7's fit (Jan 1996 - Jun 2007); P from the P tail fit (Sep 2003 - Dec 2008)
 """
 
 [charts]
+
+[charts.figure1_implied_measures]
+name = "Figure 1: implied measures"
+description = "Daily option-implied prices of jumps beyond -10% and +10% (LT^Q, RT^Q) and implied volatility (sqrt QV^Q), S&P 500 options"
+dataframe = "risk_neutral_measures"
+tags = ["Q side", "Options", "Replication"]
+units = "Annualized percent of the S&P 500 forward (sqrt QV^Q: annualized volatility, %)"
+frequency = "Daily (trading days)"
+observation_period = "Jan 1996 - Dec 2008"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+series = ["RT^Q(1.1): calls 10% above the forward", "LT^Q(0.9): puts 10% below the forward", "sqrt QV^Q"]
+path = "./_output/figure1_implied_measures.html"
+docs = """
+The price of protection against a move of more than 10%, per unit of time to
+expiry. Puts (LT^Q) are usually about ten times as expensive as calls (RT^Q);
+both spike in fall 1998, 2001-2002 and, far more, in fall 2008, when calls
+became nearly as expensive as puts. That call side is what offsets the put side
+in Figure 2's ERP(k) in fall 2008.
+
+The numbers under the chart are computed by `src/plot_figure1.py`, which also
+writes them to `_output/figure1_summary.csv` and, as LaTeX macros, to
+`_output/figure1_summary.tex` for the report. The paper's axes stop at 60 (tail
+measures) and 100 (volatility); the static figure keeps them, while this chart
+shows the full range (the peaks of October 10, 2008 are above 100).
+"""
+
+[charts.figure2_jump_risk_premia]
+name = "Figure 2: equity and variance risk premia due to large jumps"
+description = "22-day averages of ERP(k) and VRP(k), P part minus Q part, on the window with TAQ data (Nov 2003 - Dec 2008)"
+dataframe = "jump_risk_premia"
+tags = ["Risk premia", "Jumps", "Replication"]
+units = "ERP(k): annualized percent; VRP(k): annualized decimal units"
+frequency = "Daily (22-day moving average)"
+observation_period = "Nov 2003 - Dec 2008"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+series = ["P minus Q"]
+path = "./_output/figure2_jump_risk_premia.html"
+docs = """
+The paper's headline exhibit: the part of the equity premium (ERP(k)) and of
+the variance premium (VRP(k)) that compensates for jumps beyond +-10%. The P
+part needs SPY intraday data (TAQ), which start in September 2003. The shaded
+span is the paper's out-of-sample period (July 2007 - December 2008). Here it is
+out of sample for the Q side, as in the paper (Table 7 is estimated on January
+1996 - June 2007), and in sample for the P side (following the course staff,
+the P tails and the VAR are estimated through December 2008). The P part is
+tiny next to the Q part, so the plotted premia are effectively out of sample
+there.
+
+VRP(k) matches the paper (a fall 2008 trough near -0.4). ERP(k) does not in
+fall 2008: ours peaks near 11% and turns negative, against about 43% in the
+paper. ERP(k) adds a positive crash part (puts) and a negative melt-up part
+(calls), and in fall 2008 calls were nearly as expensive as puts (Figure 1).
+Applying the paper's own Table 7 to its own Figure 1 gives the same cancellation;
+see the README ("Known differences from the paper"). The replication test of
+this peak is an expected failure (`src/test_figure2_replication.py`).
+
+The numbers under the chart are computed by `src/plot_figure2.py`
+(`_output/figure2_summary.csv`; LaTeX macros in `_output/figure2_summary.tex`).
+"""
+
+[charts.figure2_paper_window]
+name = "Figure 2 over the paper's 1996-2008 window"
+description = "22-day averages of ERP(k) and VRP(k) from options alone (P part set to 0) over 1996-2008, with the full P-minus-Q premia where TAQ data exist"
+dataframe = "jump_risk_premia"
+tags = ["Risk premia", "Jumps", "Replication"]
+units = "ERP(k): annualized percent; VRP(k): annualized decimal units"
+frequency = "Daily (22-day moving average)"
+observation_period = "Jan 1996 - Dec 2008"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+series = ["Options only (P part set to 0)", "Full: P minus Q (TAQ window)"]
+path = "./_output/figure2_paper_window.html"
+docs = """
+The paper's Figure 2 covers 1996-2008, but TAQ data start in 2003. Because the
+P part is tiny next to the Q part (Table 2 of the paper; under 0.1% here), the
+premia from options alone are a close stand-in, and where both exist the two
+lines coincide. Over the paper's window the timing of every spike matches
+(1997, 1998, 2001, 2002) and the levels run somewhat below the paper's; the
+numbers under the chart compare them (computed by `src/plot_figure2.py`).
+"""
 
 [charts.figure6_time_of_day]
 name = "Figure 6: time-of-day factor"
