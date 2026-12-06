@@ -151,6 +151,124 @@ One row per measure (Q, P), side and jump size: `intensity` and `std_error`
 Table 7's fit (Jan 1996 - Jun 2007); P from the P tail fit (Sep 2003 - Dec 2008).
 """
 
+[dataframes.risk_neutral_measures_update]
+name = "Update: daily risk-neutral measures (2009 onward)"
+description = "Daily RT^Q, LT^Q and QV^Q of the update, from SPX options after the paper (Figure 1's series)"
+sources = ["OptionMetrics IvyDB US (SPX options, forwards, zero curve)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/pull_optionmetrics.py update, src/clean_optionmetrics.py update, src/risk_neutral_measures.py update"
+tags = ["Update", "Q side", "Figure 1"]
+date_col = "date"
+path = "./_data/risk_neutral_measures_update.parquet"
+docs = """
+One row per option day, January 2, 2009 to `UPDATE_END_DATE` (settings.py), built
+exactly as the replication's file (same expiry rule, same moneyness levels), from
+standard AM-settled SPX monthlies (SPXW weeklies and dailies are excluded in the
+pull's SQL). `doit update` builds it; the replication's file is unchanged.
+
+- `exdate`, `bus_days_to_settlement`, `cal_days_to_expiry`: the selected expiry.
+- `forward`: OptionMetrics' forward price for that expiry.
+- `RT`, `LT`: right and left tail measures at k = 1.1 and 0.9 (annualized).
+- `QV`: risk-neutral quadratic variation (annualized).
+- `n_puts`, `n_calls`: OTM options used that day.
+"""
+
+[dataframes.jump_risk_premia_update]
+name = "Update: ERP(k) and VRP(k), parameters fixed"
+description = "Daily jump risk premia after the paper, with every parameter held at the replication's (out of sample)"
+sources = ["OptionMetrics IvyDB US (SPX options)", "WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/jump_risk_premia.py update"
+tags = ["Update", "Figure 2", "Jump risk premia"]
+date_col = "date"
+path = "./_data/jump_risk_premia_update.parquet"
+docs = """
+Same columns as the replication's premia. The Q tails (Table 7, Jan 1996 - Jun
+2007), the P tails (Sep 2003 - Dec 2008) and the VAR for expected continuous
+variation keep the replication's estimates, so the update days are out of
+sample, the paper's own convention. Rows start on the update's first option
+day; the 22-day averages reach back into December 2008.
+"""
+
+[dataframes.jump_risk_premia_update_reestimated]
+name = "Update: ERP(k) and VRP(k), parameters re-estimated"
+description = "Daily jump risk premia from January 1996, every parameter re-estimated on data through UPDATE_END_DATE (robustness)"
+sources = ["OptionMetrics IvyDB US (SPX options)", "WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/jump_risk_premia.py update"
+tags = ["Update", "Figure 2", "Jump risk premia", "Robustness"]
+date_col = "date"
+path = "./_data/jump_risk_premia_update_reestimated.parquet"
+docs = """
+The robustness line of Figure 2's update: Q tails from Table 7's update (Jan 1996
+- `UPDATE_END_DATE`), P tails from Sep 2003 - `UPDATE_END_DATE`, and the VAR
+re-estimated on the joined P panels. Options-only before the P panel starts.
+"""
+
+[dataframes.p_daily_realized_update]
+name = "Update: P panel daily realized measures (2009 onward)"
+description = "Daily realized variance of SPY after the paper, split into continuous and jump variation"
+sources = ["WRDS Daily TAQ (SPY trades)", "CRSP daily stock file (SPY dividends)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "WRDS subscription; not for redistribution"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/pull_taq.py, src/clean_taq.py update, src/realized_measures.py update"
+tags = ["Update", "P side", "Realized measures"]
+date_col = "date"
+path = "./_data/p_panel_update/daily_realized.parquet"
+docs = """
+Same columns as `p_daily_realized`, January 2, 2009 to `UPDATE_END_DATE`. The
+time-of-day factor and the jump threshold are re-estimated on the update.
+"""
+
+[dataframes.p_tod_factor_update]
+name = "Update: time-of-day factor (2009 onward)"
+description = "The intraday volatility pattern TOD_i re-estimated on SPY after the paper (Figure 6's update)"
+sources = ["WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data"
+pull_method = "src/realized_measures.py update"
+tags = ["Update", "P side", "Intraday pattern", "Figure 6"]
+path = "./_data/p_panel_update/tod_factor.parquet"
+docs = """
+Same columns and estimator as `p_tod_factor`, on the full trading days of
+January 2009 to `UPDATE_END_DATE`.
+"""
+
+[dataframes.table1_jump_intensities_update]
+name = "Update: Table 1 re-estimated"
+description = "Yearly intensity of jumps beyond +-7.5%, 10% and 20% under Q and P, tails re-estimated through UPDATE_END_DATE"
+sources = ["OptionMetrics IvyDB US (SPX options)", "WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)", "Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription", "University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/jump_intensities.py update"
+tags = ["Update", "Table 1", "Jump intensities"]
+path = "./_data/table1_jump_intensities_update.parquet"
+docs = """
+Same columns as `table1_jump_intensities`. Q from Table 7's update (Jan 1996 -
+`UPDATE_END_DATE`); P from the P tails on Sep 2003 - `UPDATE_END_DATE`.
+`_output/table1_update.csv` sets paper, replication and update side by side.
+"""
+
 [charts]
 
 [charts.figure6_time_of_day]
@@ -256,4 +374,84 @@ docs = """
 Under Q our intensities are 4.6-14% above the paper's, within 1.1 of its
 standard errors. Under P they are far below it: our 2003-2008 P tails are thin
 (README, deviation 26).
+"""
+
+
+[charts.figure1_update]
+name = "Update: Figure 1 through 2025"
+description = "RT^Q, LT^Q and sqrt(QV^Q) from January 1996 to UPDATE_END_DATE, the update shaded and the events after the paper marked"
+dataframe = "risk_neutral_measures_update"
+tags = ["Update", "Figure 1", "Q side"]
+units = "Annualized percent"
+frequency = "Daily"
+observation_period = "Jan 1996 - UPDATE_END_DATE (replication to Dec 2008, update after)"
+release_lag = "None: rebuilt from the pulled data by doit update"
+release_timing = "Not applicable (historical update)"
+series = ["RT^Q (k = 1.1)", "LT^Q (k = 0.9)", "sqrt(QV^Q)"]
+path = "./_output/figure1_update.html"
+docs = """
+The paper's left tail stays fatter than its right after 2008 and spikes in each
+stress episode after the paper (February 2018, March 2020, August 2024). The
+statistics behind these words (share of days with LT above RT, each event's
+peak over the update's 90th percentile, agreement with the VIX) are computed by
+`src/update_exhibits.py` and written to `_output/update_summary.csv` and, as
+LaTeX macros, `_output/update_macros.tex`.
+"""
+
+[charts.figure2_update]
+name = "Update: Figure 2 through 2025"
+description = "22-day averages of ERP(k) and VRP(k), parameters fixed at the replication's (solid) and re-estimated through UPDATE_END_DATE (dashed)"
+dataframe = "jump_risk_premia_update"
+tags = ["Update", "Figure 2", "Jump risk premia"]
+units = "ERP: annualized percent; VRP: variance units"
+frequency = "Daily (22-day moving averages)"
+observation_period = "Nov 2003 - UPDATE_END_DATE (re-estimated line from Jan 1996)"
+release_lag = "None: rebuilt from the pulled data by doit update"
+release_timing = "Not applicable (historical update)"
+series = ["Parameters fixed at the replication's", "Re-estimated through UPDATE_END_DATE"]
+path = "./_output/figure2_update.html"
+docs = """
+The solid line keeps every parameter at the replication's estimate, so after
+2008 it is out of sample, as the paper's own premia were. The dashed line
+re-estimates the Q tails, P tails and VAR on all the data through
+`UPDATE_END_DATE`; the two lines nearly coincide after 2008. Means and shares
+are in `_output/update_summary.csv`.
+"""
+
+[charts.figure6_update]
+name = "Update: Figure 6 with 2009-2025"
+description = "Time-of-day factor: the paper's, ours on Sep 2003 - Dec 2008 and ours on Jan 2009 - UPDATE_END_DATE"
+dataframe = "p_tod_factor_update"
+tags = ["Update", "Figure 6", "Intraday pattern"]
+units = "Ratio to the average 5-minute increment"
+frequency = "5-minute (one value per intraday increment)"
+observation_period = "Sep 2003 - Dec 2008 and Jan 2009 - UPDATE_END_DATE"
+release_lag = "None: rebuilt from the pulled data by doit update"
+release_timing = "Not applicable (historical update)"
+series = ["Paper: S&P 500 futures (digitized)", "Ours: SPY, 2003-2008", "Ours: SPY, 2009 onward"]
+path = "./_output/figure6_update.html"
+docs = """
+The U-shape holds after 2008, with a higher open and a sharper rise into the
+close. SPY still trades after the close, but from 2009 those trades carry the
+extended-hours sale condition `T`, which the pull drops (in 2003-2008 about
+half did not and were kept). So the update's factor in the 16:10 and 16:15 ET
+bars is near zero: its trading day effectively ends at 16:05 (README,
+deviation 29).
+"""
+
+[charts.table1_jump_intensities_update]
+name = "Update: Table 1 re-estimated"
+description = "Yearly intensity of large jumps under Q and P, tails re-estimated through UPDATE_END_DATE, against the paper's (log scale)"
+dataframe = "table1_jump_intensities_update"
+tags = ["Update", "Table 1", "Jump intensities"]
+units = "Jumps per year"
+frequency = "One estimate per measure (Q, P), side and jump size"
+observation_period = "Q: Jan 1996 - UPDATE_END_DATE; P: Sep 2003 - UPDATE_END_DATE"
+release_lag = "None: rebuilt from the pulled data by doit update"
+release_timing = "Not applicable (historical update)"
+path = "./_output/table1_jump_intensities_update.html"
+docs = """
+Risk-neutral intensities of falls stay far above the physical ones at every
+jump size, as in the paper. `_output/table1_update.tex` sets the paper, the
+replication and the update side by side with standard errors.
 """
