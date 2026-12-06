@@ -201,7 +201,7 @@ def test_early_close_day_has_fewer_increments():
 ## The index
 
 
-def test_index_is_left_minus_right_premium_measured_as_q_minus_p():
+def test_index_is_the_papers_left_minus_right_premium_measured_as_p_minus_q():
     premia = pd.DataFrame(
         {
             "date": pd.bdate_range("2025-09-01", periods=30),
@@ -212,11 +212,11 @@ def test_index_is_left_minus_right_premium_measured_as_q_minus_p():
         }
     )
     out = investor_fears_index(premia)
-    # (0.020 - 0.001) - (0.004 - 0.001) = 0.016: positive, left tail priced above right
-    assert out["fi"].iloc[0] == pytest.approx(0.016)
+    # eq. 32: VRP^- - VRP^+ with VRP = P - Q: (0.001 - 0.020) - (0.001 - 0.004) = -0.016
+    assert out["fi"].iloc[0] == pytest.approx(-0.016)
     assert out["fi_ma22"].isna().sum() == 21 and out["fi_ma22"].iloc[
         -1
-    ] == pytest.approx(0.016)
+    ] == pytest.approx(-0.016)
 
 
 def test_screen_excludes_days_with_too_few_puts_or_calls():
@@ -291,7 +291,7 @@ def test_history_from_synthetic_inputs_has_the_documented_columns():
     out = compute_history(q, p_daily, params, start=q_dates[0])
     assert out.columns.tolist() == HISTORY_COLUMNS
     assert len(out) == 30 and out["date"].is_monotonic_increasing
-    assert (out["fi"] > 0).all()  # LT^Q far above RT^Q: the left premium is the larger
+    assert (out["fi"] < 0).all()  # LT^Q far above RT^Q: the left premium is the larger
     assert out["fi_ma22"].notna().sum() == 30 - 21
 
 
@@ -319,7 +319,7 @@ def test_history_is_complete_and_the_left_tail_is_priced_above_the_right():
     assert h[[c for c in HISTORY_COLUMNS if c != "fi_ma22"]].notna().all().all()
     assert np.isfinite(h["fi"]).all()
     # the paper's central finding: the left-tail premium exceeds the right-tail one
-    assert h["fi"].median() > 0
+    assert h["fi"].median() < 0
 
 
 @needs_history
@@ -434,3 +434,28 @@ def test_roll_timing_counts_days_before_the_old_contracts_expiry():
         }
     )
     assert roll_timing(overnight).tolist() == [4.0]  # Sep 15 to the Sep 19 expiry
+
+
+def test_a_session_without_futures_prices_is_found():
+    from monitor_measures import sessions_without_futures
+
+    # 2025-09-01 is Labor Day (not a session); 09-03 has no bars
+    have = pd.to_datetime(["2025-09-02", "2025-09-04", "2025-09-05"])
+    gaps = sessions_without_futures(have, "2025-09-01", "2025-09-05")
+    assert gaps == [pd.Timestamp("2025-09-03")]
+
+
+def test_a_day_whose_first_price_is_missing_is_dropped_not_skipped_over():
+    times = pd.date_range("2025-09-02 14:35", periods=3, freq="5min", tz="UTC")
+    prices = pd.DataFrame(
+        {
+            "date": pd.Timestamp("2025-09-02"),
+            "symbol": "ESU5",
+            "rank": 0,
+            "volume": 1.0,
+            "time": times,
+            "close": [np.nan, 6400.0, 6401.0],  # .first() would skip the NaN
+        }
+    )
+    bars, _ = clean_es_futures(prices)
+    assert bars.empty

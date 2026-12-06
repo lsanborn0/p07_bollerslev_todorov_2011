@@ -5,14 +5,14 @@ difference between the left- and right-tail variance risk premia,
 
     FI_t = VRP^-_t(k) - VRP^+_t(k),
 
-each a jump-tail premium of the variance of the log price: what the risk-neutral
-measure Q expects for jumps beyond k (log moves above ln 1.1 or below ln 0.9)
-less what the physical measure P expects. The paper's Table 2 reports the premia
-as Q minus P (a mean total of +0.030, 59.8% of it from the left tail), so the
-index is positive and rises with fear. ``jump_risk_premia.py`` computes P minus Q,
-so there ``vrp_left`` and ``vrp_right`` are negative and
+each a jump-tail premium of the variance of the log price (eqs. 4 and 13): what the
+physical measure P expects for jumps beyond k (log moves above ln 1.1 or below
+ln 0.9) less what the risk-neutral measure Q expects. So
 
-    FI = (Q left - P left) - (Q right - P right) = vrp_right - vrp_left.
+    FI = VRP^- - VRP^+ = (P left - Q left) - (P right - Q right)   (eq. 32),
+
+as in ``jump_risk_premia.py``. The ``vrp_q_*`` and ``vrp_p_*`` columns of the history
+are the Q and P parts of each premium.
 
 How each part is computed, with the replication's code and fixed parameters
 (``monitor_parameters.py``):
@@ -145,6 +145,19 @@ def screen_days(q):
     ].reset_index(drop=True)
 
 
+def sessions_without_futures(bar_dates, start, end):
+    """NYSE sessions from ``start`` to ``end`` with no futures bars.
+
+    A session the P side lacks drops out of the history, shifts the next day's
+    overnight return across two nights and shifts the VAR's lags, so the monitor
+    refuses to build (backfill) or stops before it (nightly) until it is pulled.
+    """
+    import pandas_market_calendars as mcal
+
+    sessions = mcal.get_calendar("NYSE").valid_days(start, end).tz_localize(None)
+    return list(sessions[~sessions.isin(pd.to_datetime(bar_dates))])
+
+
 def missing_sessions(q_dates, start, end):
     """NYSE sessions from ``start`` to ``end`` with no option quotes, as excluded days.
 
@@ -165,12 +178,13 @@ def missing_sessions(q_dates, start, end):
 def investor_fears_index(premia):
     """FI and its 22-day average from ``jump_risk_premia``'s parts.
 
-    FI = (Q left - P left) - (Q right - P right), the left-tail variance risk
-    premium less the right-tail one, each measured as Q minus P.
+    FI = VRP^- - VRP^+ (eq. 32), the left-tail variance risk premium less the
+    right-tail one, each measured as physical minus risk-neutral (eqs. 4 and 13):
+    FI = (P left - Q left) - (P right - Q right).
     """
     premia = premia.sort_values("date").copy()
-    premia["fi"] = (premia["vrp_q_left"] - premia["vrp_p_left"]) - (
-        premia["vrp_q_right"] - premia["vrp_p_right"]
+    premia["fi"] = (premia["vrp_p_left"] - premia["vrp_q_left"]) - (
+        premia["vrp_p_right"] - premia["vrp_q_right"]
     )
     premia["fi_ma22"] = premia["fi"].rolling(MA_DAYS, min_periods=MA_DAYS).mean()
     return premia
@@ -233,6 +247,12 @@ if __name__ == "__main__":
     clean = load_clean_es_options()
     clean = clean[clean["date"] <= BACKFILL_END_DATE]  # a fixed build: see settings.py
     p_daily = p_daily[p_daily["date"] <= BACKFILL_END_DATE]
+    gaps = sessions_without_futures(p_daily["date"], START_DATE, BACKFILL_END_DATE)
+    if gaps:
+        raise SystemExit(
+            f"No futures prices for {len(gaps)} NYSE session(s), first "
+            f"{gaps[0]:%Y-%m-%d}: rerun `python src/pull_databento_futures.py`"
+        )
     measures = daily_measures(clean)
     q, excluded = screen_days(measures)
     excluded = pd.concat(

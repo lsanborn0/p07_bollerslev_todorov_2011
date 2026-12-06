@@ -86,19 +86,24 @@ def task_config():
 
 
 def databento_cache_current(folder):
-    """doit up-to-date check: the session cache in ``folder`` reaches LIVE_BACKFILL_END_DATE.
+    """doit up-to-date check: ``folder`` has every NYSE session through LIVE_BACKFILL_END_DATE.
 
-    False while the backfill is unfinished, so ``doit pull:databento_es`` picks up
-    where it stopped. The pull skips cached sessions, so running it when nothing is
-    new costs one free metadata call.
+    False while the backfill is unfinished or a session in the middle is missing (an
+    outage the pull did not cache), so ``doit pull:databento_es`` picks up where it
+    stopped and fills the gap. The pull skips cached sessions, so running it when
+    nothing is new costs one free metadata call.
     """
     import pandas as pd
+    import pandas_market_calendars as mcal
 
-    sessions = sorted((DATA_DIR / "databento" / folder).glob("*.parquet"))
-    if not sessions:
+    cached = sorted((DATA_DIR / "databento" / folder).glob("*.parquet"))
+    if not cached:
         return False
-    last_session = pd.bdate_range(end=config("LIVE_BACKFILL_END_DATE"), periods=1)[0]
-    return pd.Timestamp(sessions[-1].stem) >= last_session
+    have = {pd.Timestamp(p.stem) for p in cached}
+    expected = mcal.get_calendar("NYSE").valid_days(
+        min(have), config("LIVE_BACKFILL_END_DATE")
+    )
+    return all(day.tz_localize(None) in have for day in expected)
 
 
 def task_pull():

@@ -71,7 +71,8 @@ def clean_es_futures(prices):
     front = front_contracts(prices)
     bars = prices.merge(front.rename("contract"), left_on="date", right_index=True)
     bars = bars[bars["symbol"] == bars["contract"]]
-    first_ok = bars.groupby("date")["close"].first().notna()
+    # the day's first row, not its first non-missing price (``.first()`` skips NaN)
+    first_ok = bars.groupby("date")["close"].apply(lambda s: pd.notna(s.iloc[0]))
     bars = bars[bars["date"].isin(first_ok[first_ok].index)]
     bars = bars.rename(columns={"time": "timestamp"})
     bars = bars[["date", "timestamp", "contract", "close"]].reset_index(drop=True)

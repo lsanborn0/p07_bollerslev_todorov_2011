@@ -34,6 +34,7 @@ import pandas as pd
 from clean_databento import load_clean_es_options
 from clean_databento_futures import load_es_futures_bars, load_es_futures_overnight
 from monitor_measures import (
+    BACKFILL_END_DATE,
     EXCLUDED_PATH,
     HISTORY_PATH,
     MIN_QUOTES_PER_SIDE,
@@ -85,17 +86,22 @@ def parity_gaps(clean, usable_dates):
     )
 
 
-def coverage_by_month(start, end, usable_dates, excluded_dates):
-    """NYSE trading days by month: usable, excluded for too few quotes, or no data.
+def coverage_by_month(start, end, usable_dates, excluded_dates, no_quote_dates=()):
+    """NYSE trading days by month: usable, too few quotes, no quotes at all, or no data.
 
-    >>> c = coverage_by_month("2025-09-01", "2025-09-12", ["2025-09-02", "2025-09-03"], ["2025-09-04"])
+    ``excluded_dates`` are the days screened out for too few puts or calls;
+    ``no_quote_dates`` are sessions listed as excluded with no option quotes.
+
+    >>> c = coverage_by_month("2025-09-01", "2025-09-12", ["2025-09-02", "2025-09-03"],
+    ...                       ["2025-09-04"], ["2025-09-05"])
     >>> c.loc["2025-09"].to_dict()  # Sep 1 is Labor Day: 9 trading days to the 12th
-    {'usable': 2, 'excluded': 1, 'no data': 6}
+    {'usable': 2, 'excluded': 1, 'no quotes': 1, 'no data': 5}
     """
     import pandas_market_calendars as mcal
 
     days = mcal.get_calendar("NYSE").valid_days(start, end).tz_localize(None)
     status = pd.Series("no data", index=days)
+    status[status.index.isin(pd.to_datetime(no_quote_dates))] = "no quotes"
     status[status.index.isin(pd.to_datetime(excluded_dates))] = "excluded"
     status[status.index.isin(pd.to_datetime(usable_dates))] = "usable"
     counts = (
@@ -103,7 +109,9 @@ def coverage_by_month(start, end, usable_dates, excluded_dates):
         .size()
         .unstack(fill_value=0)
     )
-    return counts.reindex(columns=["usable", "excluded", "no data"], fill_value=0)
+    return counts.reindex(
+        columns=["usable", "excluded", "no quotes", "no data"], fill_value=0
+    )
 
 
 def roll_timing(overnight):
@@ -149,6 +157,10 @@ def validation_table(coverage, parity, spy_both, rolls, overnight):
     add(
         f"Days excluded: fewer than {MIN_QUOTES_PER_SIDE} puts or calls",
         f"{int(coverage['excluded'].sum())}",
+    )
+    add(
+        "Days excluded: no option quotes (outage)",
+        f"{int(coverage['no quotes'].sum())}",
     )
     add("Trading days with no option data", f"{int(coverage['no data'].sum())}")
 
@@ -319,6 +331,7 @@ def plot_checks(parity, spy_both, coverage):
     for column, color, hatch in [
         ("usable", USABLE, None),
         ("excluded", EXCLUDED, "//"),
+        ("no quotes", "#8f5fd0", "\\\\"),
         ("no data", MISSING, None),
     ]:
         values = coverage[column].to_numpy()
@@ -332,7 +345,7 @@ def plot_checks(parity, spy_both, coverage):
     ax_cover.set_ylabel("NYSE trading days")
     ax_cover.set_title("(c) Coverage by month", fontsize=10, loc="left")
     ax_cover.set_ylim(0, max(bottom.max(), 1) * 1.3)
-    ax_cover.legend(frameon=False, fontsize=8, ncol=3, loc="upper left")
+    ax_cover.legend(frameon=False, fontsize=8, ncol=4, loc="upper left")
     for ax in (ax_parity, ax_cv, ax_cover):
         ax.grid(alpha=0.3, linewidth=0.6)
         ax.set_axisbelow(True)
@@ -345,19 +358,27 @@ if __name__ == "__main__":
     history = pd.read_csv(HISTORY_PATH, parse_dates=["date"])
     excluded = pd.read_csv(EXCLUDED_PATH, parse_dates=["date"])
     clean = load_clean_es_options()
+    clean = clean[clean["date"] <= BACKFILL_END_DATE]
+    # the backfill window only (monitor_measures.py cuts there), not later cached days
     overnight = load_es_futures_overnight()
+    overnight = overnight[overnight["date"] <= BACKFILL_END_DATE]
+    bars = load_es_futures_bars()
+    bars = bars[bars["date"] <= BACKFILL_END_DATE]
     params = load_monitor_parameters()
-    es_daily = p_daily_measures(
-        load_es_futures_bars(), overnight, params["tod"], params["alpha_bar"]
-    )
+    es_daily = p_daily_measures(bars, overnight, params["tod"], params["alpha_bar"])
     spy_both = (
         spy_comparison(es_daily, pd.read_parquet(SPY_PANEL))
         if SPY_PANEL.exists()
         else None
     )
 
+    no_quotes = excluded["reason"] == "no option quotes"
     coverage = coverage_by_month(
-        history["date"].min(), history["date"].max(), history["date"], excluded["date"]
+        history["date"].min(),
+        history["date"].max(),
+        history["date"],
+        excluded.loc[~no_quotes, "date"],
+        excluded.loc[no_quotes, "date"],
     )
     parity = parity_gaps(clean, history["date"])
     table = validation_table(
