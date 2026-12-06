@@ -1,0 +1,61 @@
+name: Update Investor Fears monitor
+
+# Adds the latest trading session to the history on the `monitor_history` branch.
+# Runs on a schedule (Tuesday to Saturday, 06:00 UTC: after the previous US session,
+# whose Databento data is available within a day) and by hand from the Actions tab.
+# A night with no new session changes nothing; a missed night is caught up the next.
+#
+# Needs the repository secret DATABENTO_API_KEY (Settings > Secrets and variables >
+# Actions) and an existing, non-empty `monitor_history` branch holding the three CSVs
+# written by `doit fill_history`. Only derived values are committed.
+on:
+  schedule:
+    - cron: "0 6 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-monitor
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check out the history branch
+        uses: actions/checkout@v4
+        with:
+          ref: monitor_history
+          path: history
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the environment
+        run: pip install -r requirements.txt
+
+      - name: Add the new sessions
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: python src/update_monitor.py --state-dir history
+
+      - name: Commit the history
+        working-directory: history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add monitor_history.csv monitor_excluded_days.csv monitor_p_daily.csv
+          if git diff --cached --quiet; then
+            echo "No new sessions."
+          else
+            git commit -m "Update monitor through $(tail -n 1 monitor_history.csv | cut -d, -f1)"
+            git push origin monitor_history
+          fi

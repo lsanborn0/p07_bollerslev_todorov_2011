@@ -139,7 +139,7 @@ def time_of_day_factor(r: np.ndarray, alpha_bar: float) -> np.ndarray:
 
 
 def jump_thresholds(
-    r: np.ndarray, tod: np.ndarray, alpha_bar: float
+    r: np.ndarray, tod: np.ndarray, alpha_bar: float, prior_cv: float | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Time-varying jump thresholds alpha_{t,i} and continuous variation CV_t (Appendix B).
@@ -159,6 +159,9 @@ def jump_thresholds(
         r (np.ndarray): days x 80 intraday log increments, NaN where a day has no bar
         tod (np.ndarray): the time-of-day factor, length 80
         alpha_bar (float): the truncation constant from bipower_alpha_bar
+        prior_cv (float): the continuous variation, already scaled up if that day was an
+            early close, of the day before the first row, to continue an earlier run
+            (the live monitor's nightly update); None starts from ``alpha_bar``
 
     Returns (tuple[np.ndarray, np.ndarray]): alpha (days x 80) and CV (length days).
     """
@@ -170,10 +173,14 @@ def jump_thresholds(
     scale = np.sqrt(tod) * DELTA_N**VARPI
     sq = np.nan_to_num(r) ** 2
     for t in range(n_days):
-        if t == 0 or not cv[t - 1] > 0:
+        if t == 0:
+            previous = prior_cv
+        else:
+            previous = cv[t - 1] / full_day_share[t - 1]
+        if previous is None or not previous > 0:
             level = alpha_bar
         else:
-            level = 3 * np.sqrt(cv[t - 1] / full_day_share[t - 1])
+            level = 3 * np.sqrt(previous)
         alpha[t] = level * scale
         cv[t] = np.where(sq[t] <= alpha[t] ** 2, sq[t], 0.0).sum()
     return alpha, cv

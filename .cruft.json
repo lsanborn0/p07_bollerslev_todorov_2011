@@ -21,8 +21,8 @@
       "include_fed_yield_curve": false,
       "include_ofr_api": false,
       "include_bloomberg": false,
-      "include_crsp_stock": true,
-      "include_crsp_compustat": true,
+      "include_crsp_stock": false,
+      "include_crsp_compustat": false,
       "_copy_without_render": [
         "*.bst",
         "*.sty",

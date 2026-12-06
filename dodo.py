@@ -85,9 +85,31 @@ def task_config():
     }
 
 
+def databento_cache_current(folder):
+    """doit up-to-date check: ``folder`` has every NYSE session through LIVE_BACKFILL_END_DATE.
+
+    False while the backfill is unfinished or a session in the middle is missing (an
+    outage the pull did not cache), so ``doit pull:databento_es`` picks up where it
+    stopped and fills the gap. The pull skips cached sessions, so running it when
+    nothing is new costs one free metadata call.
+    """
+    import pandas as pd
+    import pandas_market_calendars as mcal
+
+    cached = sorted((DATA_DIR / "databento" / folder).glob("*.parquet"))
+    if not cached:
+        return False
+    have = {pd.Timestamp(p.stem) for p in cached}
+    expected = mcal.get_calendar("NYSE").valid_days(
+        min(have), config("LIVE_BACKFILL_END_DATE")
+    )
+    return all(day.tz_localize(None) in have for day in expected)
+
+
 def task_pull():
     """Pull data from external sources"""
-    from pull_optionmetrics import option_file_path, option_years
+    from pull_databento import OPTIONS_PARQUET, SESSION_DIR
+    from pull_optionmetrics import LIVE_FILES, option_file_path, option_years
     from pull_taq import taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
@@ -113,6 +135,52 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py"],
         "targets": [DATA_DIR / "fred_vix.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "optionmetrics_live",
+        "doc": "Pull SPX options, forwards, and zero curve for the live validation window (WRDS)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_optionmetrics.py live",
+        ],
+        "targets": [DATA_DIR / "optionmetrics_live" / name for name in LIVE_FILES],
+        "file_dep": ["./src/settings.py", "./src/pull_optionmetrics.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fred_rates",
+        "doc": "Pull 1- and 3-month Treasury yields from FRED (discounting for the live monitor)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fred.py rates"],
+        "targets": [DATA_DIR / "fred_treasury_rates.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "databento_es",
+        "doc": "Pull E-mini option closing quotes from Databento, backfill from LIVE_START_DATE; resumes by session (free under the course subscription)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_databento.py"],
+        "targets": [DATA_DIR / "databento" / OPTIONS_PARQUET],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_databento.py",
+            "./src/source_status.py",
+        ],
+        "uptodate": [(databento_cache_current, [SESSION_DIR.name])],
+        "clean": [],
+    }
+    yield {
+        "name": "databento_futures",
+        "doc": "Pull E-mini futures 1-minute prices from Databento for the monitor's P side, with a warm-up before LIVE_START_DATE; resumes by session (free)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_databento_futures.py"],
+        "targets": [DATA_DIR / "databento" / "es_futures_prices.parquet"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_databento_futures.py",
+            "./src/pull_databento.py",
+            "./src/source_status.py",
+        ],
+        "uptodate": [(databento_cache_current, ["futures_sessions"])],
         "clean": [],
     }
     yield {
@@ -147,28 +215,6 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_crsp_spy.py"],
         "clean": [],
     }
-    yield {
-        "name": "crsp_stock",
-        "doc": "Pull CRSP stock data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_stock.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_monthly_stock.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_stock.py"],
-        "clean": [],
-    }
-    yield {
-        "name": "crsp_compustat",
-        "doc": "Pull CRSP Compustat data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_Compustat.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_Compustat.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_Compustat.py"],
-        "clean": [],
-    }
 
 
 def _optionmetrics_raw_files():
@@ -196,6 +242,139 @@ def task_clean_optionmetrics():
             OUTPUT_DIR / "optionmetrics_filter_counts.csv",
             OUTPUT_DIR / "optionmetrics_filter_counts.tex",
         ],
+        "clean": True,
+    }
+
+
+def task_clean_databento():
+    """Clean E-mini option quotes to the nearest-maturity OTM panel, forward from the futures (live monitor)"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/clean_databento.py"],
+        "file_dep": [
+            "./src/clean_databento.py",
+            "./src/clean_databento_futures.py",
+            "./src/pull_databento.py",
+            "./src/pull_databento_futures.py",
+            "./src/clean_optionmetrics.py",
+            databento_dir / "es_options_quotes.parquet",
+            databento_dir / "es_futures_prices.parquet",  # the forward: the future's price
+            DATA_DIR / "fred_treasury_rates.parquet",
+        ],
+        "targets": [
+            databento_dir / "es_options_clean.parquet",
+            OUTPUT_DIR / "databento_filter_counts.csv",
+            OUTPUT_DIR / "databento_filter_counts.tex",
+        ],
+        "clean": True,
+    }
+
+
+def task_clean_databento_futures():
+    """Clean E-mini futures prices to front-contract 5-minute bars and overnight returns (live monitor)"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/clean_databento_futures.py"],
+        "file_dep": [
+            "./src/clean_databento_futures.py",
+            "./src/pull_databento_futures.py",
+            databento_dir / "es_futures_prices.parquet",
+        ],
+        "targets": [
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_monitor_parameters():
+    """Freeze the replication's estimates the live monitor uses (needs the TAQ-based P panel; result is tracked in data_manual/)"""
+    return {
+        "actions": ["python ./src/monitor_parameters.py"],
+        "file_dep": [
+            "./src/monitor_parameters.py",
+            "./src/realized_measures.py",
+            "./src/var_forecasts.py",
+            "./src/estimate_p_tails.py",
+            "./src/jump_risk_premia.py",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",
+            DATA_DIR / "p_panel" / "tod_factor.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+        ],
+        "targets": [MANUAL_DATA_DIR / "monitor_parameters.json"],
+        "clean": [],
+    }
+
+
+def task_fill_history():
+    """Build the live Investor Fears Index history: pull, clean and compute every session since LIVE_START_DATE"""
+    databento_dir = DATA_DIR / "databento"
+    return {
+        "actions": ["python ./src/monitor_measures.py"],
+        "task_dep": [
+            "pull:databento_es",
+            "pull:fred_rates",
+            "pull:databento_futures",
+            "clean_databento",
+            "clean_databento_futures",
+        ],
+        "file_dep": [
+            "./src/monitor_measures.py",
+            "./src/monitor_parameters.py",
+            "./src/risk_neutral_measures.py",
+            "./src/jump_risk_premia.py",
+            "./src/var_forecasts.py",
+            "./src/realized_measures.py",
+            databento_dir / "es_options_clean.parquet",
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+            databento_dir / "es_futures_prices.parquet",
+            "./src/pull_databento.py",
+            "./src/pull_databento_futures.py",
+            MANUAL_DATA_DIR / "monitor_parameters.json",
+        ],
+        "targets": [
+            OUTPUT_DIR / "monitor_history.csv",
+            OUTPUT_DIR / "monitor_excluded_days.csv",
+            OUTPUT_DIR / "monitor_p_daily.csv",
+        ],
+        "clean": True,
+    }
+
+
+def task_update_monitor():
+    """Add the sessions since the last one to the monitor history (needs fill_history once)"""
+    return {
+        "actions": ["python ./src/update_monitor.py"],
+        "file_dep": ["./src/update_monitor.py", "./src/monitor_measures.py"],
+        "uptodate": [False],  # always asks Databento whether a new session is in
+        "verbosity": 2,
+    }
+
+
+def task_validate_monitor():
+    """Data-validation table and figure for the live monitor (needs fill_history)"""
+    databento_dir = DATA_DIR / "databento"
+    stem = OUTPUT_DIR / "monitor_checks"
+    return {
+        "actions": ["python ./src/validate_monitor.py"],
+        "task_dep": ["fill_history"],
+        "file_dep": [
+            "./src/validate_monitor.py",
+            "./src/monitor_tolerances.py",
+            "./src/monitor_measures.py",
+            OUTPUT_DIR / "monitor_history.csv",
+            OUTPUT_DIR / "monitor_excluded_days.csv",
+            databento_dir / "es_options_clean.parquet",
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+            MANUAL_DATA_DIR / "monitor_parameters.json",
+        ],
+        "targets": [stem.with_suffix(ext) for ext in (".csv", ".tex", ".png", ".pdf")],
         "clean": True,
     }
 
@@ -923,6 +1102,7 @@ def task_build_chartbook_site():
     file_dep = [
         "./README.md",
         "./chartbook.toml",
+        "./docs_src/site/monitor.md",
         *notebook_scripts,
         # The site's own pages (project overview, goals, ...), so editing one rebuilds it
         *sorted(p for p in Path("docs_src").rglob("*") if p.is_file()),
@@ -975,3 +1155,16 @@ def task_run_pytest():
         "clean": True,
         "verbosity": 2,
     }
+
+
+# A plain `doit` runs every task but `update_monitor`, which appends to the history
+# that `fill_history` builds and extends it past LIVE_BACKFILL_END_DATE: run it by
+# name (`doit update_monitor`), as the nightly workflow does. `monitor_parameters` is
+# also by name: it rewrites the tracked data_manual/monitor_parameters.json (the last
+# digits move run to run), so a clean clone's build must not dirty git status.
+BY_NAME_ONLY = {"task_update_monitor", "task_monitor_parameters"}
+DOIT_CONFIG["default_tasks"] = [
+    name[len("task_") :]
+    for name in list(globals())
+    if name.startswith("task_") and name not in BY_NAME_ONLY
+]
