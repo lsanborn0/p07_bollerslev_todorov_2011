@@ -1,0 +1,2251 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Tails, Fears, and Risk Premia &#8212; Tails, Fears, and Risk Premia</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b9472d72"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project Overview" href="project_overview.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.png" class="logo__image only-light" alt="Tails, Fears, and Risk Premia - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="Tails, Fears, and Risk Premia - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1 current active">
+                <a class="reference internal" href="#">
+                    Tails, Fears, and Risk Premia
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/methodology.html">Methodology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/plain_language_explainer.html">Plain-Language Explainer: Tails, Fears, and Risk Premia</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.html">Walkthrough: replicating Bollerslev and Todorov (2011)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></code> - P tail estimates by window and cutoff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></code> - P panel: time-of-day factor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></code> - Update: time-of-day factor (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></code> - Q side: daily option-implied measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></code> - Update: daily risk-neutral measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></code> - Table 1: mean jump intensities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></code> - Update: Table 1 re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></code> - Table 5: Monte Carlo check of the tail measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></code> - Table 7: risk-neutral tail parameters</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="cb/charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="cb/charts/index/category/figure-1.html">Figure 1 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/figure-2.html">Figure 2 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/figure-6.html">Figure 6 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/intraday-pattern.html">Intraday Pattern (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jump-intensities.html">Jump Intensities (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jump-risk-premia.html">Jump Risk Premia (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jumps.html">Jumps (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/options.html">Options (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/p-side.html">P Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/q-side.html">Q Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/replication.html">Replication (7)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/requested-by-the-course-staff.html">Requested By The Course Staff (3)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/risk-premia.html">Risk Premia (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/sensitivity.html">Sensitivity (3)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/simulation.html">Simulation (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-1.html">Table 1 (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-5.html">Table 5 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-7.html">Table 7 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/update.html">Update (6)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="cb/charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/crsp-spy-dividends.html">CRSP (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/crsp-daily-stock-file-spy-dividends.html">CRSP daily stock file (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-zero-coupon-curve.html">OptionMetrics IvyDB US (zero-coupon curve)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/simulation-no-market-data.html">Simulation (no market data)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="cb/charts/index/tag/wrds-daily-taq-spy-trades.html">WRDS Daily TAQ (SPY trades)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/forwards.html">forwards</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/zero-curve.html">zero curve)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/index.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Tails, Fears, and Risk Premia</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#about-this-project">About this project</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick Start</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">1. Prerequisites</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#create-the-environment">2. Create the environment</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-secrets">3. Configure secrets</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run">4. Run</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test">5. Test</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-1-risk-neutral-implied-measures">Figure 1: Risk-neutral implied measures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-q-tail-parameters">Table 7: Q tail parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-1-mean-jump-intensities">Table 1: Mean jump intensities</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spy-5-minute-bars-from-taq-p-side">SPY 5-minute bars from TAQ (P side)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-equity-and-variance-risk-premia-due-to-large-jumps">Figure 2: Equity and variance risk premia due to large jumps</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-deviation-from-the-paper-per-the-course-instructions">Sample (deviation from the paper, per the course instructions)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#known-differences-from-the-paper">Known differences from the paper</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#update-did-the-papers-results-hold-up">Update: did the paper’s results hold up?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#p-tail-estimates-checks-sensitivity-table-1-input-update-data">P tail estimates: checks, sensitivity, Table 1 input, update data</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-commands">Other commands</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#unit-tests-and-doc-tests">Unit Tests and Doc Tests</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#setting-environment-variables">Setting Environment Variables</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#formatting">Formatting</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#general-directory-structure">General Directory Structure</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-and-output-storage">Data and Output Storage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-conventions">Naming Conventions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependencies-and-virtual-environments">Dependencies and Virtual Environments</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#working-with-pip-requirements">Working with <code class="docutils literal notranslate"><span class="pre">pip</span></code> requirements</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deviations-from-the-paper">Deviations from the paper</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="tails-fears-and-risk-premia">
+<h1>Tails, Fears, and Risk Premia<a class="headerlink" href="#tails-fears-and-risk-premia" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-06T19:09:30+00:00" title="2026-12-06 19:09 UTC">2026-12-06</time></p><p>Last updated: 2026-12-06 22:26:30 UTC</p>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="project_overview.html">Project Overview</a></li>
+</ul>
+</div>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.html">Walkthrough: replicating Bollerslev and Todorov (2011)</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+</div>
+<ul class="postlist-style-none postlist simple">
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_time_of_day.html">Chart: Figure 6: time-of-day factor</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_paper_window.html">Chart: Figure 2 over the paper’s 1996-2008 window</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_jump_risk_premia.html">Chart: Figure 2: equity and variance risk premia due to large jumps</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_by_window.html">Chart: P tail estimates by window, at the 0.6% cutoff</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_sensitivity_full.html">Chart: P tail estimates by cutoff, Sep 2003 - Aug 2025</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_sensitivity.html">Chart: P tail estimates by cutoff, Sep 2003 - Dec 2008</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table7_q_tail_parameters.html">Chart: Table 7: risk-neutral tail parameters</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table5_monte_carlo.html">Chart: Table 5: Monte Carlo check of the tail measures</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_update.html">Chart: Update: Figure 6 with 2009-2025</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_update.html">Chart: Update: Figure 2 through 2025</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_update.html">Chart: Update: Figure 1 through 2025</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities_update.html">Chart: Update: Table 1 re-estimated</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities.html">Chart: Table 1: mean jump intensities</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_implied_measures.html">Chart: Figure 1: implied measures</a></p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></code> - P tail estimates by window and cutoff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></code> - P panel: time-of-day factor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></code> - Update: time-of-day factor (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></code> - Q side: daily option-implied measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></code> - Update: daily risk-neutral measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></code> - Table 1: mean jump intensities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></code> - Update: Table 1 re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></code> - Table 5: Monte Carlo check of the tail measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></code> - Table 7: risk-neutral tail parameters</a></li>
+</ul>
+</div>
+</section>
+<section id="pipeline-specs">
+<h2>Pipeline Specs<a class="headerlink" href="#pipeline-specs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>Tails, Fears, and Risk Premia</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/lsanborn0/p07_bollerslev_todorov_2011">lsanborn0/p07_bollerslev_todorov_2011</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Date of Last Code Update</p></td>
+<td><p>2026-12-06 19:09:30 UTC</p></td>
+</tr>
+<tr class="row-odd"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-even"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></a><br>  <a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+</section>
+<section id="about-this-project">
+<h2>About this project<a class="headerlink" href="#about-this-project" title="Link to this heading">#</a></h2>
+<p>Replication of “Tails, Fears, and Risk Premia” by Bollerslev and Todorov
+(Journal of Finance, 2011). Exhibit numbers follow the January 2011 working
+paper version linked from the course site.</p>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
+<section id="prerequisites">
+<h3>1. Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Python 3.12.</strong> Use 3.12 specifically: pandas 2.2 crashes on Python 3.14
+(segmentation fault when reading dates), and CI tests against 3.12.</p></li>
+<li><p><strong>A WRDS account with OptionMetrics and TAQ access.</strong> The first time you connect,
+the <code class="docutils literal notranslate"><span class="pre">wrds</span></code> package asks for your password and offers to save it to
+<code class="docutils literal notranslate"><span class="pre">~/.pgpass</span></code>; say yes so <code class="docutils literal notranslate"><span class="pre">doit</span></code> can run unattended afterwards.</p></li>
+<li><p><strong>LaTeX</strong> (only for compiling the report): TeX Live
+(<a class="reference external" href="https://tug.org/texlive/windows.html#install">windows</a>) or
+<a class="reference external" href="https://tug.org/mactex/mactex-download.html">MacTeX</a>.</p></li>
+</ul>
+</section>
+<section id="create-the-environment">
+<h3>2. Create the environment<a class="headerlink" href="#create-the-environment" title="Link to this heading">#</a></h3>
+<p>With conda:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>p07<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.12
+conda<span class="w"> </span>activate<span class="w"> </span>p07
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+<p>or with venv (make sure <code class="docutils literal notranslate"><span class="pre">python3.12</span></code> is the interpreter):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">  </span><span class="c1"># On Windows: .venv\Scripts\activate</span>
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+</section>
+<section id="configure-secrets">
+<h3>3. Configure secrets<a class="headerlink" href="#configure-secrets" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+</pre></div>
+</div>
+<p>Then edit <code class="docutils literal notranslate"><span class="pre">.env</span></code> and set <code class="docutils literal notranslate"><span class="pre">WRDS_USERNAME</span></code> to your WRDS username. <code class="docutils literal notranslate"><span class="pre">.env</span></code> is
+git-ignored; never commit it. Sample dates are <em>not</em> in <code class="docutils literal notranslate"><span class="pre">.env</span></code>: they are
+committed constants in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> (<code class="docutils literal notranslate"><span class="pre">START_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ESTIMATION_END_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">SPY_START_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>) so everyone builds
+the same sample.</p>
+</section>
+<section id="run">
+<h3>4. Run<a class="headerlink" href="#run" title="Link to this heading">#</a></h3>
+<p>Once per machine, tell ChartBook (0.6) that this folder’s build is yours to run.
+Without it, the site step renders in a restricted mode and <code class="docutils literal notranslate"><span class="pre">chartbook</span> <span class="pre">run</span></code>
+refuses to run the build:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chartbook<span class="w"> </span>trust
+</pre></div>
+</div>
+<p>Everything:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit
+</pre></div>
+</div>
+<p>(<code class="docutils literal notranslate"><span class="pre">chartbook</span> <span class="pre">run</span></code> does the same: it runs <code class="docutils literal notranslate"><span class="pre">doit</span></code>, the <code class="docutils literal notranslate"><span class="pre">build</span></code> script in
+<code class="docutils literal notranslate"><span class="pre">chartbook.toml</span></code>, then checks that every declared output was written.)
+Only Figure 1 and its data validation (pulls ~730k option rows from WRDS in
+about a minute on the first run):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>figure1<span class="w"> </span>validate_options
+</pre></div>
+</div>
+<p>Only Table 7 and its data validation (reuses the cleaned options; the
+six-moneyness measures and the validation each take about three minutes):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>table7<span class="w"> </span>validate_q_tails
+</pre></div>
+</div>
+<p>Only Table 1 and its data validation (reuses Table 7’s six measures and the P
+tail fit; from a fresh clone it also pulls the TAQ bars and CRSP’s SPY file for
+the P side; pricing the deeper options for the validation takes about four
+minutes):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>table1<span class="w"> </span>validate_tail_extrapolation
+</pre></div>
+</div>
+<p>Only the SPY 5-minute bars from TAQ (one WRDS login, then one query per month
+from September 2003 to December 2008; an interrupted pull resumes where it
+stopped):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>pull:taq_spy<span class="w"> </span>clean_taq
+</pre></div>
+</div>
+<p>Figure 2 and its P-side inputs (the P tail estimates and the VAR volatility
+forecasts). This builds the P panel, Figure 1’s option measures and Table 7
+first if you don’t have them yet:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>figure2
+</pre></div>
+</div>
+<p>Plain <code class="docutils literal notranslate"><span class="pre">doit</span></code> also pulls the TAQ months after <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>, through
+<code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> (Aug 29, 2025: about 17 years of SPY bars, one WRDS query per month), and
+BPQ’s realized measures (a public download): the P sensitivity figures need the
+first, the BPQ check the second. It also builds the update below (SPX options
+through <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>), which the walkthrough notebook and the ChartBook site
+show, so <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">run_notebooks</span></code> and <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">build_chartbook_site</span></code> build it too. To
+build without any of these, name the tasks, e.g. <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">figure2</span></code>.</p>
+<p>The update (every exhibit recomputed on January 2009 through <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>;
+see “Update” below). On the first run it pulls about 17 years of SPX options
+from WRDS; the replication’s files are not touched:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>update
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span></code> tracks file dependencies, so rerunning only redoes steps whose code or
+inputs changed. <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">list</span></code> shows all tasks.</p>
+<p>If a pull task fails with <code class="docutils literal notranslate"><span class="pre">EOFError:</span> <span class="pre">EOF</span> <span class="pre">when</span> <span class="pre">reading</span> <span class="pre">a</span> <span class="pre">line</span></code>, <code class="docutils literal notranslate"><span class="pre">wrds</span></code> could
+not log in with your saved <code class="docutils literal notranslate"><span class="pre">~/.pgpass</span></code> and tried to prompt for a password.
+Run <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">src</span> <span class="pre">&amp;&amp;</span> <span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">wrds;</span> <span class="pre">wrds.Connection()&quot;</span></code> once to log in
+interactively (and approve Duo if asked), then rerun <code class="docutils literal notranslate"><span class="pre">doit</span></code>.</p>
+</section>
+<section id="test">
+<h3>5. Test<a class="headerlink" href="#test" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest
+</pre></div>
+</div>
+<p>Unit tests use synthetic data and always run. Replication and data-validation
+tests read the pulled data and are skipped (with a message) if it is missing,
+which is what happens in GitHub Actions.</p>
+</section>
+</section>
+<section id="figure-1-risk-neutral-implied-measures">
+<h2>Figure 1: Risk-neutral implied measures<a class="headerlink" href="#figure-1-risk-neutral-implied-measures" title="Link to this heading">#</a></h2>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">figure1</span></code>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pull SPX options, forwards, zero curve (OptionMetrics)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/pull_optionmetrics.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/optionmetrics/*.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Clean to nearest-maturity OTM panel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/clean_optionmetrics.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/spx_options_clean.parquet</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/optionmetrics_filter_counts.{csv,tex}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Compute daily RT^Q(k), LT^Q(k), QV^Q</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/risk_neutral_measures.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/risk_neutral_measures.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Plot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/plot_figure1.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure1_implied_measures.{png,pdf}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Validate against CBOE VIX (FRED)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/pull_fred.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/validate_options.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/validation_vix*.{png,pdf,csv,tex}</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/option_coverage.{png,pdf}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Implementation choices (all from Section 4.2 and footnotes 28-29 of the
+working paper unless noted):</p>
+<ul class="simple">
+<li><p><strong>Contracts:</strong> standard AM-settled monthly SPX options (secid 108105); weeklies,
+end-of-month, and PM-settled quarterlies are dropped.</p></li>
+<li><p><strong>Quote filters:</strong> bid &gt; 0, ask &gt; bid, implied volatility available
+(Carr and Wu style).</p></li>
+<li><p><strong>Maturity:</strong> the nearest expiration with at least 8 calendar days left.</p></li>
+<li><p><strong>Tails:</strong> implied vols of OTM options are linearly interpolated to
+K/F = 0.9 (puts) and 1.1 (calls); if no option is deeper OTM than the
+target, the deepest available IV is used. Prices come from Black’s formula
+on the OptionMetrics forward.</p></li>
+<li><p><strong>Implied vols (deviation from the paper):</strong> the paper uses OptionMetrics’
+implied vols directly. Those are computed with OptionMetrics’ own spot,
+dividend, rate, and maturity inputs, so pricing them with our forward and
+maturity does not reproduce the market quotes, and the error blows up near
+expiry. We instead back the vols out of the mid quotes with the same
+forward and maturity used for pricing, so the tail measures are consistent
+with observed prices. This lowers average LT^Q by about 20% and brings the
+spikes in line with the paper (LT^Q on 1998-09-10: 44 with vendor vols, 30
+with ours; the paper’s fall 1998 peak is about 27).</p></li>
+<li><p><strong>QV^Q:</strong> CBOE VIX formula on the same nearest-maturity OTM options. At K_0
+the put/call average is formed via put-call parity (our choice, since only
+OTM quotes are kept).</p></li>
+<li><p><strong>Business time:</strong> <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">t</span></code> = NYSE trading days strictly between the quote
+date and the Friday-open settlement, divided by 252. This gives a median
+of 14 days, matching footnote 28.</p></li>
+<li><p><strong>Zero curve:</strong> OptionMetrics does not publish it on bond-market holidays
+(Columbus Day, Veterans Day); the previous day’s curve is used (our choice).</p></li>
+</ul>
+<p>Replication tests (<code class="docutils literal notranslate"><span class="pre">src/test_figure1_replication.py</span></code>, tolerances fixed before
+the first run):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Check</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Ours</p></th>
+<th class="head"><p>Tolerance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Trading days, 1996-2008</p></td>
+<td><p>3,237</p></td>
+<td><p>3,272</p></td>
+<td><p>±2%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Median trading days to expiry</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
+<td><p>±1</p></td>
+</tr>
+<tr class="row-even"><td><p>Mean QV^Q, Jan 1996 - Jun 2007 (Table 2)</p></td>
+<td><p>0.0472</p></td>
+<td><p>0.0464</p></td>
+<td><p>±2 s.e. (0.0092)</p></td>
+</tr>
+<tr class="row-odd"><td><p>LT^Q &gt; RT^Q</p></td>
+<td><p>“substantially exceeds”</p></td>
+<td><p>99.9% of days</p></td>
+<td><p>≥ 90% of days</p></td>
+</tr>
+<tr class="row-even"><td><p>Fall 2008 peak of sqrt(QV^Q)</p></td>
+<td><p>~100 (figure)</p></td>
+<td><p>107</p></td>
+<td><p>80-120</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Data validation (<code class="docutils literal notranslate"><span class="pre">src/test_validation_options.py</span></code>): our sqrt(QV^Q) has a
+correlation of 0.986 with the CBOE VIX and a median ratio of 0.995;
+put-call parity reproduces the OptionMetrics forward; every trading day has
+at least 5 OTM puts and 3 OTM calls.</p>
+<p>Known differences from the paper:</p>
+<ul class="simple">
+<li><p><strong>Day count:</strong> we keep 3,272 days vs. the paper’s 3,237. Every trading day
+has usable options, and neither the paper’s filters nor alternative
+readings of the 8-day rule drop days, so the gap is most likely a
+difference in OptionMetrics data vintage (the database has been revised
+since 2010). It is within the pre-set ±2% tolerance; we do not add
+filters to hit the paper’s number.</p></li>
+<li><p><strong>March 2008 spike:</strong> LT^Q on 2008-03-14 (Bear Stearns) is 15 vs. about 10 in
+the paper. That day has exactly 8 calendar days to the Saturday expiration
+but 7 to the Friday settlement; counting the 8 days to settlement would roll
+it to April options and remove the spike. The paper does not say which it
+uses; we keep the literal reading (calendar days to expiration).</p></li>
+</ul>
+</section>
+<section id="table-7-q-tail-parameters">
+<h2>Table 7: Q tail parameters<a class="headerlink" href="#table-7-q-tail-parameters" title="Link to this heading">#</a></h2>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">table7</span> <span class="pre">validate_q_tails</span></code>), starting from the cleaned options
+of Figure 1:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Daily RT^Q(k) and LT^Q(k) at the six moneyness levels</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/q_tail_measures.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/q_tail_measures.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Tail integrals of the generalized Pareto tail model (Appendix A)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/tail_integrals.py</span></code></p></td>
+<td><p>(functions)</p></td>
+</tr>
+<tr class="row-even"><td><p>Exactly identified GMM, standard errors, exhibits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/estimate_q_tails.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table7_q_tail_parameters.{csv,tex}</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table7_tail_means.{csv,tex}</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table7_tail_fit.{png,pdf}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Validate the six measures</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/validate_q_tails.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/q_tail_interpolation_check.parquet</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/q_tail_checks.{csv,tex}</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/q_tail_checks_by_year.{png,pdf}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Method (Appendix A.2 of the working paper):</p>
+<ul class="simple">
+<li><p><strong>Moments:</strong> the sample means of LT^Q at K/F = 0.925, 0.9125 and 0.9 and of
+RT^Q at K/F = 1.075, 1.0875 and 1.1, over January 1996 - June 2007
+(<code class="docutils literal notranslate"><span class="pre">ESTIMATION_END_DATE</span></code>; 2,892 days). The six measures are built exactly as
+Figure 1’s, with the same functions; at K/F = 0.9 and 1.1 they equal
+Figure 1’s series.</p></li>
+<li><p><strong>Model:</strong> beyond moves of 7.5% (<code class="docutils literal notranslate"><span class="pre">tr+</span> <span class="pre">=</span> <span class="pre">0.075</span></code>, <code class="docutils literal notranslate"><span class="pre">tr-</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">-</span> <span class="pre">0.075)</span></code>), each
+jump tail is generalized Pareto with shape xi and scale sigma. The third
+parameter, alpha * nu_bar(tr), is the average yearly rate of jumps larger
+than 7.5% under Q (it is also the ±7.5% row of Table 1).
+<code class="docutils literal notranslate"><span class="pre">src/tail_integrals.py</span></code> has the paper’s closed forms for E[RT^Q(k)] and
+E[LT^Q(k)] (page 39); the left tail uses the hypergeometric function 2F1.</p></li>
+<li><p><strong>Estimation:</strong> three moments and three parameters per tail, so the GMM is
+exactly identified: the estimates make the model’s means equal the sample
+means. The two ratios of the means pin down xi and sigma, and the rate
+follows from the first mean.</p></li>
+<li><p><strong>Standard errors (our choice):</strong> delta method with a Parzen-kernel
+long-run covariance with 70 lags, because the daily measures are highly
+persistent. The paper does not say how it computed Table 7’s standard
+errors; 70-lag Parzen is what it reports for its rank test on these daily
+option measures (Table 4; Table 3 uses it for the realized P-side measures).</p></li>
+</ul>
+<p>Replication tests (<code class="docutils literal notranslate"><span class="pre">src/test_table7_replication.py</span></code>, tolerances fixed before
+the GMM was first run on the data). Standard errors in parentheses:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Ours</p></th>
+<th class="head"><p>Tolerance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>xi-</p></td>
+<td><p>0.2581 (0.0282)</p></td>
+<td><p>0.2787 (0.0246)</p></td>
+<td><p>±0.0845 (3 s.e.)</p></td>
+</tr>
+<tr class="row-odd"><td><p>sigma-</p></td>
+<td><p>0.0497 (0.0021)</p></td>
+<td><p>0.0485 (0.0024)</p></td>
+<td><p>±0.0124 (25%)</p></td>
+</tr>
+<tr class="row-even"><td><p>alpha- nu_bar-(1/(1-0.075))</p></td>
+<td><p>0.9888 (0.0525)</p></td>
+<td><p>1.0446 (0.0885)</p></td>
+<td><p>±0.2472 (25%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>xi+</p></td>
+<td><p>0.0793 (0.0147)</p></td>
+<td><p>0.0914 (0.0193)</p></td>
+<td><p>±0.0441 (3 s.e.)</p></td>
+</tr>
+<tr class="row-even"><td><p>sigma+</p></td>
+<td><p>0.0238 (0.0010)</p></td>
+<td><p>0.0237 (0.0013)</p></td>
+<td><p>±0.0060 (25%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>alpha+ nu_bar+(0.075)</p></td>
+<td><p>0.5551 (0.0443)</p></td>
+<td><p>0.5881 (0.0794)</p></td>
+<td><p>±0.1388 (25%)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each estimate must be within 3 of the paper’s standard errors or 25% of its
+value, whichever is wider; our standard errors must be within a factor of 3
+of the paper’s; and, as the paper says, the left tail must be higher and
+heavier than the right (alpha- nu_bar- &gt; alpha+ nu_bar+ and xi- &gt; xi+). All
+pass, and every estimate is within 1.1 of the paper’s standard errors. The
+unit tests (<code class="docutils literal notranslate"><span class="pre">src/test_tail_integrals.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/test_q_tails.py</span></code>) check the
+closed forms against numerical integration, check that Table 7’s estimates
+reproduce the Q column of Table 1, and check the six measures and the GMM on
+synthetic data with known answers.</p>
+<p>Data validation (<code class="docutils literal notranslate"><span class="pre">src/test_validation_q_tails.py</span></code>, tolerances in
+<code class="docutils literal notranslate"><span class="pre">src/validation_tolerances.py</span></code>, fixed before the first run; exhibits
+<code class="docutils literal notranslate"><span class="pre">_output/q_tail_checks.*</span></code> and <code class="docutils literal notranslate"><span class="pre">_output/q_tail_checks_by_year.*</span></code>).
+The checks cover all 3,272 trading days the pipeline builds (January 1996 -
+December 2008), not only Table 7’s estimation window:</p>
+<ul>
+<li><p>All six measures exist on every trading day.</p></li>
+<li><p>The paper’s interpolation step is accurate. Leaving out each quoted option
+near the targets and pricing it from its two neighbours misses its mid
+quote by a median of 0.25 (puts) and 0.31 (calls) half bid-ask spreads, so
+the interpolation error is well inside the quotes’ own spread (tolerance:
+median at most 1).</p></li>
+<li><p>At K/F = 0.9 and 1.1 the measures equal Figure 1’s series exactly.</p></li>
+<li><p><strong>Not met: no-arbitrage in strike.</strong> We required each tail’s three values to
+be monotone in the strike on at least 99% of days and convex on at least
+95%. They are monotone on 95.5% (puts) and 96.1% (calls) of days and convex
+on 84.4% and 90.3%.</p>
+<ul class="simple">
+<li><p>Monotonicity: on 97% (puts) and 92% (calls) of the non-monotone days the
+quoted mid prices are themselves out of order, and on 99% and 98% there
+is still no arbitrage at the bid and ask. Deep out-of-the-money options
+are quoted a few ticks wide, and a wider spread on a deeper strike can
+lift its mid above a shallower strike’s.</p></li>
+<li><p>Convexity: on about half of the non-convex days (53% puts, 55% calls) the
+mids are out of order; the rest comes from noisy mids and the kinks of
+the piecewise-linear vol interpolation. We did not test butterfly
+arbitrage at the bid and ask.</p></li>
+<li><p>For puts, violations cluster in the calm years 2004-2006, with convexity
+violations also high in 1996-1998; for calls, in 2004-2007.</p></li>
+</ul>
+<p>The paper’s measures come from the same mid quotes. We kept the tolerances
+and mark these four tests as expected failures (<code class="docutils literal notranslate"><span class="pre">xfail</span></code>, strict, failing
+only on the tolerance assertion), so they fail loudly if the data ever
+starts passing or if anything else goes wrong.</p>
+</li>
+<li><p><strong>Right-tail coverage:</strong> quotes reach beyond K/F = 1.075, 1.0875 and 1.1 on
+72%, 59% and 47% of all days, and on 70%, 56% and 44% of the days in Table
+7’s window (left tail: 99-100%). On the other days the deepest call’s
+implied vol stands in (footnote 29), as in the paper; this is most common
+in 1996 and 2005-2007. It also means the right-tail shape (xi+, sigma+)
+rests partly on that proxy.</p></li>
+</ul>
+<p>Known differences from the paper: rows 23 (standard errors) and 24 (level) of
+“Deviations from the paper”.</p>
+</section>
+<section id="table-1-mean-jump-intensities">
+<h2>Table 1: Mean jump intensities<a class="headerlink" href="#table-1-mean-jump-intensities" title="Link to this heading">#</a></h2>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">table1</span> <span class="pre">validate_tail_extrapolation</span></code>), starting from Table 7’s
+six daily measures and the P tail fit:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>P tail fit (Table 6 model; see “P tail estimates”)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/p_tail_fit.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/p_tail_fit.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Intensities from the fitted tails, delta-method standard errors, exhibits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/jump_intensities.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table1_jump_intensities.{csv,tex,png,pdf}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Check the fitted Q tails against deeper out-of-the-money options</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/validate_tail_extrapolation.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/q_tail_deep_measures.parquet</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/tail_extrapolation_check.{csv,tex,png,pdf}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Method (Table 1 of the working paper, page 18):</p>
+<ul class="simple">
+<li><p><strong>Intensity:</strong> the average yearly rate of jumps beyond a fitted tail’s
+truncation level, times the share of those jumps that are also larger than
+the given move under the generalized Pareto tail:
+rate * (1 + xi (psi(move) - tr) / sigma)^(-1/xi). Moves are percentage
+changes in the price level, so a 10% fall is psi = 1/(1 - 0.10) on the left
+tail’s scale (<code class="docutils literal notranslate"><span class="pre">tail_integrals.jump_rate</span></code>).</p></li>
+<li><p><strong>Under Q (step 3):</strong> the fit is Table 7’s. <code class="docutils literal notranslate"><span class="pre">jump_intensities.py</span></code> refits it
+with <code class="docutils literal notranslate"><span class="pre">estimate_q_tails.py</span></code>, because the standard errors need the covariance
+of (xi, sigma, rate), which Table 7 does not report. The truncation levels
+are the 7.5% moves themselves, so the ±7.5% rows equal Table 7’s rate
+parameters and their standard errors.</p></li>
+<li><p><strong>Under P (step 5):</strong> the fit is the paper’s Table 6 model, estimated by
+<code class="docutils literal notranslate"><span class="pre">estimate_p_tails.py</span></code> and handed over by <code class="docutils literal notranslate"><span class="pre">p_tail_fit.py</span></code> in
+<code class="docutils literal notranslate"><span class="pre">_data/p_tail_fit.parquet</span></code> (format: <code class="docutils literal notranslate"><span class="pre">jump_intensities.tail_fits_to_frame</span></code>):
+per tail, xi, sigma, tr (e^0.006 - 1 for rises, e^0.006 for falls), the
+yearly rate of moves beyond tr over full days (deviation 17), and the
+covariance of the three. Its sample is September 2003 - December 2008
+(deviation 1), so the P column covers a different window from the paper’s
+(January 1990 - June 2007) and from our Q column (January 1996 - June 2007).</p></li>
+<li><p><strong>Standard errors:</strong> delta method on each fit’s covariance: for Q, a Parzen
+kernel with 70 lags, as for Table 7; for P, the P tail GMM’s (deviation 18).</p></li>
+</ul>
+<p>Replication tests (<code class="docutils literal notranslate"><span class="pre">src/test_table1_replication.py</span></code>). Our Q intensities are a
+function of our Table 7 estimates, which were known when these tolerances were
+set, so for Q they cannot be blind: we applied Table 7’s pre-registered rule
+unchanged (3 of the paper’s standard errors or 25%, whichever is wider). The P
+tolerances, the same rule, were blind: they were committed on December 3,
+before any P estimate existed. Standard errors in parentheses:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump size</p></th>
+<th class="head"><p>Paper, Q</p></th>
+<th class="head"><p>Ours, Q</p></th>
+<th class="head"><p>Tolerance</p></th>
+<th class="head"><p>Paper, P</p></th>
+<th class="head"><p>Ours, P</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>&gt; 7.5%</p></td>
+<td><p>0.5551 (0.0443)</p></td>
+<td><p>0.5881 (0.0794)</p></td>
+<td><p>±0.1388 (25%)</p></td>
+<td><p>0.0098 (0.0142)</p></td>
+<td><p>0.0038 (0.0069)</p></td>
+</tr>
+<tr class="row-odd"><td><p>&gt; 10%</p></td>
+<td><p>0.2026 (0.0206)</p></td>
+<td><p>0.2144 (0.0362)</p></td>
+<td><p>±0.0618 (3 s.e.)</p></td>
+<td><p>0.0050 (0.0083)</p></td>
+<td><p>0.0010 (0.0021)</p></td>
+</tr>
+<tr class="row-even"><td><p>&gt; 20%</p></td>
+<td><p>0.0069 (0.0014)</p></td>
+<td><p>0.0079 (0.0020)</p></td>
+<td><p>±0.0042 (3 s.e.)</p></td>
+<td><p>0.0010 (0.0022)</p></td>
+<td><p>3.2e-5 (1.0e-4)</p></td>
+</tr>
+<tr class="row-odd"><td><p>&lt; -7.5%</p></td>
+<td><p>0.9888 (0.0525)</p></td>
+<td><p>1.0446 (0.0885)</p></td>
+<td><p>±0.2472 (25%)</p></td>
+<td><p>0.0036 (0.0048)</p></td>
+<td><p>7.0e-5 (2.8e-4)</p></td>
+</tr>
+<tr class="row-even"><td><p>&lt; -10%</p></td>
+<td><p>0.5640 (0.0346)</p></td>
+<td><p>0.5901 (0.0589)</p></td>
+<td><p>±0.1410 (25%)</p></td>
+<td><p>0.0017 (0.0026)</p></td>
+<td><p>6.5e-6 (3.5e-5)</p></td>
+</tr>
+<tr class="row-odd"><td><p>&lt; -20%</p></td>
+<td><p>0.0862 (0.0084)</p></td>
+<td><p>0.0916 (0.0121)</p></td>
+<td><p>±0.0252 (3 s.e.)</p></td>
+<td><p>0.0002 (0.0005)</p></td>
+<td><p>1.1e-8 (9.6e-8)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All Q tests pass:</p>
+<ul class="simple">
+<li><p>Our intensities are 4.6-14% above the paper’s, within 1.1 of its standard
+errors.</p></li>
+<li><p>Our standard errors are 1.4-1.8 times the paper’s (tolerance: a factor of 3).</p></li>
+<li><p>Falls are more likely than rises at every size, the “investor fears” of
+page 18.</p></li>
+</ul>
+<p>Under P, 9 of the 14 tests pass and the other 5 are expected failures:</p>
+<ul class="simple">
+<li><p><strong>Pass, but only because the band is wide:</strong> every P intensity is within
+the tolerance, because the paper’s own P standard errors are larger than its
+estimates. Ours are 39%, 19% and 3% of the paper’s for rises beyond 7.5%,
+10% and 20%, and 2%, 0.4% and about 0.005% for falls.</p></li>
+<li><p><strong>Pass:</strong> Q is above P at every size, by far more than 10 times for falls
+(the paper’s “orders of magnitude”), and the left and right P tails are
+within 2 standard errors of each other, as page 18 says.</p></li>
+<li><p><strong>Not met: standard errors within a factor of 3 of the paper’s.</strong> Only
+rises beyond 7.5% pass (0.49); the other five ratios run from 0.25 down to
+0.0002. Standard errors scale with the intensities, and ours are far lower.
+The check was meant to catch a units slip; here it fails because the P
+tails are thin. The tolerance stays, and the five tests are strict expected
+failures.</p></li>
+<li><p><strong>Why the P tails are thin:</strong> the P tail fit sees mostly the 2008 crisis,
+when most 5-minute moves beyond 0.6% are ordinary volatility rather than
+jumps, so xi comes out 0.12 (falls) and 0.20 (rises) against the paper’s
+0.39 and 0.44 (see “P tail estimates” and Figure 2’s known differences).
+Extrapolated from 0.6% out to 7.5%-20%, a thin tail falls off very fast,
+most of all for falls.</p></li>
+</ul>
+<p>The unit tests (<code class="docutils literal notranslate"><span class="pre">src/test_jump_intensities.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">src/test_tail_extrapolation.py</span></code>) check:</p>
+<ul class="simple">
+<li><p>the delta-method gradient against finite differences;</p></li>
+<li><p>that the refit reproduces Table 7;</p></li>
+<li><p>the P-fit file format;</p></li>
+<li><p>the validation code, on synthetic data.</p></li>
+</ul>
+<p>Data validation (<code class="docutils literal notranslate"><span class="pre">src/test_validation_tail_extrapolation.py</span></code>; levels and
+tolerances in <code class="docutils literal notranslate"><span class="pre">src/validation_tolerances.py</span></code>, fixed before the first run;
+exhibits <code class="docutils literal notranslate"><span class="pre">_output/tail_extrapolation_check.*</span></code>).</p>
+<ul class="simple">
+<li><p><strong>What is checked:</strong> the ±20% rows extrapolate the fitted tails well beyond
+the options the fit uses (K/F = 0.9-0.925 and 1.075-1.1), so deeper
+options, which the fit never sees, test the extrapolation.</p></li>
+<li><p><strong>Why a ratio:</strong> under the paper’s model the tail’s shape does not change
+over time. So on any set of days, the mean measure at a deeper level divided
+by the mean measure at K/F = 0.9 (puts) or 1.1 (calls) must equal the fitted
+tail’s ratio.</p></li>
+<li><p><strong>Which days:</strong> those in Table 7’s window whose quotes reach the level.</p></li>
+<li><p><strong>Tolerance:</strong> within 3 standard errors or 25%, whichever is wider.</p></li>
+<li><p><strong>Diagnostic:</strong> we also compare, day by day, the first quoted option at or
+beyond each level with the fitted tail’s value at that option’s strike. Is
+the fitted value inside the bid-ask quotes, below the bid (the quotes say
+the tail is fatter than the fit) or above the ask (thinner)?</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Days with quotes</p></th>
+<th class="head"><p>Observed</p></th>
+<th class="head"><p>Our fit</p></th>
+<th class="head"><p>Gap</p></th>
+<th class="head"><p>Fit vs. first quote: inside / below bid / above ask</p></th>
+<th class="head"><p>Tolerance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Put, K/F = 0.85</p></td>
+<td><p>2,524 (87%)</p></td>
+<td><p>0.426 (0.010)</p></td>
+<td><p>0.421 (0.012)</p></td>
+<td><p>+1%</p></td>
+<td><p>63% / 13% / 24%</p></td>
+<td><p>met</p></td>
+</tr>
+<tr class="row-odd"><td><p>Put, K/F = 0.80</p></td>
+<td><p>1,859 (64%)</p></td>
+<td><p>0.203 (0.009)</p></td>
+<td><p>0.194 (0.012)</p></td>
+<td><p>+5%</p></td>
+<td><p>62% / 15% / 23%</p></td>
+<td><p>met</p></td>
+</tr>
+<tr class="row-even"><td><p>Call, K/F = 1.15</p></td>
+<td><p>390 (13%)</p></td>
+<td><p>0.277 (0.010)</p></td>
+<td><p>0.199 (0.014)</p></td>
+<td><p>+39%</p></td>
+<td><p>59% / 39% / 1%</p></td>
+<td><p><strong>not met</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Call, K/F = 1.20</p></td>
+<td><p>103 (4%)</p></td>
+<td><p>0.108 (0.006)</p></td>
+<td><p>0.050 (0.007)</p></td>
+<td><p>+117%</p></td>
+<td><p>45% / 55% / 0%</p></td>
+<td><p>not judged (&lt; 250 days)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Puts:</strong> the fitted left tail predicts the deeper puts within 1% and 5%.
+The quotes don’t lean against it either: the fitted value is inside them on
+about 62% of days, and the misses go both ways. So Table 1’s crash rows
+rest on an extrapolation the option prices support.</p></li>
+<li><p><strong>Not met, calls at K/F = 1.15:</strong></p>
+<ul>
+<li><p>These calls are quoted on only 13% of days, mostly 1998-2003.</p></li>
+<li><p>On those days they are richer than the fitted right tail: the observed
+ratio is 39% above the fit.</p></li>
+<li><p>Day by day, the first call beyond 1.15 has its bid above the fitted value
+on 39% of the days, and its ask below it on only 1%.</p></li>
+<li><p>On those days the median bid is 0.19 index points against a fitted 0.14
+(the minimum tick is 0.05). So these are not just calls quoted at the
+smallest possible bid.</p></li>
+<li><p>So on the days we can check, the quotes point to a fatter right tail
+beyond 15% than the fit to the 7.5-10% calls. Either the tail’s shape
+varies over time (these are mostly volatile years), or the generalized
+Pareto fit understates the far right tail.</p></li>
+<li><p>As for Table 7, we kept the tolerance and mark this test as an expected
+failure (<code class="docutils literal notranslate"><span class="pre">xfail</span></code>, strict, failing only on the tolerance assertion).</p></li>
+</ul>
+</li>
+<li><p><strong>Reading the &gt; 20% row:</strong> the intensity of rises above 20%, ours and the
+paper’s (which extrapolates the same way), may be too low, at least on the
+days deep calls are quoted. Calls at K/F = 1.20 (103 days, too few to
+judge) point the same way.</p></li>
+</ul>
+<p>Known differences from the paper: rows 25 (Q column), 26 (P column) and 27
+(the paper’s Table 6 against its Table 1) of “Deviations from the paper”.</p>
+</section>
+<section id="spy-5-minute-bars-from-taq-p-side">
+<h2>SPY 5-minute bars from TAQ (P side)<a class="headerlink" href="#spy-5-minute-bars-from-taq-p-side" title="Link to this heading">#</a></h2>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">pull:taq_spy</span> <span class="pre">clean_taq</span></code>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pull SPY 5-minute bars from WRDS TAQ (one query per month, aggregated on the server)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/pull_taq.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/taq/bars/year=YYYY/month=MM/bars.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Complete the 5-minute grid (fill empty bars, early-close days)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/clean_taq.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/taq/spy_bars_5min.parquet</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The paper uses 5-minute S&amp;P 500 futures prices from Tick Data (Section 4.1).
+TAQ has no index futures, so SPY trades stand in for them. The WRDS
+millisecond TAQ tables (<code class="docutils literal notranslate"><span class="pre">taqm_YYYY.ctm_YYYYMMDD</span></code>) start on 2003-09-10
+(<code class="docutils literal notranslate"><span class="pre">SPY_START_DATE</span></code> in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code>), so the bars cover 2003-09-10 to
+<code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>.</p>
+<p>Implementation choices:</p>
+<ul class="simple">
+<li><p><strong>Session:</strong> trades after 09:30:00 and at or before 16:15:00 ET. Bar t
+covers (t - 5 min, t] and is stamped with its end time, so a full day has
+81 bars (09:35-16:15 ET, the paper’s “81 prices per day” from 8:35 to 15:15
+CST) and an early-close day 45 (to 13:15 ET). SPY trades for 15 minutes
+after the NYSE close, so the last bars include the closing auction print.</p></li>
+<li><p><strong>Trade filters (in the SQL):</strong> <code class="docutils literal notranslate"><span class="pre">tr_corr</span> <span class="pre">=</span> <span class="pre">'00'</span></code> (never corrected or
+cancelled), and every sale condition on a trade must be blank, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, <code class="docutils literal notranslate"><span class="pre">E</span></code>,
+<code class="docutils literal notranslate"><span class="pre">F</span></code> or <code class="docutils literal notranslate"><span class="pre">6</span></code> (closing auction). Extended-hours, out-of-sequence, odd-lot and
+average-price trades are dropped.</p></li>
+<li><p><strong>Empty bars:</strong> filled with the previous bar’s close; <code class="docutils literal notranslate"><span class="pre">n_trades</span> <span class="pre">=</span> <span class="pre">0</span></code> marks
+them.</p></li>
+<li><p><strong>Resuming:</strong> a month whose file exists is skipped, so an interrupted pull
+can simply be rerun. Delete a month’s file to re-pull it (e.g. after
+changing the query).</p></li>
+<li><p><strong>Update:</strong> <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">pull:taq_spy_update</span></code> pulls the months after <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>
+through <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>.</p></li>
+</ul>
+<p>Tests (<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">src/test_taq.py</span></code>, or <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">test_taq</span></code>): unit tests always run;
+data tests run once the bars are pulled. They check that every month and
+every NYSE trading day is present, that bars lie on the 5-minute grid inside
+the session with the bar count the NYSE calendar implies (81 on full days, 45
+on early closes), that no 5-minute return exceeds 5%, that SPY x 10 stays
+within 0.5% (median) and 2% (maximum) of the SPX close, compared at the NYSE
+close (needs <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">pull:optionmetrics_spx</span></code>), and that realized variance on
+2008-10-13 is at least 5 times the median day.</p>
+<p>Known item: the NYSE calendar has a 15:56 close on 2005-06-01, so that day’s
+grid ends at 16:10 (80 bars) and its last traded bar (16:15) is dropped.</p>
+</section>
+<section id="figure-2-equity-and-variance-risk-premia-due-to-large-jumps">
+<h2>Figure 2: Equity and variance risk premia due to large jumps<a class="headerlink" href="#figure-2-equity-and-variance-risk-premia-due-to-large-jumps" title="Link to this heading">#</a></h2>
+<p>Figure 2 plots ERP(k) and VRP(k): the parts of the equity and variance risk
+premia that compensate for jumps larger than 10% (log moves above ln 1.1 or
+below ln 0.9). Each is a P (statistical) expectation minus a Q (risk-neutral)
+one, averaged over 22 trading days (equations 1.12-1.13, footnote 32).</p>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">figure2</span></code>). The P side starts from the P
+panel (<code class="docutils literal notranslate"><span class="pre">src/realized_measures.py</span></code>: realized CV, RJV, LJV, overnight returns and
+every 5-minute increment, in <code class="docutils literal notranslate"><span class="pre">_data/p_panel/</span></code>), which also produces Figure 6:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>P tail parameters by GMM (the paper’s Table 6 model, Appendix A.1)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/estimate_p_tails.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/p_tail_parameters.csv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>VAR(22) forecast of volatility to each option’s expiry (Appendix C)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/var_forecasts.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/expected_cv.parquet</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>P tail fit for Table 1: xi, sigma, the full-day rate beyond 0.6% and their covariance, per tail (read by <code class="docutils literal notranslate"><span class="pre">jump_intensities.py</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/p_tail_fit.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/p_tail_fit.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>ERP(k), VRP(k): P part minus Q part</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/jump_risk_premia.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/jump_risk_premia.parquet</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Figure 2, and the same axes over 1996-2008</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/plot_figure2.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure2_jump_risk_premia.{png,pdf}</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/figure2_paper_window.{png,pdf}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="sample-deviation-from-the-paper-per-the-course-instructions">
+<h3>Sample (deviation from the paper, per the course instructions)<a class="headerlink" href="#sample-deviation-from-the-paper-per-the-course-instructions" title="Link to this heading">#</a></h3>
+<p>The paper estimates every P and Q parameter on data through June 2007 and
+shows July 2007 - December 2008 as out of sample. TAQ starts in September 2003,
+and SPY has only 2 five-minute moves larger than 0.6% before July 2007
+against 560 from July 2007 to December 2008. So the P tail cannot be fit on
+data through June 2007. Following the course staff’s instructions, the P tails
+and the VAR are estimated on <strong>September 2003 - December 2008</strong>
+(<code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_START_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_END_DATE</span></code> in <code class="docutils literal notranslate"><span class="pre">settings.py</span></code>), the
+overlap with the paper’s sample. Figure 2 therefore has <strong>no separate
+out-of-sample period</strong>. The shaded area in our figure only marks where the
+paper’s out-of-sample period was. The Q side uses Table 7 as replicated
+(January 1996 - June 2007).</p>
+</section>
+<section id="method">
+<h3>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Q part</strong> (Section 2, Appendix A.2). Under (2.6) the time variation of the
+Q jump measure is the same for all jump sizes within a tail. So each day’s
+Q expectation is that day’s LT^Q(0.9) or RT^Q(1.1) from Figure 1, times a
+ratio of integrals over the GPD tail fitted in Table 7.</p></li>
+<li><p><strong>P part</strong> (equations 3.6-3.8). The jump intensity is a + b E[CV] / (1 - π)
+per tail and full day (row 17 of the deviations), with a, b, π and the GPD
+shape estimated as in the paper’s Table 6 and E[CV] the VAR forecast of the
+average daily continuous variation until the option expires. All tail
+integrals use <code class="docutils literal notranslate"><span class="pre">src/tail_integrals.py</span></code> (Table 7’s code).</p></li>
+<li><p><strong>Inputs from the P panel:</strong> the 5-minute increments beyond ±0.6% (the
+tail fit’s exceedances), and daily CV, RV, RJV, LJV and the squared overnight
+return (the jump-count and π moments, and the VAR).</p></li>
+<li><p><strong>Units</strong> as in the paper: annualized over 252 trading days; the P tail
+estimates and the VAR use daily percent squared.</p></li>
+<li><p><strong>Tables 6 and 8 are inputs here, not exhibits.</strong> We estimate the P tails and
+the VAR only because Figure 2 needs them (the course staff asked for the P
+tails to be estimated on our window). Their estimators are tested on
+simulated data with known answers (<code class="docutils literal notranslate"><span class="pre">src/test_figure2_units.py</span></code>), not against
+the paper’s Tables 6 and 8.</p></li>
+</ul>
+<p>Our choices beyond the paper are rows 17-20 of “Deviations from the paper”.</p>
+</section>
+<section id="results">
+<h3>Results<a class="headerlink" href="#results" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Check (tolerances fixed before the first run)</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Ours</p></th>
+<th class="head"><p>Tolerance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Median ERP(k), Jan 1996 - Jun 2007 (options only)</p></td>
+<td><p>5.2%</p></td>
+<td><p>4.4%</p></td>
+<td><p>±25%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Median ERP(k), Jan 1996 - Dec 2008 (options only)</p></td>
+<td><p>5.6%</p></td>
+<td><p>4.6%</p></td>
+<td><p>±25%</p></td>
+</tr>
+<tr class="row-even"><td><p>Table 2: Q x² moment, right tail</p></td>
+<td><p>0.0032</p></td>
+<td><p>0.0033</p></td>
+<td><p>±25%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 2: Q x² moment, left tail</p></td>
+<td><p>0.0180</p></td>
+<td><p>0.0210</p></td>
+<td><p>±25%</p></td>
+</tr>
+<tr class="row-even"><td><p>VRP(k) trough, fall 2008 (22-day average)</p></td>
+<td><p>about -0.41</p></td>
+<td><p>-0.47</p></td>
+<td><p>-0.60 to -0.25</p></td>
+</tr>
+<tr class="row-odd"><td><p>ERP(k), 2004-2006 (22-day median)</p></td>
+<td><p>about 1-5%</p></td>
+<td><p>2.1%</p></td>
+<td><p>1-6%</p></td>
+</tr>
+<tr class="row-even"><td><p>P part / Q part (ERP and VRP)</p></td>
+<td><p>1-6% (Table 2)</p></td>
+<td><p>0.08% (ERP), 0.05% (VRP)</p></td>
+<td><p>≤ 10%</p></td>
+</tr>
+<tr class="row-odd"><td><p>ERP(k) peak, fall 2008 vs. fall 1998</p></td>
+<td><p>about equal</p></td>
+<td><p>11% vs. 36%</p></td>
+<td><p>ratio 0.67-1.5 (<strong>not met</strong>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Ten tests in <code class="docutils literal notranslate"><span class="pre">src/test_figure2_replication.py</span></code> pass, and the one marked
+<strong>not met</strong> is an expected failure (see below). They include a check that the
+VAR gives a volatility forecast on every option day. The P panel’s own
+validation (every NYSE day present, the 0.6% move counts against the course
+staff’s) is in the “SPY 5-minute bars” and P-panel tests.</p>
+<p><strong>Over the paper’s own window</strong> (<code class="docutils literal notranslate"><span class="pre">figure2_paper_window.png</span></code>), the options-only
+premia track the paper’s Figure 2:</p>
+<ul class="simple">
+<li><p><strong>ERP(k) peaks:</strong> 28% in October 1997 (paper about 32%), 36% in fall 1998
+(about 43%), 20% in fall 2001 (about 25%), and 19% in 2002 (about 25%).</p></li>
+<li><p><strong>Calm period:</strong> flat at 1-5% in 2004-2006.</p></li>
+<li><p><strong>VRP(k):</strong> -0.12 in 1998 and 2002 (paper about -0.10).</p></li>
+</ul>
+<p>The options-only version is a close stand-in because the P part is tiny: 0.08%
+of the Q part on our window.</p>
+</section>
+<section id="known-differences-from-the-paper">
+<h3>Known differences from the paper<a class="headerlink" href="#known-differences-from-the-paper" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>P tail estimates, and the 0.6% threshold.</strong> The paper chose 0.6%
+because it “exceeds the maximum threshold value for α_{t,i}”. In other
+words, every 5-minute move larger than 0.6% was a jump, not ordinary
+diffusive noise. That holds in our data through June 2007, when the largest
+threshold is 0.55%. It fails in the crisis: the threshold exceeds 0.6% on 18%
+of July 2007 - December 2008’s increments (peak 2.85%), and only 21% of our
+0.6% moves are classified as jumps (<code class="docutils literal notranslate"><span class="pre">_output/large_moves_06pct_monthly.png</span></code>).</p>
+<ul>
+<li><p>So the tail fit mostly sees large ordinary moves. That gives thin tails
+(ξ = 0.12 and 0.20, against the paper’s 0.39 and 0.44) and an exceedance count that rises with volatility
+faster than the linear model allows. The intercept a comes out negative
+(-0.22 and -0.24) and the slope b is about 10 times the paper’s.</p></li>
+<li><p>Because a &lt; 0 would imply a negative jump rate on calm days, the P
+intensity is floored at zero when computing ERP(k) and VRP(k). It makes no
+visible difference, since the P part is 0.08% of the Q part.</p></li>
+<li><p>How the estimates move with the estimation window and the 0.6% cutoff
+(the figures the course staff asked for): <code class="docutils literal notranslate"><span class="pre">p_tail_sensitivity</span></code>,
+<code class="docutils literal notranslate"><span class="pre">p_tail_sensitivity_full</span></code> and <code class="docutils literal notranslate"><span class="pre">p_tail_by_window</span></code> (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">p_tail_sensitivity</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>Fall 2008 ERP(k).</strong> The paper shows ERP(k) peaking at about 43% in
+October-November 2008, “about the same” as fall 1998. Ours peaks at 11% and
+falls to -22%. The P part is not the cause (it is 0.08% of the Q part): ERP(k)
+is a crash part (from puts, positive) minus a melt-up part (from calls,
+negative), and with the paper’s own Table 7 it is negative whenever
+RT^Q/LT^Q exceeds 0.63. In fall 2008 that ratio is 0.6-0.7 in both the
+paper’s Figure 1 and ours, so the two tails cancel. VRP(k), whose tails add
+(x² is positive for both), does match (trough -0.47 vs. about -0.41). The
+replication test is marked <code class="docutils literal notranslate"><span class="pre">xfail</span></code>; a full diagnostic of this follows in a
+separate PR.</p></li>
+</ul>
+</section>
+</section>
+<section id="update-did-the-papers-results-hold-up">
+<h2>Update: did the paper’s results hold up?<a class="headerlink" href="#update-did-the-papers-results-hold-up" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">update</span></code> recomputes every assigned exhibit on the data after the paper:
+SPX options (OptionMetrics) and SPY trades (TAQ) from January 2, 2009 through
+August 29, 2025 (<code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code>, the last OptionMetrics
+date on WRDS). Each step writes its own <code class="docutils literal notranslate"><span class="pre">*_update</span></code> files, so the replication’s
+outputs stay byte for byte as they were; change <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> and <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">update</span></code> reruns exactly the steps it feeds. <code class="docutils literal notranslate"><span class="pre">src/update_exhibits.py</span></code> sets the
+paper, the replication and the update side by side and writes every number
+below to <code class="docutils literal notranslate"><span class="pre">_output/update_summary.csv</span></code> (LaTeX macros: <code class="docutils literal notranslate"><span class="pre">_output/update_macros.tex</span></code>).
+The checks and their tolerances were committed before any update exhibit was
+computed (<code class="docutils literal notranslate"><span class="pre">src/test_validation_update.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/test_update_held_up.py</span></code>).</p>
+<p><strong>Verdict.</strong> Mostly yes. Through August 2025 the risk-neutral left tail stays
+fatter than the right, risk-neutral crash intensities still exceed the
+physical ones by three orders of magnitude, and the jump risk premium stays
+positive and spikes in every stress episode after the paper. It is larger on
+average: a mean of 6.8% over the update, against 3.5% in our replication
+sample (Oct 2003 - Dec 2008). What did not hold is
+the tail <em>shape</em>: re-estimated through 2025, both risk-neutral tails are fatter
+than in the paper. The tail-shape parameter xi is 0.375 on the left in our
+update against the paper’s 0.258 (our replication: 0.279), and 0.170 on the
+right against the paper’s 0.079 (replication: 0.091).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exhibit</p></th>
+<th class="head"><p>Update</p></th>
+<th class="head"><p>Held up?</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Data</p></td>
+<td><p>4,191 option days; median 15 business days to the selected expiry</p></td>
+<td><p>Implied volatility against the VIX: correlation 0.986, median ratio 0.995 (tolerances 0.95 and 0.90-1.10)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/risk_neutral_measures_update.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Figure 1</p></td>
+<td><p>RT^Q, LT^Q and sqrt(QV^Q), Jan 1996 - Aug 2025, the update shaded</p></td>
+<td><p>Yes. LT^Q exceeds RT^Q on every update day; its highest day in each event window, over the update’s 90th percentile: 3.7x (Feb 2018), 18.0x (Mar 2020), 2.2x (Aug 2024)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure1_update.{png,pdf,html}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Table 7</p></td>
+<td><p>Q tails re-estimated on Jan 1996 - Aug 2025</p></td>
+<td><p>Partly. As in the paper, the left tail is heavier than the right: in the update, xi is 0.375 on the left and 0.170 on the right, and the intensity beyond 7.5% is 1.046 on the left and 0.545 on the right. But both xi are above the paper’s (0.258 left, 0.079 right) by more than the tolerance: the shape is not stable (expected failure in <code class="docutils literal notranslate"><span class="pre">test_update_held_up.py</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table7_update.{csv,tex}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 1</p></td>
+<td><p>Q from Table 7’s update; P tails on Sep 2003 - Aug 2025 (xi 0.21 left, 0.25 right)</p></td>
+<td><p>Yes. Q intensities of falls are at least 1,187 times the P ones at every size (test: 10x). Falls beyond 20%: 0.107 a year under Q (replication 0.092, paper 0.086)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table1_update.{csv,tex}</span></code>, <code class="docutils literal notranslate"><span class="pre">table1_jump_intensities_update.html</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Figure 2</p></td>
+<td><p>ERP(k), VRP(k): parameters fixed at the replication’s (out of sample after 2008, the paper’s convention), and re-estimated through Aug 2025</p></td>
+<td><p>Yes. Fixed parameters: mean ERP(k) 6.8% (Oct 2003 - Dec 2008: 3.5%), median 4.1%, positive on 99.7% of days; mean VRP(k) -0.025, negative every day; peaks 4.7x, 6.6x and 2.9x the 90th percentile in the three events; the P part is 0.12% (ERP) and 0.07% (VRP) of the Q part. Re-estimated: mean ERP(k) 6.6%</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure2_update.{png,pdf,html}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Figure 6</p></td>
+<td><p>TOD re-estimated on Jan 2009 - Aug 2025</p></td>
+<td><p>Yes. U-shape within the replication’s tolerances (first bar 1.87, midday low 0.70, correlation with the paper’s curve 0.80); the 16:10-16:15 bars are near zero (deviation 29)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure6_update.{png,pdf,html}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Table 5</p></td>
+<td><p>Not recomputed on new data: it simulates the paper’s own models, with no market data</p></td>
+<td><p>Unaffected. New data cannot change it, and rerun with the update’s code its output is identical, so the tail estimators applied to 2009-2025 are the ones the Monte Carlo checked</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table5.{csv,tex}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The P panel’s own update checks are in the next section (“Update data”).</p>
+</section>
+<section id="p-tail-estimates-checks-sensitivity-table-1-input-update-data">
+<h2>P tail estimates: checks, sensitivity, Table 1 input, update data<a class="headerlink" href="#p-tail-estimates-checks-sensitivity-table-1-input-update-data" title="Link to this heading">#</a></h2>
+<p>Pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">p_tail_fit</span> <span class="pre">p_tail_sensitivity</span> <span class="pre">p_tail_simulation_exhibit</span> <span class="pre">validate_bpq</span></code>;
+the update data: <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">pull:taq_spy_update</span> <span class="pre">clean_taq_update</span> <span class="pre">p_panel_update</span></code>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>P tail fit for Table 1 (xi, sigma, full-day rate beyond 0.6%, covariance)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/p_tail_fit.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/p_tail_fit.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Tail estimates by window and cutoff (the figures the course staff asked for)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/p_tail_sensitivity.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/p_tail_sensitivity{,_full}.*</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/p_tail_by_window.*</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/p_tail_sensitivity.csv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Monte Carlo of the tail estimator</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/simulate_p_tails.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/p_tail_simulation_exhibit.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/p_tail_simulation.{csv,png,pdf}</span></code>, <code class="docutils literal notranslate"><span class="pre">p_tail_simulation_macros.tex</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Comparison with Bollerslev, Patton and Quaedvlieg (2016)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/pull_bpq.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/validate_bpq.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/validation_bpq.{csv,png,pdf}</span></code>, <code class="docutils literal notranslate"><span class="pre">validation_bpq_macros.tex</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Update bars and P panel, Jan 2009 - Aug 2025</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/clean_taq.py</span> <span class="pre">update</span></code>, <code class="docutils literal notranslate"><span class="pre">src/realized_measures.py</span> <span class="pre">update</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/taq/spy_bars_5min_update.parquet</span></code>, <code class="docutils literal notranslate"><span class="pre">_data/p_panel_update/</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Tolerances were fixed before each first run.</p>
+<ul class="simple">
+<li><p><strong>Table 1 input.</strong> <code class="docutils literal notranslate"><span class="pre">jump_intensities.py</span></code> (Table 1) reads <code class="docutils literal notranslate"><span class="pre">_data/p_tail_fit.parquet</span></code>:
+per tail, xi and sigma (psi scale), the truncation level, and the yearly rate of
+moves beyond it over full days, 252 (a + b mean CV / (1 - pi)), the same
+intensity as Figure 2 (deviation 17), with the covariance of the three for
+delta-method standard errors. The rate’s covariance includes the sampling
+error of mean CV, most of its uncertainty since our moves bunch into late 2008:
+its standard error is that of 252 mean(N) / (1 - pi) computed directly
+(<code class="docutils literal notranslate"><span class="pre">test_p_tail_fit.py</span></code>).</p></li>
+<li><p><strong>Sensitivity.</strong> The paper’s GMM is re-fitted for each window (one pooled fit
+per window, not an average) and each cutoff from 0.4% to 1.4%, by the paper’s
+method and by a jump-conditioned check (only moves also beyond their jump
+threshold). Outside the 2008 crisis xi moves toward the paper’s 0.39 / 0.44;
+every cell, with its standard error and move counts, is in
+<code class="docutils literal notranslate"><span class="pre">_output/p_tail_sensitivity.csv</span></code>.</p></li>
+<li><p><strong>Monte Carlo.</strong> The paper’s own tails (Table A.I) are simulated on top of
+normal diffusive 5-minute returns with our CV path and time-of-day factor (50
+replications), and fitted as the paper does. Jumps are drawn from 0.5% up (the
+same GPD, extended below the cutoff), so diffusion can carry them across 0.6%
+both ways. On calm volatility (our pre-July-2007 path) the estimator recovers
+the paper’s tails: median xi 0.38 / 0.41 against 0.39 / 0.44 (test: within
+0.10). On our 2003-2008 volatility it returns 0.09 / 0.11 (tests: below 0.30,
+and at least 0.15 below the calm path), close to our data’s 0.12 / 0.20: the
+0.6% cutoff admits ordinary crisis moves, about 5-6 fitted per true jump beyond
+0.6% (test: at least 3). Fitting only the moves flagged as jumps leaves 1.3 per
+true jump but still gives 0.07 / 0.08, as crisis diffusion blurs the jumps too
+(reported, not tested). The first version drew jumps only beyond 0.6%, which
+biased xi down even on calm volatility; the reviewer of PR #9 caught it.</p></li>
+<li><p><strong>BPQ (2016).</strong> Our daily measures against BPQ’s S&amp;P 500 index measures, on
+their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
+median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
+truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).</p></li>
+<li><p><strong>Update data</strong> (<code class="docutils literal notranslate"><span class="pre">test_p_update.py</span></code>, 11 checks, all pass): every NYSE day from
+January 2009 to August 29, 2025 (<code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>) has the full grid; no 5-minute move exceeds
+8%; TAQ’s close is within 0.1% (median) and 2% (max) of CRSP’s; realized
+variance on 2020-03-16 is more than 5 times the median day; and Figure 6’s
+shape holds on 2009-2025 with the replication’s tolerances (mean TOD 1.003,
+first bar 1.87, midday low 0.70, correlation with the paper’s curve 0.80).</p></li>
+</ul>
+<section id="other-commands">
+<h3>Other commands<a class="headerlink" href="#other-commands" title="Link to this heading">#</a></h3>
+<section id="unit-tests-and-doc-tests">
+<h4>Unit Tests and Doc Tests<a class="headerlink" href="#unit-tests-and-doc-tests" title="Link to this heading">#</a></h4>
+<p>You can run the unit test, including doctests, with the following command:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pytest</span> <span class="o">--</span><span class="n">doctest</span><span class="o">-</span><span class="n">modules</span>
+</pre></div>
+</div>
+<p>You can build the documentation with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rm</span> <span class="o">./</span><span class="n">src</span><span class="o">/.</span><span class="n">pytest_cache</span><span class="o">/</span><span class="n">README</span><span class="o">.</span><span class="n">md</span>
+<span class="n">jupyter</span><span class="o">-</span><span class="n">book</span> <span class="n">build</span> <span class="o">-</span><span class="n">W</span> <span class="o">./</span>
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">del</span></code> instead of rm on Windows</p>
+</section>
+<section id="setting-environment-variables">
+<h4>Setting Environment Variables<a class="headerlink" href="#setting-environment-variables" title="Link to this heading">#</a></h4>
+<p>You can <a class="reference external" href="https://stackoverflow.com/questions/43267413/how-to-set-environment-variables-from-env-file">export your environment variables</a>
+from your <code class="docutils literal notranslate"><span class="pre">.env</span></code> files like so, if you wish. This can be done easily in a Linux or Mac terminal with the following command:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">set</span><span class="w"> </span>-a<span class="w">  </span><span class="c1"># automatically export all variables</span>
+<span class="nb">source</span><span class="w"> </span>.env
+<span class="nb">set</span><span class="w"> </span>+a
+</pre></div>
+</div>
+<p>On Windows (PowerShell):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-Content</span> <span class="p">.</span><span class="n">env</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$_</span> <span class="o">-match</span> <span class="s1">'^([^=]+)=(.*)$'</span><span class="p">)</span> <span class="p">{</span> <span class="no">[Environment]</span><span class="p">::</span><span class="n">SetEnvironmentVariable</span><span class="p">(</span><span class="nv">$matches</span><span class="p">[</span><span class="n">1</span><span class="p">],</span> <span class="nv">$matches</span><span class="p">[</span><span class="n">2</span><span class="p">],</span> <span class="s1">'Process'</span><span class="p">)</span> <span class="p">}</span> <span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="formatting">
+<h3>Formatting<a class="headerlink" href="#formatting" title="Link to this heading">#</a></h3>
+<p>This project uses <a class="reference external" href="https://docs.astral.sh/ruff/">Ruff</a> for linting and formatting Python code.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Auto-fix linting issues (e.g., unused imports, undefined names)</span>
+ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w"> </span>--fix
+
+<span class="c1"># Format code (consistent style, spacing, line length)</span>
+ruff<span class="w"> </span>format<span class="w"> </span>.
+
+<span class="c1"># Sort imports, then fix linting issues, then format</span>
+ruff<span class="w"> </span>format<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>I<span class="w"> </span>--fix<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>.
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">check</span> <span class="pre">--fix</span></code> applies safe auto-fixes for linting violations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">format</span></code> formats code similar to Black</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--select</span> <span class="pre">I</span></code> targets only import sorting rules (isort-compatible)</p></li>
+</ul>
+</section>
+<section id="general-directory-structure">
+<h3>General Directory Structure<a class="headerlink" href="#general-directory-structure" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">assets</span></code> folder is used for things like hand-drawn figures or other
+pictures that were not generated from code. These things cannot be easily
+recreated if they are deleted.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">_output</span></code> folder, on the other hand, contains dataframes and figures that are
+generated from code. The entire folder should be able to be deleted, because
+the code can be run again, which would again generate all of the contents.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">data_manual</span></code> is for data that cannot be easily recreated. This data
+should be version controlled. Anything in the <code class="docutils literal notranslate"><span class="pre">_data</span></code> folder or in
+the <code class="docutils literal notranslate"><span class="pre">_output</span></code> folder should be able to be recreated by running the code
+and can safely be deleted.</p></li>
+<li><p>I’m using the <code class="docutils literal notranslate"><span class="pre">doit</span></code> Python module as a task runner. It works like <code class="docutils literal notranslate"><span class="pre">make</span></code> and
+the associated <code class="docutils literal notranslate"><span class="pre">Makefile</span></code>s. To rerun the code, install <code class="docutils literal notranslate"><span class="pre">doit</span></code>
+(<a class="reference external" href="https://pydoit.org/">https://pydoit.org/</a>) and execute the command <code class="docutils literal notranslate"><span class="pre">doit</span></code> from the <code class="docutils literal notranslate"><span class="pre">src</span></code>
+directory. Note that doit is very flexible and can be used to run code
+commands from the command prompt, thus making it suitable for projects that
+use scripts written in multiple different programming languages.</p></li>
+<li><p>I’m using the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file as a container for absolute paths that are private
+to each collaborator in the project. You can also use it for private
+credentials, if needed. It should not be tracked in Git.</p></li>
+</ul>
+</section>
+<section id="data-and-output-storage">
+<h3>Data and Output Storage<a class="headerlink" href="#data-and-output-storage" title="Link to this heading">#</a></h3>
+<p>I’ll often use a separate folder for storing data. Any data in the data folder
+can be deleted and recreated by rerunning the PyDoit command (the pulls are in
+the <a class="reference external" href="http://dodo.py">dodo.py</a> file). Any data that cannot be automatically recreated should be
+stored in the “data_manual” folder. Because of the risk of manually-created data
+getting changed or lost, I prefer to keep it under version control if I can.
+Thus, data in the “_data” folder is excluded from Git (see the .gitignore file),
+while the “data_manual” folder is tracked by Git.</p>
+<p>Output is stored in the “_output” directory. This includes dataframes, charts, and
+rendered notebooks. When the output is small enough, I’ll keep this under
+version control. I like this because I can keep track of how dataframes change as my
+analysis progresses, for example.</p>
+<p>Of course, the _data directory and _output directory can be kept elsewhere on the
+machine. To make this easy, I always include the ability to customize these
+locations by defining the path to these directories in environment variables,
+which I intend to be defined in the <code class="docutils literal notranslate"><span class="pre">.env</span></code> file, though they can also simply be
+defined on the command line or elsewhere. The <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> is responsible for
+loading these environment variables and doing some preprocessing on them.
+The <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> file is the entry point for all other scripts to these
+definitions. That is, all code that references these variables and others are
+loaded by importing <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p>
+</section>
+<section id="naming-conventions">
+<h3>Naming Conventions<a class="headerlink" href="#naming-conventions" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">pull_</span></code> vs <code class="docutils literal notranslate"><span class="pre">load_</span></code></strong>: Files or functions that pull data from an external
+data source are prepended with “pull_”, as in “pull_fred.py”. Functions that
+load data that has been cached in the “<em>data” folder are prepended with “load</em>”.
+For example, inside of the <code class="docutils literal notranslate"><span class="pre">pull_CRSP_Compustat.py</span></code> file there is both a
+<code class="docutils literal notranslate"><span class="pre">pull_compustat</span></code> function and a <code class="docutils literal notranslate"><span class="pre">load_compustat</span></code> function. The first pulls from
+the web, whereas the other loads cached data from the “_data” directory.</p></li>
+</ul>
+</section>
+<section id="dependencies-and-virtual-environments">
+<h3>Dependencies and Virtual Environments<a class="headerlink" href="#dependencies-and-virtual-environments" title="Link to this heading">#</a></h3>
+<section id="working-with-pip-requirements">
+<h4>Working with <code class="docutils literal notranslate"><span class="pre">pip</span></code> requirements<a class="headerlink" href="#working-with-pip-requirements" title="Link to this heading">#</a></h4>
+<p>This project uses <code class="docutils literal notranslate"><span class="pre">pip</span></code> with a virtual environment. Install requirements with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+<p>To update the requirements file after adding new packages:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="deviations-from-the-paper">
+<h2>Deviations from the paper<a class="headerlink" href="#deviations-from-the-paper" title="Link to this heading">#</a></h2>
+<p>Every place we depart from, or have to interpret, Bollerslev and Todorov (2011).
+The LaTeX report draws on this section. <strong>Add a row when you make a choice that
+differs from the paper.</strong> Page and equation references are to the published
+version (<em>Journal of Finance</em> 66(6), 2011); exhibit numbers follow the course’s
+working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Item</p></th>
+<th class="head"><p>Paper</p></th>
+<th class="head"><p>Ours</p></th>
+<th class="head"><p>Why</p></th>
+<th class="head"><p>Affects</p></th>
+<th class="head"><p>Ref</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>P-side sample and estimation window</p></td>
+<td><p>5-min futures Jan 1990–Dec 2008; P parameters estimated through Jun 2007</p></td>
+<td><p>SPY Sep 10, 2003–Dec 2008; P parameters (and TOD) estimated on the whole window (<code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_START_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_END_DATE</span></code>)</p></td>
+<td><p>WRDS Daily TAQ starts 2003-09-10; only 4 moves &gt; 0.6% before Jul 2007, too few to fit a tail (instructor email, Dec 2)</p></td>
+<td><p>Fig 2 has no clean out-of-sample period; Fig 6; Tables 1, A.I</p></td>
+<td><p>p. 2180; App. A.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>High-frequency instrument</p></td>
+<td><p>S&amp;P 500 futures (Tick Data)</p></td>
+<td><p>SPY ETF trades (TAQ)</p></td>
+<td><p>No index futures on TAQ; Databento futures start 2010</p></td>
+<td><p>All P-side exhibits</p></td>
+<td><p>Sec. IV.A</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Daily grid</p></td>
+<td><p>81 prices 8:35–15:15 CST</p></td>
+<td><p>81 bars 09:35–16:15 ET, last trade in each 5-min bar; SPY trades 15 min past the NYSE close</p></td>
+<td><p>Same clock times; the last 3 bars are thin for SPY</p></td>
+<td><p>Fig 6 end-of-day bars</p></td>
+<td><p>p. 2180</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>TOD formula (A10)</p></td>
+<td><p>Denominator printed without the truncation indicator and with an undefined upper limit <code class="docutils literal notranslate"><span class="pre">M</span></code></p></td>
+<td><p>Truncation in both numerator and denominator; <code class="docutils literal notranslate"><span class="pre">M</span></code> = n−1 = 80</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">M</span></code> appears nowhere else; NOI_i only puts the two in “the same units” if both are truncated; the threshold uses jump-free CV, so TOD must average 1 over continuous variation; the paper’s own Fig A.1 averages 0.998 (digitized)</p></td>
+<td><p>Fig 6; all jump thresholds</p></td>
+<td><p>p. 2205</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>Δ_n</p></td>
+<td><p>Δ_n = 1/n</p></td>
+<td><p>n = 81 prices, Δ_n = 1/81</p></td>
+<td><p>Literal reading</p></td>
+<td><p>Thresholds</p></td>
+<td><p>p. 2205</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>Threshold on the first day</p></td>
+<td><p>“use ᾱ”</p></td>
+<td><p>α_{1,i} = ᾱ · sqrt(TOD_i) · Δ_n^0.49 (ᾱ already contains the 3)</p></td>
+<td><p>Literal reading</p></td>
+<td><p>First day only</p></td>
+<td><p>p. 2206</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>Early-close days (14 in Sep 2003–Dec 2008)</p></td>
+<td><p>Not discussed</p></td>
+<td><p>Kept and flagged (<code class="docutils literal notranslate"><span class="pre">early_close</span></code>); measures on the bars they have; excluded from ᾱ and TOD; the next day’s threshold uses CV_{t−1} scaled by ΣTOD / ΣTOD over the bars present</p></td>
+<td><p>Measured values stay as measured; ᾱ and TOD are averages over full days; a half day’s CV covers about half a day of variance, which would lower the next day’s threshold and over-flag jumps. Dropping the days instead would make the next day’s overnight return absorb the whole dropped day</p></td>
+<td><p>P panel, thresholds</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>2005-06-01</p></td>
+<td><p>—</p></td>
+<td><p>NYSE calendar has a 15:56 close, so the grid ends 16:10 (80 prices, 79 increments); treated as an early close</p></td>
+<td><p>Calendar data</p></td>
+<td><p>One day</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>Overnight return and SPY dividends</p></td>
+<td><p>(p_{t+π} − p_t) on futures (no dividend drop)</p></td>
+<td><p>log(P_09:35 + D_t) − log(P_last, t−1), with D_t the CRSP ex-date dividend</p></td>
+<td><p>SPY drops by its dividend (~0.4–0.5%) on ~4 ex-dates a year, about the size of a typical overnight move</p></td>
+<td><p>HAR-VAR input; π</p></td>
+<td><p>App. C</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>Empty 5-min bars</p></td>
+<td><p>—</p></td>
+<td><p>Previous close carried forward (zero return); <code class="docutils literal notranslate"><span class="pre">n_trades</span> <span class="pre">=</span> <span class="pre">0</span></code> marks them</p></td>
+<td><p>Last-price interpolation</p></td>
+<td><p>Thin late bars</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clean_taq.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>Figure 1 implied vols</p></td>
+<td><p>OptionMetrics IVs</p></td>
+<td><p>Backed out of mid quotes with our forward and maturity</p></td>
+<td><p>Vendor IVs use different inputs; see Figure 1 section</p></td>
+<td><p>Fig 1</p></td>
+<td><p>Sec. IV.B</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>Figure 1 day count</p></td>
+<td><p>3,237 days</p></td>
+<td><p>3,272 days</p></td>
+<td><p>Likely OptionMetrics vintage; within the ±2% tolerance</p></td>
+<td><p>Fig 1</p></td>
+<td><p>p. 2181</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>Mar 14, 2008 spike</p></td>
+<td><p>LT^Q ≈ 10</p></td>
+<td><p>≈ 15</p></td>
+<td><p>8-day rule read as calendar days to expiration (literal)</p></td>
+<td><p>Fig 1</p></td>
+<td><p>fn. 28</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>QV^Q at K_0</p></td>
+<td><p>—</p></td>
+<td><p>Put/call average via put-call parity</p></td>
+<td><p>Only OTM quotes kept</p></td>
+<td><p>Fig 1</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>Zero curve on bond holidays</p></td>
+<td><p>—</p></td>
+<td><p>Previous day’s curve</p></td>
+<td><p>OptionMetrics gaps</p></td>
+<td><p>Fig 1</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>Threshold after a day with no continuous variation</p></td>
+<td><p>Not discussed</p></td>
+<td><p>If CV_{t−1} = 0, the next day’s threshold falls back to the first-day rule (row 6)</p></td>
+<td><p>With CV_{t−1} = 0 the recursion would set every later α_{t,i} to 0 and flag every move as a jump. Never binds in Sep 2003–Dec 2008 (smallest daily CV ≈ 4e-6); a safeguard for the update sample</p></td>
+<td><p>Thresholds (none in our sample)</p></td>
+<td><p>p. 2206</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>P jump intensity in ERP(k), VRP(k)</p></td>
+<td><p>α_0 + α_1 σ² per full day (close to close), α_0, α_1 ≥ 0. Appendix C approximates expected integrated volatility “from the sum of the relevant forecasts for the first element in X_t” (CV), i.e. a + b E[CV]</p></td>
+<td><p>a + b E[CV] / (1 − π) floored at zero</p></td>
+<td><p>Our deviation from Appendix C. CV covers only the active part of the day, a share 1 − π of its variance, and the paper’s own count moment is (1 − π) a + b CV; with the intensity per full day (eqs. 27–28), the model-consistent full-day rate scales CV by 1/(1 − π). At the mean CV it equals the observed moves per day / (1 − π) (<code class="docutils literal notranslate"><span class="pre">test_p_intensity_is_per_full_day_including_the_overnight</span></code>). Table I does not show which the paper’s exhibits used: the daily rate at 0.6% that it implies with Table A.I’s parameters is close to the trading-hours count of moves (p. 2201) for falls, but to the full-day rate for rises. Appendix C’s version is one line in <code class="docutils literal notranslate"><span class="pre">p_intensity</span></code>. The floor: unrestricted a is negative on our window (the 0.6% cutoff admits diffusive crisis moves; see the Figure 2 section)</p></td>
+<td><p>Fig 2 P part (negligible: 0.08% of the Q part, 0.05% with Appendix C’s version); Table 1’s P rate; the 10% rates in the P sensitivity figures</p></td>
+<td><p>eq. (27)-(28); App. C (p. 2206); eq. 3.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>P tail standard errors</p></td>
+<td><p>Not stated</p></td>
+<td><p>Exactly identified GMM sandwich, Parzen kernel, lag count by Newey and West’s (1994) rule for the Parzen kernel, ⌊4(T/100)^{4/25}⌋ (6 lags for Sep 2003–Dec 2008)</p></td>
+<td><p>Daily moment contributions are serially correlated, so a long-run covariance is needed. The rule is a convention, not a bound: the standard error of Table 1’s P rate grows with the lag count (24 at 6 lags, 42 at 30, 55 at 70, for falls), because the moves bunch into late 2008. The paper’s 70 lags are for its rank tests on 1990–2008 volatility series; our 0.6% moves are bunched into late 2008, and 70 lags of mostly empty days shrank the standard error of ξ to about half the textbook (1+ξ)/√n (checked on simulated data, <code class="docutils literal notranslate"><span class="pre">test_p_tail_standard_errors.py</span></code>). The lag count changes only standard errors, not estimates</p></td>
+<td><p>Standard errors of the P tail estimates (<code class="docutils literal notranslate"><span class="pre">_data/p_tail_parameters.csv</span></code>) and the sensitivity figure’s bands</p></td>
+<td><p>App. A.1</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>VAR(22) estimation</p></td>
+<td><p>OLS, standard errors not stated</p></td>
+<td><p>OLS on X = (CV, RJV, LJV, overnight²) in daily %², White standard errors; estimated on the P window (row 1)</p></td>
+<td><p>Heteroskedastic residuals</p></td>
+<td><p>Fig 2 P part</p></td>
+<td><p>App. C</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>Figure 2 before Oct 2003</p></td>
+<td><p>P and Q on 1996-2008</p></td>
+<td><p>Options-only premia (P part set to 0) for the comparison with the paper’s 1996-2007 numbers</p></td>
+<td><p>No TAQ before Sep 2003; the P part is 0.08% of the Q part on our window</p></td>
+<td><p>Fig 2 comparison, replication tests</p></td>
+<td><p>Table 2</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>Update data (after Dec 2008)</p></td>
+<td><p>—</p></td>
+<td><p>SPY 5-minute bars from TAQ through Aug 29, 2025 (<code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code>: the last OptionMetrics date, so options and SPY end together), the same source and grid as the replication; no E-mini futures and so no seam between sources. Kept apart from the replication data: <code class="docutils literal notranslate"><span class="pre">_data/taq/spy_bars_5min_update.parquet</span></code> and <code class="docutils literal notranslate"><span class="pre">_data/p_panel_update/</span></code>, with TOD and ᾱ re-estimated on Jan 2009–Aug 2025</p></td>
+<td><p>One instrument throughout keeps the 0.6% cutoff and the realized measures comparable across 2003–2025; the course suggests E-mini for the modern period, but Databento futures start in 2010 and would add a source change mid-sample; the update bars pass the replication’s data checks with tolerances committed before the data were cleaned (<code class="docutils literal notranslate"><span class="pre">test_p_update.py</span></code>)</p></td>
+<td><p>All P-side update exhibits</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p>Windows spanning 2008/2009 in the P sensitivity figures</p></td>
+<td><p>—</p></td>
+<td><p>The replication and update panels joined (<code class="docutils literal notranslate"><span class="pre">realized_measures.join_panels</span></code>); each keeps its own jump thresholds α_{t,i}</p></td>
+<td><p>The two panels have their own TOD and ᾱ (row 21); the paper’s method does not use α_{t,i}, so only the jump-conditioned check is affected</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_tail_sensitivity_full</span></code>, <code class="docutils literal notranslate"><span class="pre">p_tail_by_window</span></code></p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p>Table 7 standard errors</p></td>
+<td><p>Not stated</p></td>
+<td><p>Delta method on the exactly identified GMM; Parzen kernel with 70 lags (<code class="docutils literal notranslate"><span class="pre">estimate_q_tails.py</span></code>)</p></td>
+<td><p>The daily option measures are highly persistent, and 70-lag Parzen is the paper’s own choice for its rank test on these measures (Table 4); ours are 0.9-1.8 times the paper’s</p></td>
+<td><p>Table 7, Table 1 (Q standard errors)</p></td>
+<td><p>Table A.II</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p>Level of the Q tail measures</p></td>
+<td><p>The six mean tail measures implied by Table 7</p></td>
+<td><p>Our six sample means are 5.5-8% higher (<code class="docutils literal notranslate"><span class="pre">_output/table7_tail_means.csv</span></code>), so the jump rates (alpha nu_bar) are about 6% higher; xi and sigma are within one standard error</p></td>
+<td><p>Not a choice: the OptionMetrics vintage and implied vols backed out of mid quotes (row 11)</p></td>
+<td><p>Table 7, Table 1 (Q column), Fig 2 (Q part)</p></td>
+<td><p>Table A.II</p></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p>Table 1, Q column</p></td>
+<td><p>Table 1</p></td>
+<td><p>From Table 7’s fit: 4.6-14% above the paper, within 1.1 of its standard errors. Falls below -20% are 11.6 times as likely as rises above 20% (paper 12.5, “more than twelve times”); the gap is 6.8 standard errors, so it stays highly significant</p></td>
+<td><p>Inherited from row 24, plus our larger xi+ (0.091 vs. 0.079) beyond 20%</p></td>
+<td><p>Table 1</p></td>
+<td><p>Table I</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p>Table 1, P column</p></td>
+<td><p>The Table 6 fit on 5-minute futures, Jan 1990-Jun 2007</p></td>
+<td><p>The P tail fit on Sep 2003-Dec 2008 SPY (rows 1, 17, 18): intensities 3-39% of the paper’s for rises and below 2% for falls, with standard errors far below the paper’s (five pre-set tests not met, marked xfail)</p></td>
+<td><p>Thin fitted tails (xi 0.12 / 0.20 vs. 0.39 / 0.44) from the crisis-heavy window, where most moves beyond 0.6% are not jumps</p></td>
+<td><p>Table 1</p></td>
+<td><p>Table I; Table A.I</p></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p>The paper’s Table 6 against its Table 1 (P)</p></td>
+<td><p>Table 1’s P column, from Table 6</p></td>
+<td><p>Table 6’s printed parameters reproduce the shape of Table 1’s P column for rises but not for falls: the -10% / -7.5% ratio is 0.436 against Table 1’s 0.47 (rounding allows 0.45-0.49), and no single mean variance matches both tails’ levels (rises imply 0.84, falls 0.50, in daily %²)</p></td>
+<td><p>An inconsistency in the paper, found while replicating Table 1</p></td>
+<td><p>Table 1 (P falls)</p></td>
+<td><p>Tables I and A.I</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p>Figure 2 after the paper</p></td>
+<td><p>Parameters estimated through Jun 2007, premia plotted to Dec 2008</p></td>
+<td><p>Baseline: every parameter (Q tails, P tails, VAR) held at the replication’s estimate, so 2009-2025 is out of sample; robustness line: all re-estimated through <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code></p></td>
+<td><p>The paper’s own out-of-sample convention; the robustness line shows the estimates do not drive the result</p></td>
+<td><p>Figure 2 update</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p>SPY after 16:00 ET in the update</p></td>
+<td><p>Futures trade to 15:15 CST</p></td>
+<td><p>SPY still trades after 16:00 (thousands of trades on sample days in 2009 and 2024), but from 2009 every trade after 16:05 carries the extended-hours code <code class="docutils literal notranslate"><span class="pre">T</span></code>, which our filter drops; in 2008 about half carried no <code class="docutils literal notranslate"><span class="pre">T</span></code> and were kept (checked on 2008-06-02, 2009-06-01, 2024-06-03). So the update’s 16:10 and 16:15 bars are empty on 99.9% of days and TOD is near 0 there and the 12 stray late prints count as jumps, 4 of them beyond 0.6% (of 570 such moves)</p></td>
+<td><p>Same filter as the replication: the update keeps regular-hours trades only, as intended; the 4 stray moves are 0.7% of the update’s moves beyond 0.6%, so nothing is changed</p></td>
+<td><p>Figure 6 update, P tails of the update</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pull_taq.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p>Update options pull</p></td>
+<td><p>Not applicable</p></td>
+<td><p>The update’s SQL keeps only standard AM-settled monthlies (<code class="docutils literal notranslate"><span class="pre">expiry_indicator</span> <span class="pre">IS</span> <span class="pre">NULL</span> <span class="pre">AND</span> <span class="pre">am_settlement</span> <span class="pre">=</span> <span class="pre">1</span></code>, the cleaning step’s own rule); the replication’s pull is unchanged</p></td>
+<td><p>SPXW weeklies and dailies dominate the option rows after 2015; the cleaning step drops them anyway</p></td>
+<td><p>Q-side update exhibits; the update’s filter counts start after this filter</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pull_optionmetrics.py</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Not a deviation, but worth knowing: (A10) uses one truncation level for every
+bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
+and TOD at the open and close is biased slightly down. We replicate the
+estimator as printed (apart from row 4).</p>
+<p>Also not a deviation, but it matters for the P tail estimation: the paper takes
+the 0.6% tail cutoff to exceed the maximum threshold α_{t,i} (p. 2201), so every
+increment beyond 0.6% is a jump. In our sample this holds before July 2007 but
+not in the crisis, when α_{t,i} itself exceeds 0.6% on a large share of
+increments and most 0.6% moves fall below their threshold (see
+<code class="docutils literal notranslate"><span class="pre">_output/large_moves_06pct.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">large_moves_06pct_monthly.png</span></code>).</p>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="project_overview.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Project Overview</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#about-this-project">About this project</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick Start</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">1. Prerequisites</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#create-the-environment">2. Create the environment</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-secrets">3. Configure secrets</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run">4. Run</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test">5. Test</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-1-risk-neutral-implied-measures">Figure 1: Risk-neutral implied measures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-q-tail-parameters">Table 7: Q tail parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-1-mean-jump-intensities">Table 1: Mean jump intensities</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spy-5-minute-bars-from-taq-p-side">SPY 5-minute bars from TAQ (P side)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-equity-and-variance-risk-premia-due-to-large-jumps">Figure 2: Equity and variance risk premia due to large jumps</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-deviation-from-the-paper-per-the-course-instructions">Sample (deviation from the paper, per the course instructions)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#known-differences-from-the-paper">Known differences from the paper</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#update-did-the-papers-results-hold-up">Update: did the paper’s results hold up?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#p-tail-estimates-checks-sensitivity-table-1-input-update-data">P tail estimates: checks, sensitivity, Table 1 input, update data</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-commands">Other commands</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#unit-tests-and-doc-tests">Unit Tests and Doc Tests</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#setting-environment-variables">Setting Environment Variables</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#formatting">Formatting</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#general-directory-structure">General Directory Structure</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-and-output-storage">Data and Output Storage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-conventions">Naming Conventions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependencies-and-virtual-environments">Dependencies and Virtual Environments</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#working-with-pip-requirements">Working with <code class="docutils literal notranslate"><span class="pre">pip</span></code> requirements</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deviations-from-the-paper">Deviations from the paper</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,114 @@
+---
+date: "2026-12-06 16:25:17"
+tags: "WRDS Daily TAQ (SPY trades), CRSP (SPY dividends)"
+category: "P Side, Sensitivity, Update, Requested By The Course Staff"
+---
+
+# Chart: P tail estimates by window, at the 0.6% cutoff
+The P tail index and the rate of 10% moves for each estimation window, before and after the paper's sample
+
+
+```{raw} html
+<p class="cb-freshness">Chart updated <time class="cb-relative-time" datetime="2026-12-06T22:25:17+00:00" title="2026-12-06 22:25 UTC">2026-12-06</time> · Data updated <time class="cb-relative-time" datetime="2026-12-06T22:25:03+00:00" title="2026-12-06 22:25 UTC">2026-12-06</time></p>
+```
+
+
+## Chart
+```{raw} html
+<iframe src="../../_static/lsanborn0--p07_bollerslev_todorov_2011/p_tail_by_window.html" height="500px" width="100%"></iframe>
+
+<p style="text-align: center;">Sources: WRDS Daily TAQ (SPY trades), CRSP (SPY dividends)</p>
+```
+[Full Screen Chart](../download_chart/lsanborn0--p07_bollerslev_todorov_2011/p_tail_by_window.html)
+
+
+
+
+At the paper's 0.6% cutoff, one row per window: our estimation window (Sep 2003 -
+Dec 2008), the paper's pre-crisis period on our data (Sep 2003 - Jun 2007, too
+few moves to fit), the decade after the paper (2009-2019, including February
+2018), the years since 2020 (including March 2020 and August 2024), both
+together, and the whole sample. xi carries +-2 standard errors; the dash-dot
+lines are the paper's Table 6 xi and Table 1 rates.
+
+
+
+
+## Provenance
+
+
+
+What this is, where it is, what made it and from what, as `index.json` records it.
+
+| | |
+|--------------------------------|--------------------------------------------------------------------------------------|
+| What                           | Chart `lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_by_window`, of pipeline `lsanborn0/p07_bollerslev_todorov_2011`     |
+| Where                          | `./_output/p_tail_by_window.html`                                                                 |
+| Content                        | `sha256:17ba7ca7ce1196d641d1c3bffff949f339ecaa5453058342ca620db9afe0c419` · 4,836,796 bytes                                                               |
+| Built by                       | `doit` in `lsanborn0/p07_bollerslev_todorov_2011`                                 |
+
+
+**Made from:**
+
+- `lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity`: now at `sha256:07264806e897…`
+
+
+
+
+
+## Chart Specs
+
+| Chart Name             | P tail estimates by window, at the 0.6% cutoff                                                   |
+|------------------------|------------------------------------------------------------|
+| Chart ID               | p_tail_by_window                                               |
+| Tags                   | P Side, Sensitivity, Update, Requested By The Course Staff                                      |
+| Data Frequency         | One estimate per window                                              |
+| Observation Period     | Sep 2003 - Aug 2025, in six windows                                     |
+| Lag in Data Release    | None: rebuilt from the pulled data by doit                                            |
+| Data Release Timing    | Not applicable (historical replication and update)                                         |
+| Units                  | Tail index xi; moves per year (log scale)                                                  |
+| Data Series            | Paper's method: every move beyond the cutoff, Our check: only moves flagged as jumps, Paper's estimate (Table 6; Table 1)                                            |
+| HTML Chart             | [HTML](../download_chart/lsanborn0--p07_bollerslev_todorov_2011/p_tail_by_window.html)    |
+
+
+## Dataframe Manifest
+
+| Dataframe Name                 | P tail estimates by window and cutoff                                                          |
+|--------------------------------|--------------------------------------------------------------------------------------|
+| Dataframe ID                   | [p_tail_sensitivity](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)                                       |
+| Sources                        | WRDS Daily TAQ (SPY trades), CRSP (SPY dividends)                                          |
+| Providers                      | Wharton Research Data Services (WRDS)                                        |
+| Provider Links                 | https://wrds-www.wharton.upenn.edu/                                   |
+| Tags                           | P Side, Tail Estimates, Sensitivity, Update                                             |
+| Access Types                   | University subscription                                      |
+| How is data pulled?            | src/p_tail_sensitivity.py                                                   |
+| Dataframe Path                 | `./_data/p_tail_sensitivity.parquet`                                                        |
+
+
+**Linked Charts:**
+
+
+- [lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_by_window](../charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_by_window.md)
+
+- [lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_sensitivity](../charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_sensitivity.md)
+
+- [lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_sensitivity_full](../charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_sensitivity_full.md)
+
+
+
+## Pipeline Manifest
+
+| Pipeline Name                   | Tails, Fears, and Risk Premia                       |
+|---------------------------------|--------------------------------------------------------|
+| Pipeline ID                     | [lsanborn0/p07_bollerslev_todorov_2011](../../index.md)              |
+| Maintainer                      | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You               |
+| Contributors                    | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You |
+| Repository                     | https://github.com/lsanborn0/p07_bollerslev_todorov_2011                  |
+| OS Compatibility                | Windows, Linux, macOS |
+| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
+
+
+**Build Commands:**
+```
+doit
+```

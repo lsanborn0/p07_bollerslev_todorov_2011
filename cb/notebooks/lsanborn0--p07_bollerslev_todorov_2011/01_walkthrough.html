@@ -1,0 +1,2022 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Replicating Bollerslev and Todorov (2011), “Tails, Fears, and Risk Premia” &#8212; Tails, Fears, and Risk Premia</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Chart List" href="../../charts.html" />
+    <link rel="prev" title="Plain-Language Explainer: Tails, Fears, and Risk Premia" href="../../../project_overview/plain_language_explainer.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="Tails, Fears, and Risk Premia - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Tails, Fears, and Risk Premia - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    Tails, Fears, and Risk Premia
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/methodology.html">Methodology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/plain_language_explainer.html">Plain-Language Explainer: Tails, Fears, and Risk Premia</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Walkthrough: replicating Bollerslev and Todorov (2011)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></code> - P tail estimates by window and cutoff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></code> - P panel: time-of-day factor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></code> - Update: time-of-day factor (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></code> - Q side: daily option-implied measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></code> - Update: daily risk-neutral measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></code> - Table 1: mean jump intensities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></code> - Update: Table 1 re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></code> - Table 5: Monte Carlo check of the tail measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></code> - Table 7: risk-neutral tail parameters</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/figure-1.html">Figure 1 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-2.html">Figure 2 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-6.html">Figure 6 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/intraday-pattern.html">Intraday Pattern (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/jump-intensities.html">Jump Intensities (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/jump-risk-premia.html">Jump Risk Premia (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/jumps.html">Jumps (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/options.html">Options (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/p-side.html">P Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/q-side.html">Q Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/replication.html">Replication (7)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/requested-by-the-course-staff.html">Requested By The Course Staff (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/risk-premia.html">Risk Premia (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/sensitivity.html">Sensitivity (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/simulation.html">Simulation (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/table-1.html">Table 1 (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/table-5.html">Table 5 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/table-7.html">Table 7 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/update.html">Update (6)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/crsp-spy-dividends.html">CRSP (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/crsp-daily-stock-file-spy-dividends.html">CRSP daily stock file (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/optionmetrics-ivydb-us-zero-coupon-curve.html">OptionMetrics IvyDB US (zero-coupon curve)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/simulation-no-market-data.html">Simulation (no market data)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/wrds-daily-taq-spy-trades.html">WRDS Daily TAQ (SPY trades)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/forwards.html">forwards</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/zero-curve.html">zero curve)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Replicating Bollerslev and Todorov (2011), “Tails, Fears, and Risk Premia”</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">1. The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-1-what-options-say-about-tail-risk">2. Figure 1: what options say about tail risk</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-the-shape-of-the-option-implied-tails">3. Table 7: the shape of the option-implied tails</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#table-5-how-far-are-option-prices-from-the-jump-tails">Table 5: how far are option prices from the jump tails?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-the-risk-premia-due-to-large-jumps">4. Figure 2: the risk premia due to large jumps</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-fall-2008-differs">Why fall 2008 differs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-6-and-the-p-side">5. Figure 6 and the P side</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#table-1-how-often-large-jumps-happen-under-p-and-q">Table 1: how often large jumps happen, under P and Q</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-update-did-the-results-hold-up-after-2008">6. The update: did the results hold up after 2008?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-and-modifying-this-yourself">7. Running and modifying this yourself</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="replicating-bollerslev-and-todorov-2011-tails-fears-and-risk-premia">
+<h1>Replicating Bollerslev and Todorov (2011), “Tails, Fears, and Risk Premia”<a class="headerlink" href="#replicating-bollerslev-and-todorov-2011-tails-fears-and-risk-premia" title="Link to this heading">#</a></h1>
+<p>How much of the equity premium is compensation for <em>rare</em> events? Bollerslev
+and Todorov (<em>Journal of Finance</em>, 2011) answer by estimating the tails of the
+S&amp;P 500 return distribution twice: under the <strong>statistical measure P</strong>, from
+5-minute index returns (what large jumps actually cost), and under the
+<strong>risk-neutral measure Q</strong>, from deep out-of-the-money index options (what
+investors pay to insure against them). The gap between the two is the jump
+risk premium. Their headline exhibit, Figure 2, shows that the part of the
+equity premium due to jumps beyond ±10%, ERP(k), is large and moves a lot
+over time, peaking in the crises of 1998 and 2008.</p>
+<p>This notebook walks through our replication: the two data panels, the
+option-implied tail measures (Figure 1), the tail estimates (Tables 5 and 7),
+Figure 2, where we match the paper everywhere except one episode, fall 2008,
+and show why, and the jump intensities under P and Q (Table 1). Section 6
+brings every exhibit up to <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> and asks whether the results
+held up. Every table, figure and computed statement below comes from the
+pipeline’s outputs (<code class="docutils literal notranslate"><span class="pre">doit</span></code>); the paper’s values are quoted for comparison.
+Exhibit numbers follow the January 2011 working paper.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">Markdown</span><span class="p">,</span> <span class="n">display</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">jump_risk_premia</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_jump_risk_premia</span><span class="p">,</span> <span class="n">load_q_tail_parameters</span><span class="p">,</span> <span class="n">q_ratio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">plot_figure6</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAPER_CURVE_PATH</span><span class="p">,</span> <span class="n">figure6_data</span><span class="p">,</span> <span class="n">figure6_summary</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">realized_measures</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_p_panel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">risk_neutral_measures</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_risk_neutral_measures</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">UPDATE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">table5_monte_carlo</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAPER_TABLE_V</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">table_pages</span><span class="w"> </span><span class="kn">import</span> <span class="n">table5_bias</span>
+
+<span class="n">OUTPUT_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"OUTPUT_DIR"</span><span class="p">))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">float_format</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{:,.4g}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">820</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Display a figure that the pipeline wrote to _output/."""</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="n">name</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">))</span>
+
+
+<span class="n">options</span> <span class="o">=</span> <span class="n">load_risk_neutral_measures</span><span class="p">()</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">load_p_panel</span><span class="p">()</span>
+<span class="n">premia</span> <span class="o">=</span> <span class="n">load_jump_risk_premia</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="the-data">
+<h2>1. The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
+<p>The project rebuilds two panels from the original vendors, through WRDS.</p>
+<p><strong>Options (the Q side).</strong> S&amp;P 500 index options from OptionMetrics
+(<code class="docutils literal notranslate"><span class="pre">secid</span> <span class="pre">=</span> <span class="pre">108105</span></code>), January 1996 to December 2008, as in the paper. Each day
+we keep the standard monthly contracts at the nearest expiry with at least 8
+calendar days left, and the out-of-the-money quotes. Each filter’s effect:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">filters</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"optionmetrics_filter_counts.csv"</span><span class="p">)</span>
+<span class="n">filters</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"step"</span><span class="p">)[[</span><span class="s2">"rows"</span><span class="p">,</span> <span class="s2">"rows_removed"</span><span class="p">,</span> <span class="s2">"days"</span><span class="p">]]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rows</th>
+      <th>rows_removed</th>
+      <th>days</th>
+    </tr>
+    <tr>
+      <th>step</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Raw pull (SPX, &lt;= 60 days to expiry)</th>
+      <td>730191</td>
+      <td>0</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>Standard AM-settled monthly contracts</th>
+      <td>709927</td>
+      <td>20264</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>Valid quote: bid &gt; 0 and ask &gt; bid</th>
+      <td>618832</td>
+      <td>91095</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>Implied volatility available</th>
+      <td>525078</td>
+      <td>93754</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>At least 8 calendar days to expiry</th>
+      <td>495599</td>
+      <td>29479</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>Nearest remaining expiration</th>
+      <td>286545</td>
+      <td>209054</td>
+      <td>3272</td>
+    </tr>
+    <tr>
+      <th>Out-of-the-money (relative to forward)</th>
+      <td>144007</td>
+      <td>142538</td>
+      <td>3272</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Every trading day survives every filter. From these quotes we compute three
+daily measures (Figure 1): the price of a call 10% above the forward,
+RT<sup>Q</sup>, of a put 10% below, LT<sup>Q</sup>, and the implied variance
+QV<sup>Q</sup> (the VIX formula). Coverage through time:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">days_to_expiry</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="s2">"bus_days_to_settlement"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">options</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> trading days**, </span><span class="si">{</span><span class="n">options</span><span class="p">[</span><span class="s1">'date'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">%b %Y</span><span class="si">}</span><span class="s2"> to "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">options</span><span class="p">[</span><span class="s1">'date'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">%b %Y</span><span class="si">}</span><span class="s2">; median </span><span class="si">{</span><span class="n">days_to_expiry</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> trading days "</span>
+        <span class="sa">f</span><span class="s2">"to settlement (paper: 14); median </span><span class="si">{</span><span class="n">options</span><span class="p">[</span><span class="s1">'n_puts'</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> OTM "</span>
+        <span class="sa">f</span><span class="s2">"puts and </span><span class="si">{</span><span class="n">options</span><span class="p">[</span><span class="s1">'n_calls'</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> OTM calls per day."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"option_coverage.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<p><strong>3,272 trading days</strong>, Jan 1996 to Dec 2008; median 14 trading days to settlement (paper: 14); median 25 OTM puts and 14 OTM calls per day.</p>
+<a class="reference internal image-reference" href="../../../_images/a157d31714758597925a89954f1ce90e135ba8c7bf5ea64692a948073bd3933e.png"><img alt="../../../_images/a157d31714758597925a89954f1ce90e135ba8c7bf5ea64692a948073bd3933e.png" src="../../../_images/a157d31714758597925a89954f1ce90e135ba8c7bf5ea64692a948073bd3933e.png" width="820" />
+</a>
+</div>
+</div>
+<p><strong>Intraday returns (the P side).</strong> The paper uses 5-minute S&amp;P 500 futures
+prices. Those are not on WRDS, so SPY (the S&amp;P 500 ETF) trades from TAQ stand
+in for them. TAQ starts on September 10, 2003, so the P side covers Sep 2003 -
+Dec 2008. From the 5-minute returns, the P panel splits each day’s realized
+variance into a continuous part (CV) and jumps (moves beyond a time-of-day
+adjusted threshold), and adds the overnight return. By year:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"p_panel_summary.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"period"</span><span class="p">)</span>
+<span class="n">summary</span><span class="p">[[</span><span class="s2">"days"</span><span class="p">,</span> <span class="s2">"early_closes"</span><span class="p">,</span> <span class="s2">"rv_vol_pct"</span><span class="p">,</span> <span class="s2">"jump_share"</span><span class="p">,</span> <span class="s2">"overnight_share"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"rv_vol_pct"</span><span class="p">:</span> <span class="s2">"realized vol (%)"</span><span class="p">,</span>
+        <span class="s2">"jump_share"</span><span class="p">:</span> <span class="s2">"jump share of RV"</span><span class="p">,</span>
+        <span class="s2">"overnight_share"</span><span class="p">:</span> <span class="s2">"overnight share"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>days</th>
+      <th>early_closes</th>
+      <th>realized vol (%)</th>
+      <th>jump share of RV</th>
+      <th>overnight share</th>
+    </tr>
+    <tr>
+      <th>period</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2003</th>
+      <td>79</td>
+      <td>3</td>
+      <td>10.18</td>
+      <td>0.151</td>
+      <td>0.2516</td>
+    </tr>
+    <tr>
+      <th>2004</th>
+      <td>252</td>
+      <td>1</td>
+      <td>10</td>
+      <td>0.1868</td>
+      <td>0.2138</td>
+    </tr>
+    <tr>
+      <th>2005</th>
+      <td>252</td>
+      <td>2</td>
+      <td>9.122</td>
+      <td>0.202</td>
+      <td>0.1752</td>
+    </tr>
+    <tr>
+      <th>2006</th>
+      <td>251</td>
+      <td>2</td>
+      <td>8.865</td>
+      <td>0.1904</td>
+      <td>0.2053</td>
+    </tr>
+    <tr>
+      <th>2007</th>
+      <td>251</td>
+      <td>3</td>
+      <td>12.73</td>
+      <td>0.2269</td>
+      <td>0.3055</td>
+    </tr>
+    <tr>
+      <th>2008</th>
+      <td>253</td>
+      <td>3</td>
+      <td>31.89</td>
+      <td>0.188</td>
+      <td>0.3065</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>1338</td>
+      <td>14</td>
+      <td>16.68</td>
+      <td>0.1923</td>
+      <td>0.2884</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Realized volatility triples in 2008. That matters later: the paper’s 0.6%
+cutoff for “large” 5-minute moves was chosen to sit above every jump threshold
+in its 1990-2007 sample, but in the 2008 crisis ordinary moves exceed it.</p>
+</section>
+<section id="figure-1-what-options-say-about-tail-risk">
+<h2>2. Figure 1: what options say about tail risk<a class="headerlink" href="#figure-1-what-options-say-about-tail-risk" title="Link to this heading">#</a></h2>
+<p>RT<sup>Q</sup> and LT<sup>Q</sup> are option prices scaled into an annual
+rate: a value of 15 means insuring against a move beyond 10% cost about
+15%/12 = 1.25% of the index per month of protection. Our figure, on the
+paper’s axes:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure1_implied_measures.png"</span><span class="p">)</span>
+<span class="n">f1</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"figure1_summary.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="s2">"statistic"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Puts average </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'lt_mean_calm'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> in 2004-2006, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'lt_mean_fall_1998'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> in Aug-Nov 1998 and "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'lt_mean_late_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> in Oct-Dec 2008. Calls are usually "</span>
+        <span class="sa">f</span><span class="s2">"far cheaper (ratio of means </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'ratio_calm'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> in 2004-2006, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'ratio_fall_1998'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> in fall 1998), but in Oct-Dec 2008 the "</span>
+        <span class="sa">f</span><span class="s2">"ratio is **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'ratio_late_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">**. Keep that number in mind."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/5b3d581e1bbfa23e1bb0f286a81efe100e23463457af8c5022e09edc5d3cecb5.png"><img alt="../../../_images/5b3d581e1bbfa23e1bb0f286a81efe100e23463457af8c5022e09edc5d3cecb5.png" src="../../../_images/5b3d581e1bbfa23e1bb0f286a81efe100e23463457af8c5022e09edc5d3cecb5.png" width="820" />
+</a>
+<p>Puts average 1.0 in 2004-2006, 11.1 in Aug-Nov 1998 and 37.9 in Oct-Dec 2008. Calls are usually far cheaper (ratio of means 0.09 in 2004-2006, 0.15 in fall 1998), but in Oct-Dec 2008 the ratio is <strong>0.65</strong>. Keep that number in mind.</p>
+</div>
+</div>
+<p>As a check on the data, not just the code, our √QV<sup>Q</sup> tracks the
+CBOE VIX (from FRED), which is computed independently by the exchange:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vix</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"validation_vix_summary.csv"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">vix</span><span class="p">)</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"validation_vix.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">700</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Period</th>
+      <th>Days</th>
+      <th>Correlation</th>
+      <th>Median ratio</th>
+      <th>Mean sqrt(QV)</th>
+      <th>Mean VIX</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Full sample</td>
+      <td>3270</td>
+      <td>0.9864</td>
+      <td>0.9954</td>
+      <td>21.48</td>
+      <td>21.42</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1996 - Jun 2007 (estimation)</td>
+      <td>2890</td>
+      <td>0.9864</td>
+      <td>0.9944</td>
+      <td>20.4</td>
+      <td>20.42</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Jul 2007 - Dec 2008</td>
+      <td>380</td>
+      <td>0.9837</td>
+      <td>1.002</td>
+      <td>29.7</td>
+      <td>29.06</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><a class="reference internal image-reference" href="../../../_images/76b50bc25423202b46650653495729be568a7706add9a436aeebae0f1f0e388c.png"><img alt="../../../_images/76b50bc25423202b46650653495729be568a7706add9a436aeebae0f1f0e388c.png" src="../../../_images/76b50bc25423202b46650653495729be568a7706add9a436aeebae0f1f0e388c.png" width="700" />
+</a>
+</div>
+</div>
+</section>
+<section id="table-7-the-shape-of-the-option-implied-tails">
+<h2>3. Table 7: the shape of the option-implied tails<a class="headerlink" href="#table-7-the-shape-of-the-option-implied-tails" title="Link to this heading">#</a></h2>
+<p>Option prices give the <em>level</em> of tail risk each day. To turn them into the
+expectations Figure 2 needs, the paper assumes (eq. 19; working paper eq. 2.6)
+that the risk-neutral jump distribution has a <strong>fixed shape</strong> and a level that
+moves freely day to day, and fits that shape with extreme value theory: beyond
+moves of 7.5%, each tail is generalized Pareto with index ξ and scale σ.
+Table 7 estimates ξ, σ and the average jump rate per tail by exactly
+identified GMM, from the average option prices at three strikes per tail
+(January 1996 - June 2007). Ours against the paper’s:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t7</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"table7_q_tail_parameters.csv"</span><span class="p">)</span>
+<span class="n">t7</span><span class="p">[</span><span class="s2">"gap (paper s.e.)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">t7</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span> <span class="o">-</span> <span class="n">t7</span><span class="p">[</span><span class="s2">"paper_estimate"</span><span class="p">])</span> <span class="o">/</span> <span class="n">t7</span><span class="p">[</span><span class="s2">"paper_std_error"</span><span class="p">]</span>
+<span class="n">t7</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"side"</span><span class="p">,</span> <span class="s2">"parameter"</span><span class="p">])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"estimate"</span><span class="p">:</span> <span class="s2">"ours"</span><span class="p">,</span>
+        <span class="s2">"std_error"</span><span class="p">:</span> <span class="s2">"ours s.e."</span><span class="p">,</span>
+        <span class="s2">"paper_estimate"</span><span class="p">:</span> <span class="s2">"paper"</span><span class="p">,</span>
+        <span class="s2">"paper_std_error"</span><span class="p">:</span> <span class="s2">"paper s.e."</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>ours</th>
+      <th>ours s.e.</th>
+      <th>paper</th>
+      <th>paper s.e.</th>
+      <th>gap (paper s.e.)</th>
+    </tr>
+    <tr>
+      <th>side</th>
+      <th>parameter</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>xi</th>
+      <td>0.2787</td>
+      <td>0.02463</td>
+      <td>0.2581</td>
+      <td>0.02816</td>
+      <td>0.7327</td>
+    </tr>
+    <tr>
+      <th>sigma</th>
+      <td>0.04851</td>
+      <td>0.002414</td>
+      <td>0.0497</td>
+      <td>0.0021</td>
+      <td>-0.5663</td>
+    </tr>
+    <tr>
+      <th>rate</th>
+      <td>1.045</td>
+      <td>0.08849</td>
+      <td>0.9888</td>
+      <td>0.0525</td>
+      <td>1.063</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">right</th>
+      <th>xi</th>
+      <td>0.09137</td>
+      <td>0.01931</td>
+      <td>0.0793</td>
+      <td>0.0147</td>
+      <td>0.8213</td>
+    </tr>
+    <tr>
+      <th>sigma</th>
+      <td>0.02365</td>
+      <td>0.001278</td>
+      <td>0.0238</td>
+      <td>0.001</td>
+      <td>-0.147</td>
+    </tr>
+    <tr>
+      <th>rate</th>
+      <td>0.5881</td>
+      <td>0.07944</td>
+      <td>0.5551</td>
+      <td>0.0443</td>
+      <td>0.7442</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Every estimate is within about one of the paper’s standard errors. The left
+(crash) tail is heavier than the right, as the paper finds. How well the
+fitted tails reproduce the average option prices across strikes:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"table7_tail_fit.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">760</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/4603403fa18dec88e2c8afa40e66170cec31dad08ef5f9084ba5de863b894664.png"><img alt="../../../_images/4603403fa18dec88e2c8afa40e66170cec31dad08ef5f9084ba5de863b894664.png" src="../../../_images/4603403fa18dec88e2c8afa40e66170cec31dad08ef5f9084ba5de863b894664.png" width="760" />
+</a>
+</div>
+</div>
+<section id="table-5-how-far-are-option-prices-from-the-jump-tails">
+<h3>Table 5: how far are option prices from the jump tails?<a class="headerlink" href="#table-5-how-far-are-option-prices-from-the-jump-tails" title="Link to this heading">#</a></h3>
+<p>Figure 1’s measures read the price of jump risk off options with a few weeks
+to expiry, so part of what they pick up is ordinary volatility rather than
+jumps. The paper measures that bias by simulation (Section VI.C): option
+prices from four models whose true jump tails are known (Merton, and three
+stochastic-volatility models with normal or tempered-stable jumps), run
+through the same calculation as the real options. Ours against the paper’s:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t5</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"table5.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="s2">"model"</span><span class="p">)</span>
+<span class="n">both</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"ours"</span><span class="p">:</span> <span class="n">t5</span><span class="p">,</span> <span class="s2">"paper"</span><span class="p">:</span> <span class="n">PAPER_TABLE_V</span><span class="p">},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">swaplevel</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">both</span><span class="p">[[(</span><span class="n">c</span><span class="p">,</span> <span class="n">who</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">t5</span><span class="o">.</span><span class="n">columns</span> <span class="k">for</span> <span class="n">who</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ours"</span><span class="p">,</span> <span class="s2">"paper"</span><span class="p">)]])</span>
+<span class="n">bias</span><span class="p">,</span> <span class="n">paper_bias</span> <span class="o">=</span> <span class="n">table5_bias</span><span class="p">(</span><span class="n">t5</span><span class="p">),</span> <span class="n">table5_bias</span><span class="p">(</span><span class="n">PAPER_TABLE_V</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"The median estimate is above the true value by "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">bias</span><span class="p">[</span><span class="s1">'lt'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">bias</span><span class="p">[</span><span class="s1">'lt'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% for LT&lt;sup&gt;Q&lt;/sup&gt; "</span>
+        <span class="sa">f</span><span class="s2">"and </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">bias</span><span class="p">[</span><span class="s1">'rt'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">bias</span><span class="p">[</span><span class="s1">'rt'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% for "</span>
+        <span class="sa">f</span><span class="s2">"RT&lt;sup&gt;Q&lt;/sup&gt; across the four models (paper: up to "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">paper_bias</span><span class="p">[</span><span class="s1">'lt'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% and </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">paper_bias</span><span class="p">[</span><span class="s1">'rt'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">%). "</span>
+        <span class="s2">"The measures overstate the jump tails, more so for the thin right tail, "</span>
+        <span class="s2">"which is worth keeping in mind when reading Figure 1's call side."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr>
+      <th></th>
+      <th colspan="2" halign="left">lt_true</th>
+      <th colspan="2" halign="left">lt_median</th>
+      <th colspan="2" halign="left">lt_mad</th>
+      <th colspan="2" halign="left">rt_true</th>
+      <th colspan="2" halign="left">rt_median</th>
+      <th colspan="2" halign="left">rt_mad</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th>ours</th>
+      <th>paper</th>
+      <th>ours</th>
+      <th>paper</th>
+      <th>ours</th>
+      <th>paper</th>
+      <th>ours</th>
+      <th>paper</th>
+      <th>ours</th>
+      <th>paper</th>
+      <th>ours</th>
+      <th>paper</th>
+    </tr>
+    <tr>
+      <th>model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>A</th>
+      <td>0.04842</td>
+      <td>0.0484</td>
+      <td>0.0496</td>
+      <td>0.0496</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>0.02008</td>
+      <td>0.0201</td>
+      <td>0.02381</td>
+      <td>0.0238</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>B</th>
+      <td>0.04175</td>
+      <td>0.0418</td>
+      <td>0.04508</td>
+      <td>0.0437</td>
+      <td>0.007085</td>
+      <td>0.0072</td>
+      <td>0.01731</td>
+      <td>0.0173</td>
+      <td>0.0213</td>
+      <td>0.0205</td>
+      <td>0.003924</td>
+      <td>0.0039</td>
+    </tr>
+    <tr>
+      <th>C</th>
+      <td>0.04062</td>
+      <td>0.0407</td>
+      <td>0.04359</td>
+      <td>0.0406</td>
+      <td>0.006837</td>
+      <td>0.0056</td>
+      <td>0.01116</td>
+      <td>0.0112</td>
+      <td>0.01394</td>
+      <td>0.0128</td>
+      <td>0.002692</td>
+      <td>0.0021</td>
+    </tr>
+    <tr>
+      <th>D</th>
+      <td>0.03799</td>
+      <td>0.038</td>
+      <td>0.04221</td>
+      <td>0.0408</td>
+      <td>0.006837</td>
+      <td>0.007</td>
+      <td>0.01004</td>
+      <td>0.0101</td>
+      <td>0.01462</td>
+      <td>0.0139</td>
+      <td>0.003138</td>
+      <td>0.0032</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><p>The median estimate is above the true value by 2-11% for LT<sup>Q</sup> and 19-46% for RT<sup>Q</sup> across the four models (paper: up to 7% and 38%). The measures overstate the jump tails, more so for the thin right tail, which is worth keeping in mind when reading Figure 1’s call side.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="figure-2-the-risk-premia-due-to-large-jumps">
+<h2>4. Figure 2: the risk premia due to large jumps<a class="headerlink" href="#figure-2-the-risk-premia-due-to-large-jumps" title="Link to this heading">#</a></h2>
+<p>ERP(k) is the P expectation minus the Q expectation of the percentage move
+from jumps beyond ±10%; VRP(k) the same for the squared move. Each adds a
+left-tail (crash) part and a right-tail (melt-up) part. Under the fixed-shape
+assumption, each day’s Q part is that day’s Figure 1 value times a constant
+set by Table 7’s shape. The P part uses the P tail estimates and a VAR(22)
+forecast of volatility; it turns out to be tiny next to the Q part.</p>
+<p>TAQ only starts in 2003, so we show Figure 2 twice: with P and Q on our
+window, and over the paper’s 1996-2008 window from options alone (P part set
+to zero), which is a close stand-in because the P part is so small.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure2_paper_window.png"</span><span class="p">)</span>
+<span class="n">f2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"figure2_summary.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="s2">"statistic"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Median daily ERP(k), Jan 1996 - Jun 2007: "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'erp_median_paper_sample'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%** (paper 5.2%). Fall 1998 "</span>
+        <span class="sa">f</span><span class="s2">"peak: **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'erp_peak_1998'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%** (paper about 43%). VRP(k) in "</span>
+        <span class="sa">f</span><span class="s2">"fall 2008: **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'vrp_trough_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">** (paper about -0.41). The "</span>
+        <span class="sa">f</span><span class="s2">"P part is </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'p_share_erp'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% of the Q part."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/faa5ed13b83e6f5e8b38660151efc4528f25b878b00f844cf6227a455f8ee639.png"><img alt="../../../_images/faa5ed13b83e6f5e8b38660151efc4528f25b878b00f844cf6227a455f8ee639.png" src="../../../_images/faa5ed13b83e6f5e8b38660151efc4528f25b878b00f844cf6227a455f8ee639.png" width="820" />
+</a>
+<p>Median daily ERP(k), Jan 1996 - Jun 2007: <strong>4.4%</strong> (paper 5.2%). Fall 1998 peak: <strong>35.6%</strong> (paper about 43%). VRP(k) in fall 2008: <strong>-0.47</strong> (paper about -0.41). The P part is 0.08% of the Q part.</p>
+</div>
+</div>
+<p>The timing of every spike matches (1997, 1998, 2001, 2002), and VRP(k)
+matches in 2008. One thing does not: the paper shows ERP(k) peaking at about
+43% in fall 2008, “about the same” as in 1998. Ours peaks far lower and then
+turns negative:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure2_jump_risk_premia.png"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Fall 2008: ERP(k) peaks at **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'erp_peak_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%** and falls "</span>
+        <span class="sa">f</span><span class="s2">"to **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f2</span><span class="p">[</span><span class="s1">'erp_trough_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%** (22-day averages)."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/5a15bebecb080a8a61e9d8e659f15fc09c331b31f8682e237b5a49a60faab180.png"><img alt="../../../_images/5a15bebecb080a8a61e9d8e659f15fc09c331b31f8682e237b5a49a60faab180.png" src="../../../_images/5a15bebecb080a8a61e9d8e659f15fc09c331b31f8682e237b5a49a60faab180.png" width="820" />
+</a>
+<p>Fall 2008: ERP(k) peaks at <strong>11.5%</strong> and falls to <strong>-22.0%</strong> (22-day averages).</p>
+</div>
+</div>
+<section id="why-fall-2008-differs">
+<h3>Why fall 2008 differs<a class="headerlink" href="#why-fall-2008-differs" title="Link to this heading">#</a></h3>
+<p>ERP(k) adds a positive crash part (from puts) and a negative melt-up part
+(from calls). With Table 7’s tail shapes, the conversion constants are fixed,
+so ERP(k) from options is a weighted difference of the two Figure 1 series,
+and it turns negative once calls cost more than a fixed fraction of puts:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">conversion_constants</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""ERP(k) per unit of LT^Q and of RT^Q, from Table 7's (xi, sigma) per tail."""</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="o">-</span><span class="n">q_ratio</span><span class="p">(</span><span class="s2">"erp"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">params</span><span class="p">[(</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"xi"</span><span class="p">)],</span> <span class="n">params</span><span class="p">[(</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">)])</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">q_ratio</span><span class="p">(</span><span class="s2">"erp"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="n">params</span><span class="p">[(</span><span class="s2">"right"</span><span class="p">,</span> <span class="s2">"xi"</span><span class="p">)],</span> <span class="n">params</span><span class="p">[(</span><span class="s2">"right"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">)])</span>
+    <span class="k">return</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span>
+
+
+<span class="n">c_left</span><span class="p">,</span> <span class="n">c_right</span> <span class="o">=</span> <span class="n">conversion_constants</span><span class="p">(</span><span class="n">load_q_tail_parameters</span><span class="p">())</span>
+<span class="n">paper_params</span> <span class="o">=</span> <span class="n">t7</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"side"</span><span class="p">,</span> <span class="s2">"parameter"</span><span class="p">])[</span><span class="s2">"paper_estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="n">paper_left</span><span class="p">,</span> <span class="n">paper_right</span> <span class="o">=</span> <span class="n">conversion_constants</span><span class="p">(</span><span class="n">paper_params</span><span class="p">)</span>
+<span class="n">fall</span> <span class="o">=</span> <span class="n">premia</span><span class="p">[</span><span class="n">premia</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2008-10-01"</span><span class="p">,</span> <span class="s2">"2008-12-31"</span><span class="p">)]</span>
+<span class="n">crash</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">fall</span><span class="p">[</span><span class="s2">"erp_q_left"</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">melt_up</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">fall</span><span class="p">[</span><span class="s2">"erp_q_right"</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"ERP(k) from options ≈ **</span><span class="si">{</span><span class="n">c_left</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> × LT&lt;sup&gt;Q&lt;/sup&gt; − </span><span class="si">{</span><span class="n">c_right</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> × "</span>
+        <span class="sa">f</span><span class="s2">"RT&lt;sup&gt;Q&lt;/sup&gt;**, which is negative whenever RT&lt;sup&gt;Q&lt;/sup&gt;/LT&lt;sup&gt;Q&lt;/sup&gt; &gt; "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">c_left</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">c_right</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">** (with the paper's own Table 7: "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">paper_left</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">paper_right</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">).</span><span class="se">\n\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"Oct-Dec 2008 averages: crash part **</span><span class="si">{</span><span class="n">crash</span><span class="si">:</span><span class="s2">+.0f</span><span class="si">}</span><span class="s2">**, melt-up part "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">melt_up</span><span class="si">:</span><span class="s2">+.0f</span><span class="si">}</span><span class="s2">**, so ERP(k) from options averages "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">crash</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">melt_up</span><span class="si">:</span><span class="s2">+.0f</span><span class="si">}</span><span class="s2">** (annualized %). The RT&lt;sup&gt;Q&lt;/sup&gt;/LT&lt;sup&gt;Q&lt;/sup&gt; "</span>
+        <span class="sa">f</span><span class="s2">"ratio of means is </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f1</span><span class="p">[</span><span class="s1">'ratio_late_2008'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">: calls 10% out of the "</span>
+        <span class="s2">"money were nearly as expensive as puts."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<p>ERP(k) from options ≈ <strong>2.855 × LT<sup>Q</sup> − 4.503 × RT<sup>Q</sup></strong>, which is negative whenever RT<sup>Q</sup>/LT<sup>Q</sup> &gt; <strong>0.634</strong> (with the paper’s own Table 7: 0.629).</p>
+<p>Oct-Dec 2008 averages: crash part <strong>+108</strong>, melt-up part <strong>-111</strong>, so ERP(k) from options averages <strong>-3</strong> (annualized %). The RT<sup>Q</sup>/LT<sup>Q</sup> ratio of means is 0.65: calls 10% out of the money were nearly as expensive as puts.</p>
+</div>
+</div>
+<p>So the two tails cancel. The P part is too small to change that, and the
+conversion constants come straight from the fitted tail shapes, which match
+the paper’s (section 3). Applying the paper’s own Table 7 to the paper’s own
+Figure 1 gives the same cancellation, so the method as the paper describes it
+does not produce its fall 2008 peak. The replication test of this peak is a
+documented expected failure (<code class="docutils literal notranslate"><span class="pre">src/test_figure2_replication.py</span></code>); the README’s
+“Known differences from the paper” has the details.</p>
+<p>VRP(k) is unaffected because its payoff, the squared move, is positive for
+both tails: they add instead of offsetting.</p>
+</section>
+</section>
+<section id="figure-6-and-the-p-side">
+<h2>5. Figure 6 and the P side<a class="headerlink" href="#figure-6-and-the-p-side" title="Link to this heading">#</a></h2>
+<p>The P side’s jump thresholds scale with the time of day: volatility is high
+at the open, falls to a midday trough and rises into the close. Figure 6
+compares our SPY pattern with the paper’s futures curve (digitized):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure6_time_of_day.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">720</span><span class="p">)</span>
+<span class="n">f6</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"figure6_summary.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="s2">"statistic"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Correlation of the two curves: **</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">**; first "</span>
+        <span class="sa">f</span><span class="s2">"increment </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6</span><span class="p">[</span><span class="s1">'open_tod'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (paper </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6</span><span class="p">[</span><span class="s1">'open_tod_paper'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">), "</span>
+        <span class="sa">f</span><span class="s2">"midday low </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6</span><span class="p">[</span><span class="s1">'midday_min'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (paper "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6</span><span class="p">[</span><span class="s1">'midday_min_paper'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/18cf4cbc5876ce01851c2b3e1d5e887cf9cf7254dddd9897923fcd80e18260af.png"><img alt="../../../_images/18cf4cbc5876ce01851c2b3e1d5e887cf9cf7254dddd9897923fcd80e18260af.png" src="../../../_images/18cf4cbc5876ce01851c2b3e1d5e887cf9cf7254dddd9897923fcd80e18260af.png" width="720" />
+</a>
+<p>Correlation of the two curves: <strong>0.94</strong>; first increment 1.44 (paper 1.44), midday low 0.72 (paper 0.70).</p>
+</div>
+</div>
+<section id="table-1-how-often-large-jumps-happen-under-p-and-q">
+<h3>Table 1: how often large jumps happen, under P and Q<a class="headerlink" href="#table-1-how-often-large-jumps-happen-under-p-and-q" title="Link to this heading">#</a></h3>
+<p>Each side’s fitted tail implies how many jumps beyond ±7.5%, 10% and 20% to
+expect per year: under Q from Table 7, under P from the P tail fit on
+5-minute returns.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t1</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"table1_jump_intensities.csv"</span><span class="p">)</span>
+<span class="n">t1</span><span class="p">[</span><span class="s2">"ours / paper"</span><span class="p">]</span> <span class="o">=</span> <span class="n">t1</span><span class="p">[</span><span class="s2">"intensity"</span><span class="p">]</span> <span class="o">/</span> <span class="n">t1</span><span class="p">[</span><span class="s2">"paper"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">t1</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">,</span> <span class="s2">"jump_size"</span><span class="p">])[</span>
+        <span class="p">[</span><span class="s2">"intensity"</span><span class="p">,</span> <span class="s2">"std_error"</span><span class="p">,</span> <span class="s2">"paper"</span><span class="p">,</span> <span class="s2">"paper_std_error"</span><span class="p">,</span> <span class="s2">"ours / paper"</span><span class="p">]</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+<span class="n">ratio</span> <span class="o">=</span> <span class="n">t1</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">])[</span><span class="s2">"ours / paper"</span><span class="p">]</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">ratio</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">ratio</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Under Q our intensities are </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">low</span><span class="p">[</span><span class="s1">'Q'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">high</span><span class="p">[</span><span class="s1">'Q'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of the paper's. Under P they are far "</span>
+        <span class="sa">f</span><span class="s2">"below it: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">low</span><span class="p">[(</span><span class="s1">'P'</span><span class="p">,</span><span class="w"> </span><span class="s1">'right'</span><span class="p">)]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">high</span><span class="p">[(</span><span class="s1">'P'</span><span class="p">,</span><span class="w"> </span><span class="s1">'right'</span><span class="p">)]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% "</span>
+        <span class="sa">f</span><span class="s2">"of the paper's for rises and at most </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">high</span><span class="p">[(</span><span class="s1">'P'</span><span class="p">,</span><span class="w"> </span><span class="s1">'left'</span><span class="p">)]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% for "</span>
+        <span class="s2">"falls. Our P tails are fitted on September 2003 - December 2008, a window "</span>
+        <span class="s2">"dominated by the 2008 crisis, where most 5-minute moves beyond the 0.6% "</span>
+        <span class="s2">"cutoff are ordinary volatility rather than jumps, so the fitted tails are "</span>
+        <span class="s2">"much thinner than the paper's 1990-2007 ones (README, deviation 26). "</span>
+        <span class="s2">"Figure 2 is unaffected because its P part is tiny next to its Q part."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th></th>
+      <th>intensity</th>
+      <th>std_error</th>
+      <th>paper</th>
+      <th>paper_std_error</th>
+      <th>ours / paper</th>
+    </tr>
+    <tr>
+      <th>measure</th>
+      <th>side</th>
+      <th>jump_size</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="6" valign="top">Q</th>
+      <th rowspan="3" valign="top">right</th>
+      <th>&gt; 7.5%</th>
+      <td>0.5881</td>
+      <td>0.07944</td>
+      <td>0.5551</td>
+      <td>0.0443</td>
+      <td>1.059</td>
+    </tr>
+    <tr>
+      <th>&gt; 10%</th>
+      <td>0.2144</td>
+      <td>0.03615</td>
+      <td>0.2026</td>
+      <td>0.0206</td>
+      <td>1.058</td>
+    </tr>
+    <tr>
+      <th>&gt; 20%</th>
+      <td>0.007885</td>
+      <td>0.001996</td>
+      <td>0.0069</td>
+      <td>0.0014</td>
+      <td>1.143</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>&lt; -7.5%</th>
+      <td>1.045</td>
+      <td>0.08849</td>
+      <td>0.9888</td>
+      <td>0.0525</td>
+      <td>1.056</td>
+    </tr>
+    <tr>
+      <th>&lt; -10%</th>
+      <td>0.5901</td>
+      <td>0.05886</td>
+      <td>0.564</td>
+      <td>0.0346</td>
+      <td>1.046</td>
+    </tr>
+    <tr>
+      <th>&lt; -20%</th>
+      <td>0.09163</td>
+      <td>0.01211</td>
+      <td>0.0862</td>
+      <td>0.0084</td>
+      <td>1.063</td>
+    </tr>
+    <tr>
+      <th rowspan="6" valign="top">P</th>
+      <th rowspan="3" valign="top">right</th>
+      <th>&gt; 7.5%</th>
+      <td>0.00378</td>
+      <td>0.006895</td>
+      <td>0.0098</td>
+      <td>0.0142</td>
+      <td>0.3857</td>
+    </tr>
+    <tr>
+      <th>&gt; 10%</th>
+      <td>0.0009534</td>
+      <td>0.002113</td>
+      <td>0.005</td>
+      <td>0.0083</td>
+      <td>0.1907</td>
+    </tr>
+    <tr>
+      <th>&gt; 20%</th>
+      <td>3.2e-05</td>
+      <td>0.0001043</td>
+      <td>0.001</td>
+      <td>0.0022</td>
+      <td>0.032</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>&lt; -7.5%</th>
+      <td>6.98e-05</td>
+      <td>0.0002835</td>
+      <td>0.0036</td>
+      <td>0.0048</td>
+      <td>0.01939</td>
+    </tr>
+    <tr>
+      <th>&lt; -10%</th>
+      <td>6.529e-06</td>
+      <td>3.458e-05</td>
+      <td>0.0017</td>
+      <td>0.0026</td>
+      <td>0.003841</td>
+    </tr>
+    <tr>
+      <th>&lt; -20%</th>
+      <td>1.076e-08</td>
+      <td>9.632e-08</td>
+      <td>0.0002</td>
+      <td>0.0005</td>
+      <td>5.382e-05</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><p>Under Q our intensities are 105-114% of the paper’s. Under P they are far below it: 3-39% of the paper’s for rises and at most 1.9% for falls. Our P tails are fitted on September 2003 - December 2008, a window dominated by the 2008 crisis, where most 5-minute moves beyond the 0.6% cutoff are ordinary volatility rather than jumps, so the fitted tails are much thinner than the paper’s 1990-2007 ones (README, deviation 26). Figure 2 is unaffected because its P part is tiny next to its Q part.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="the-update-did-the-results-hold-up-after-2008">
+<h2>6. The update: did the results hold up after 2008?<a class="headerlink" href="#the-update-did-the-results-hold-up-after-2008" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">update</span></code> reruns the same code on the data after the paper: options and
+SPY trades from January 2009 to <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> (the
+last OptionMetrics date on WRDS). Every step writes its own <code class="docutils literal notranslate"><span class="pre">*_update</span></code> files, so
+nothing above changes. The tests of what “held up” means were committed
+before any update exhibit was computed (<code class="docutils literal notranslate"><span class="pre">src/test_update_held_up.py</span></code>).</p>
+<p><strong>Figure 1.</strong> The update is shaded; the dotted lines mark three stress
+episodes after the paper.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure1_update.png"</span><span class="p">)</span>
+<span class="n">upd</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"update_summary.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="s2">"statistic"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"From </span><span class="si">{</span><span class="n">UPDATE</span><span class="o">.</span><span class="n">data_start</span><span class="si">:</span><span class="s2">%b %Y</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">UPDATE</span><span class="o">.</span><span class="n">data_end</span><span class="si">:</span><span class="s2">%b %Y</span><span class="si">}</span><span class="s2">, over "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">upd</span><span class="p">[</span><span class="s1">'n_option_days'</span><span class="p">])</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> option days**, puts 10% out of the money "</span>
+        <span class="sa">f</span><span class="s2">"cost more than calls on **</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'share_lt_above_rt'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">%** of days. "</span>
+        <span class="sa">f</span><span class="s2">"LT&lt;sup&gt;Q&lt;/sup&gt;'s highest day in each episode, over the update's 90th "</span>
+        <span class="sa">f</span><span class="s2">"percentile: </span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="s1">'lt_peak_ratio_volatility_spike'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x (Feb 2018), "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="s1">'lt_peak_ratio_covid_crash'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x (Mar 2020), "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="s1">'lt_peak_ratio_carry_trade_unwind'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x (Aug 2024). The implied "</span>
+        <span class="sa">f</span><span class="s2">"volatility still tracks the VIX (correlation </span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="s1">'vix_correlation'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/a9cee5836fa5f10e969b199c7cdff0c5f4464fd06522bc4556c8f79e31c4e37d.png"><img alt="../../../_images/a9cee5836fa5f10e969b199c7cdff0c5f4464fd06522bc4556c8f79e31c4e37d.png" src="../../../_images/a9cee5836fa5f10e969b199c7cdff0c5f4464fd06522bc4556c8f79e31c4e37d.png" width="820" />
+</a>
+<p>From Jan 2009 to Aug 2025, over <strong>4,191 option days</strong>, puts 10% out of the money cost more than calls on <strong>100%</strong> of days. LT<sup>Q</sup>’s highest day in each episode, over the update’s 90th percentile: 3.7x (Feb 2018), 18.0x (Mar 2020), 2.2x (Aug 2024). The implied volatility still tracks the VIX (correlation 0.986).</p>
+</div>
+</div>
+<p><strong>Table 7, re-estimated through the update.</strong> The left tail is still the
+heavier one, but both tails are fatter than in the paper:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t7u</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"table7_update.csv"</span><span class="p">)</span>
+<span class="n">t7u</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"side"</span><span class="p">,</span> <span class="s2">"parameter"</span><span class="p">])[[</span><span class="s2">"paper"</span><span class="p">,</span> <span class="s2">"replication"</span><span class="p">,</span> <span class="s2">"update"</span><span class="p">]]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>paper</th>
+      <th>replication</th>
+      <th>update</th>
+    </tr>
+    <tr>
+      <th>side</th>
+      <th>parameter</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>xi</th>
+      <td>0.2581</td>
+      <td>0.2787</td>
+      <td>0.375</td>
+    </tr>
+    <tr>
+      <th>sigma</th>
+      <td>0.0497</td>
+      <td>0.04851</td>
+      <td>0.04682</td>
+    </tr>
+    <tr>
+      <th>rate</th>
+      <td>0.9888</td>
+      <td>1.045</td>
+      <td>1.046</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">right</th>
+      <th>xi</th>
+      <td>0.0793</td>
+      <td>0.09137</td>
+      <td>0.1699</td>
+    </tr>
+    <tr>
+      <th>sigma</th>
+      <td>0.0238</td>
+      <td>0.02365</td>
+      <td>0.02553</td>
+    </tr>
+    <tr>
+      <th>rate</th>
+      <td>0.5551</td>
+      <td>0.5881</td>
+      <td>0.5445</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><strong>Figure 2.</strong> The solid line keeps the replication’s parameters, so the update
+is out of sample (the paper’s convention); the dashed line re-estimates them
+through the update.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure2_update.png"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Mean ERP(k): **</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'mean_erp'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%** over the update, against "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'mean_erp_replication'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% in our replication sample "</span>
+        <span class="sa">f</span><span class="s2">"(re-estimated parameters: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'mean_erp_reestimated'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%); "</span>
+        <span class="sa">f</span><span class="s2">"positive on </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'share_erp_positive'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% of days. VRP(k) is "</span>
+        <span class="sa">f</span><span class="s2">"negative on </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'share_vrp_negative'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of days. The P part is "</span>
+        <span class="sa">f</span><span class="s2">"still tiny: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">upd</span><span class="p">[</span><span class="s1">'erp_p_to_q'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% of the Q part for ERP(k)."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/e553b491cbbd4f790082903a13abe68b73907bf14f5feb5296ff7e9ab11c95ee.png"><img alt="../../../_images/e553b491cbbd4f790082903a13abe68b73907bf14f5feb5296ff7e9ab11c95ee.png" src="../../../_images/e553b491cbbd4f790082903a13abe68b73907bf14f5feb5296ff7e9ab11c95ee.png" width="820" />
+</a>
+<p>Mean ERP(k): <strong>6.8%</strong> over the update, against 3.5% in our replication sample (re-estimated parameters: 6.6%); positive on 99.7% of days. VRP(k) is negative on 100% of days. The P part is still tiny: 0.12% of the Q part for ERP(k).</p>
+</div>
+</div>
+<p><strong>Table 1.</strong> Risk-neutral crash intensities against physical ones, at each
+jump size:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t1u</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"table1_update.csv"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">t1u</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"measure"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">,</span> <span class="s2">"move"</span><span class="p">])[[</span><span class="s2">"paper"</span><span class="p">,</span> <span class="s2">"replication"</span><span class="p">,</span> <span class="s2">"update"</span><span class="p">]])</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"In the update, falls of every size are at least "</span>
+        <span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="s1">'min_q_to_p_falls'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> times** as likely under Q as under P: "</span>
+        <span class="s2">"investors still price crashes far above their frequency."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th></th>
+      <th>paper</th>
+      <th>replication</th>
+      <th>update</th>
+    </tr>
+    <tr>
+      <th>measure</th>
+      <th>side</th>
+      <th>move</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="6" valign="top">Q</th>
+      <th rowspan="3" valign="top">right</th>
+      <th>0.075</th>
+      <td>0.5551</td>
+      <td>0.5881</td>
+      <td>0.5445</td>
+    </tr>
+    <tr>
+      <th>0.1</th>
+      <td>0.2026</td>
+      <td>0.2144</td>
+      <td>0.2201</td>
+    </tr>
+    <tr>
+      <th>0.2</th>
+      <td>0.0069</td>
+      <td>0.007885</td>
+      <td>0.01544</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>0.075</th>
+      <td>0.9888</td>
+      <td>1.045</td>
+      <td>1.046</td>
+    </tr>
+    <tr>
+      <th>0.1</th>
+      <td>0.564</td>
+      <td>0.5901</td>
+      <td>0.5886</td>
+    </tr>
+    <tr>
+      <th>0.2</th>
+      <td>0.0862</td>
+      <td>0.09163</td>
+      <td>0.1068</td>
+    </tr>
+    <tr>
+      <th rowspan="6" valign="top">P</th>
+      <th rowspan="3" valign="top">right</th>
+      <th>0.075</th>
+      <td>0.0098</td>
+      <td>0.00378</td>
+      <td>0.005732</td>
+    </tr>
+    <tr>
+      <th>0.1</th>
+      <td>0.005</td>
+      <td>0.0009534</td>
+      <td>0.001851</td>
+    </tr>
+    <tr>
+      <th>0.2</th>
+      <td>0.001</td>
+      <td>3.2e-05</td>
+      <td>0.0001181</td>
+    </tr>
+    <tr>
+      <th rowspan="3" valign="top">left</th>
+      <th>0.075</th>
+      <td>0.0036</td>
+      <td>6.98e-05</td>
+      <td>0.000881</td>
+    </tr>
+    <tr>
+      <th>0.1</th>
+      <td>0.0017</td>
+      <td>6.529e-06</td>
+      <td>0.0002032</td>
+    </tr>
+    <tr>
+      <th>0.2</th>
+      <td>0.0002</td>
+      <td>1.076e-08</td>
+      <td>4.422e-06</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><p>In the update, falls of every size are at least <strong>1,187 times</strong> as likely under Q as under P: investors still price crashes far above their frequency.</p>
+</div>
+</div>
+<p><strong>Figure 6.</strong> The time-of-day pattern, re-estimated on the update’s SPY
+trades, keeps its U shape:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">show</span><span class="p">(</span><span class="s2">"figure6_update.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">720</span><span class="p">)</span>
+<span class="n">tod_update</span> <span class="o">=</span> <span class="n">load_p_panel</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">tod</span>
+<span class="n">f6u</span> <span class="o">=</span> <span class="n">figure6_summary</span><span class="p">(</span><span class="n">figure6_data</span><span class="p">(</span><span class="n">tod_update</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">PAPER_CURVE_PATH</span><span class="p">)))</span>
+<span class="n">late</span> <span class="o">=</span> <span class="n">tod_update</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Update: first increment </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6u</span><span class="p">[</span><span class="s1">'open_tod'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, midday low "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6u</span><span class="p">[</span><span class="s1">'midday_min'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, correlation with the paper's curve "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">f6u</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">. The last two bars "</span>
+        <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="s1">' and '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">late</span><span class="p">[</span><span class="s1">'time_et'</span><span class="p">])</span><span class="si">}</span><span class="s2">) average </span><span class="si">{</span><span class="n">late</span><span class="p">[</span><span class="s1">'tod'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">: since "</span>
+        <span class="s2">"2009 TAQ flags almost every trade after 16:05 as out-of-hours, and we drop "</span>
+        <span class="s2">"those (README deviation 29)."</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../../../_images/57ee6091effa1be75fb7db236953cc8748acec2d87650e6db3b3ca8de73d5f39.png"><img alt="../../../_images/57ee6091effa1be75fb7db236953cc8748acec2d87650e6db3b3ca8de73d5f39.png" src="../../../_images/57ee6091effa1be75fb7db236953cc8748acec2d87650e6db3b3ca8de73d5f39.png" width="720" />
+</a>
+<p>Update: first increment 1.87, midday low 0.70, correlation with the paper’s curve 0.80. The last two bars (16:10 and 16:15) average 0.002: since 2009 TAQ flags almost every trade after 16:05 as out-of-hours, and we drop those (README deviation 29).</p>
+</div>
+</div>
+<p><strong>Table 5</strong> is a Monte Carlo of the paper’s models: it uses no market data,
+so new data cannot change it.</p>
+<p><strong>Verdict.</strong> Mostly yes: the crash tail stays fatter than the melt-up tail,
+crashes are priced far above their physical frequency, and the jump risk
+premium stays positive and spikes in every episode after the paper. What
+did not hold is the tail <em>shape</em> in Table 7: re-estimated through the update,
+both ξ are higher than in the paper.</p>
+</section>
+<section id="running-and-modifying-this-yourself">
+<h2>7. Running and modifying this yourself<a class="headerlink" href="#running-and-modifying-this-yourself" title="Link to this heading">#</a></h2>
+<p>Everything above is rebuilt from WRDS by one command (see the README for the
+setup: Python 3.12, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-r</span> <span class="pre">requirements.txt</span></code>, and <code class="docutils literal notranslate"><span class="pre">WRDS_USERNAME</span></code> in
+<code class="docutils literal notranslate"><span class="pre">.env</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w">            </span><span class="c1"># everything: pulls, exhibits, tests, this notebook, the site</span>
+doit<span class="w"> </span>figure1<span class="w">    </span><span class="c1"># only Figure 1 and what it needs</span>
+doit<span class="w"> </span>figure2<span class="w">    </span><span class="c1"># Figure 2 (builds the option measures, Table 7 and the P panel first)</span>
+pytest<span class="w">          </span><span class="c1"># unit tests (synthetic data) and replication/data tests</span>
+</pre></div>
+</div>
+<p>The sample dates live in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> (<code class="docutils literal notranslate"><span class="pre">START_DATE</span></code>, <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ESTIMATION_END_DATE</span></code>), so changing them reruns every exhibit on a new window.
+Every choice the paper leaves open, and every deviation from it, is listed in
+the README’s “Deviations from the paper” table.</p>
+</section>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The option-implied tail measures (Figure 1) and the tail shapes (Table 7)
+match the paper: every Table 7 estimate is within about one of its standard
+errors. Our Monte Carlo (Table 5) confirms that the option measures overstate
+the true jump tails, as the paper’s does.</p></li>
+<li><p>Figure 2 matches over 1996-2007, and VRP(k) matches through 2008. ERP(k) in
+fall 2008 does not: calls became nearly as expensive as puts, and with the
+paper’s own tail shapes the melt-up part cancels the crash part.</p></li>
+<li><p>The P part of the premia is tiny next to the Q part, as in the paper, so the
+premia are set by option prices.</p></li>
+<li><p>Table 1’s Q intensities match the paper’s; its P intensities are far below
+it, because our crisis-heavy P window gives much thinner P tails.</p></li>
+<li><p>Through <code class="docutils literal notranslate"><span class="pre">UPDATE_END_DATE</span></code> the results mostly hold up: the jump risk premium stays
+positive and spikes in every stress episode, but the risk-neutral tails are
+fatter than the paper’s Table 7.</p></li>
+</ul>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../../project_overview/plain_language_explainer.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Plain-Language Explainer: Tails, Fears, and Risk Premia</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../charts.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Chart List</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">1. The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-1-what-options-say-about-tail-risk">2. Figure 1: what options say about tail risk</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-the-shape-of-the-option-implied-tails">3. Table 7: the shape of the option-implied tails</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#table-5-how-far-are-option-prices-from-the-jump-tails">Table 5: how far are option prices from the jump tails?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-the-risk-premia-due-to-large-jumps">4. Figure 2: the risk premia due to large jumps</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-fall-2008-differs">Why fall 2008 differs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-6-and-the-p-side">5. Figure 6 and the P side</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#table-1-how-often-large-jumps-happen-under-p-and-q">Table 1: how often large jumps happen, under P and Q</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-update-did-the-results-hold-up-after-2008">6. The update: did the results hold up after 2008?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-and-modifying-this-yourself">7. Running and modifying this yourself</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

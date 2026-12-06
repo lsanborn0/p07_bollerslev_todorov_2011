@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Table 5: Monte Carlo check of the option-based tail measures</title>
+<style>
+  body { margin: 0; padding: 8px 16px 16px 16px; font-family: "Open Sans", verdana, arial, sans-serif;
+         color: #222222; }
+  .bar { height: 40px; display: flex; align-items: center; gap: 6px; }
+  .bar button { font: inherit; font-size: 13px; color: #666666;
+                background: #ffffff; border: 1px solid #d0d0d0; border-radius: 4px;
+                padding: 4px 10px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { color: #222222; border-color: #666666;
+                                      font-weight: 600; }
+  table { border-collapse: collapse; font-size: 13px;
+          font-variant-numeric: tabular-nums; }
+  th, td { padding: 3px 8px; text-align: right; white-space: nowrap; }
+  th { font-weight: 600; border-bottom: 1px solid #666666; }
+  th.group { text-align: center; border-bottom: 1px solid #d0d0d0; }
+  td.label, th.label { text-align: left; white-space: normal; min-width: 7em; }
+  tr.section td { padding-top: 8px; font-style: italic; color: #666666;
+                  text-align: left; white-space: normal; }
+  tr.paper td { color: #666666; }
+  tr.ours td { font-weight: 600; }
+  tr.rule td { border-bottom: 1px solid #d0d0d0; }
+  .notes { font-size: 13px; color: #666666; max-width: 900px;
+           margin-top: 10px; }
+  .notes p { margin: 0 0 6px 0; line-height: 1.45; }
+  figure { margin: 0; }
+  figure img { display: block; max-width: 100%; max-height: calc(100vh - 90px);
+               object-fit: contain; }
+  figcaption { font-size: 13px; color: #666666; margin-top: 4px; }
+</style>
+
+</head>
+<body>
+<table>
+<thead>
+<tr><th class="label"></th><th class="group" colspan="3">LT<sup>Q</sup> (puts, K/F = 0.9)</th>
+    <th class="group" colspan="3">RT<sup>Q</sup> (calls, K/F = 1.1)</th></tr>
+<tr><th class="label"></th><th>True</th><th>Median</th><th>MAD</th>
+    <th>True</th><th>Median</th><th>MAD</th></tr>
+</thead>
+<tbody>
+<tr class="section"><td colspan="7">Model A: Merton: constant volatility, normal jumps</td></tr>
+<tr class="paper"><td class="label">Paper</td><td>0.0484</td><td>0.0496</td><td>&ndash;</td><td>0.0201</td><td>0.0238</td><td>&ndash;</td></tr>
+<tr class="ours rule"><td class="label">Ours</td><td>0.0484</td><td>0.0496</td><td>&ndash;</td><td>0.0201</td><td>0.0238</td><td>&ndash;</td></tr>
+<tr class="section"><td colspan="7">Model B: Stochastic volatility, normal jumps</td></tr>
+<tr class="paper"><td class="label">Paper</td><td>0.0418</td><td>0.0437</td><td>0.0072</td><td>0.0173</td><td>0.0205</td><td>0.0039</td></tr>
+<tr class="ours rule"><td class="label">Ours</td><td>0.0417</td><td>0.0451</td><td>0.0071</td><td>0.0173</td><td>0.0213</td><td>0.0039</td></tr>
+<tr class="section"><td colspan="7">Model C: Stochastic volatility, tempered-stable jumps (&alpha; = 0)</td></tr>
+<tr class="paper"><td class="label">Paper</td><td>0.0407</td><td>0.0406</td><td>0.0056</td><td>0.0112</td><td>0.0128</td><td>0.0021</td></tr>
+<tr class="ours rule"><td class="label">Ours</td><td>0.0406</td><td>0.0436</td><td>0.0068</td><td>0.0112</td><td>0.0139</td><td>0.0027</td></tr>
+<tr class="section"><td colspan="7">Model D: Stochastic volatility, tempered-stable jumps (&alpha; = 0.5)</td></tr>
+<tr class="paper"><td class="label">Paper</td><td>0.0380</td><td>0.0408</td><td>0.0070</td><td>0.0101</td><td>0.0139</td><td>0.0032</td></tr>
+<tr class="ours"><td class="label">Ours</td><td>0.0380</td><td>0.0422</td><td>0.0068</td><td>0.0100</td><td>0.0146</td><td>0.0031</td></tr>
+</tbody>
+</table>
+<div class="notes">
+<p>The option-based measures overstate the true jump tails, because options with a few weeks to expiry also pay off from ordinary volatility: the median estimate is above the truth by 2&ndash;11% for LT<sup>Q</sup> and 19&ndash;46% for RT<sup>Q</sup> across the four models (paper: 0&ndash;7% and 14&ndash;38%).</p>
+<p>Our true values and medians are within 0.0030 of the paper's.</p>
+<p>Option prices are simulated on 5,000 days from four models whose true jump tails are known, with 15 trading days to expiry, and the tail measures are computed from those prices as from the real options (Section VI.C; table5_monte_carlo.py). True: the jump-only value. MAD: median absolute deviation across days. Model A has constant variance, so every day's estimate is identical and its MAD is exactly zero (paper, footnote 48).</p>
+</div>
+</body>
+</html>
