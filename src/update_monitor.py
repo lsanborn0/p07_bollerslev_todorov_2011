@@ -42,6 +42,7 @@ from monitor_measures import (
     compute_history,
     p_daily_measures,
     screen_days,
+    sessions_without_futures,
 )
 from monitor_parameters import load_monitor_parameters
 
@@ -67,7 +68,7 @@ def load_state(state_dir=OUTPUT_DIR):
     return {
         "history": pd.read_csv(
             state_dir / STATE_FILES["history"], parse_dates=["date", "exdate"]
-        )[HISTORY_COLUMNS],  # drops any column the published file no longer carries
+        )[HISTORY_COLUMNS],  # only the published columns; anything else is dropped
         "excluded": pd.read_csv(
             state_dir / STATE_FILES["excluded"], parse_dates=["date"]
         ),
@@ -122,12 +123,17 @@ def append_sessions(state, q_measures, p_new, params):
     done = pd.concat([state["history"]["date"], kept["date"]])
     q = q_measures[~q_measures["date"].isin(done)]
     if q.empty:
-        usable, excluded = q, pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"])
+        usable, excluded = (
+            q,
+            pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"]),
+        )
     else:
         usable, excluded = screen_days(q)
     # a session with futures prices but no option quotes (an outage) is listed, not lost
     candidates = pd.concat([pd.Series(retry, dtype="datetime64[ns]"), p_new["date"]])
-    absent = candidates[~candidates.isin(pd.concat([done, q["date"]]))].drop_duplicates()
+    absent = candidates[
+        ~candidates.isin(pd.concat([done, q["date"]]))
+    ].drop_duplicates()
     excluded = pd.concat(
         [
             excluded,
@@ -203,6 +209,14 @@ def update(state_dir=OUTPUT_DIR):
     prices = load_cached_futures()
     prices = prices[prices["date"] >= pd.Timestamp(futures_start)]
     bars, overnight = clean_es_futures(prices)
+    # Stop before the first session without futures prices: later sessions would
+    # skip it (a two-night overnight return, shifted VAR lags) and, as ``last``
+    # would move past it, it would never be retried. Tomorrow's run starts there.
+    gaps = sessions_without_futures(bars["date"], last + pd.Timedelta(days=1), today)
+    stop = gaps[0] if gaps else pd.Timestamp.max
+    if gaps and gaps[0] < today:
+        print(f"No futures prices for {gaps[0]:%Y-%m-%d}: stopping before it")
+    bars = bars[bars["date"] < stop]
     new_bars = bars[bars["date"] > last]
     if new_bars.empty and not retry:
         print("Nothing new: no session after the saved state has prices yet")
@@ -217,7 +231,7 @@ def update(state_dir=OUTPUT_DIR):
         )
 
     options = load_cached_sessions()
-    options = options[options["date"] >= first]
+    options = options[(options["date"] >= first) & (options["date"] < stop)]
     if options.empty:
         q_measures = pd.DataFrame(columns=["date"])
     else:

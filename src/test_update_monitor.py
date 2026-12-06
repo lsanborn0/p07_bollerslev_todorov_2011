@@ -142,8 +142,8 @@ def test_state_round_trips_through_csv_and_a_missing_state_is_refused(tmp_path):
     assert loaded["history"]["exdate"].iloc[0] == pd.Timestamp("2025-09-19")
 
 
-def test_a_history_file_with_the_old_forward_column_is_read_without_it(tmp_path):
-    """The published file no longer carries the futures price; an older copy still loads."""
+def test_the_futures_price_is_never_part_of_the_published_history(tmp_path):
+    """Only derived values are published: a ``forward`` column in a file is dropped on load."""
     p_daily, _ = synthetic_inputs(n_p=5, n_q=2)
     history = pd.DataFrame({name: [0.5] for name in HISTORY_COLUMNS}).assign(
         date=pd.Timestamp("2025-08-04"),
