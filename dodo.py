@@ -907,6 +907,64 @@ def task_update():
         ],
         "clean": True,
     }
+    yield {
+        "name": "validate_p_panel",
+        "doc": "Summary of the update's P panel, by year",
+        "actions": ["python ./src/validate_p_panel.py update"],
+        "file_dep": [
+            *common,
+            "./src/validate_p_panel.py",
+            "./src/realized_measures.py",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+        ],
+        "targets": [
+            *[update_path("p_panel_summary", ext, OUTPUT_DIR) for ext in ("csv", "tex")],
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "exhibits",
+        "doc": "Figures 1, 2, 6 and Tables 7, 1: paper, replication and update together",
+        "actions": ["python ./src/update_exhibits.py"],
+        "file_dep": [
+            *common,
+            "./src/update_exhibits.py",
+            "./src/plot_figure6.py",
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/jump_risk_premia.py",
+            "./src/risk_neutral_measures.py",
+            "./src/pull_fred.py",
+            "./src/realized_measures.py",
+            MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            update_path("risk_neutral_measures", "parquet"),
+            update_path("fred_vix", "parquet"),
+            *p_panels,
+            DATA_DIR / "jump_risk_premia.parquet",
+            update_path("jump_risk_premia", "parquet"),
+            DATA_DIR / "jump_risk_premia_update_reestimated.parquet",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            update_path("table7_q_tail_parameters", "csv", OUTPUT_DIR),
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            update_path("table1_jump_intensities", "csv", OUTPUT_DIR),
+        ],
+        "targets": [
+            *[
+                OUTPUT_DIR / f"figure{n}_update.{ext}"
+                for n in (1, 2, 6)
+                for ext in ("png", "pdf", "html")
+            ],
+            *[
+                OUTPUT_DIR / f"table{n}_update.{ext}"
+                for n in (7, 1)
+                for ext in ("csv", "tex")
+            ],
+            OUTPUT_DIR / "update_summary.csv",
+            OUTPUT_DIR / "update_macros.tex",
+        ],
+        "clean": True,
+    }
 
 
 def task_summary_stats():
@@ -1049,6 +1107,10 @@ def task_build_chartbook_site():
         # Charts registered in chartbook.toml
         OUTPUT_DIR / "figure6_time_of_day.html",
         OUTPUT_DIR / "table1_jump_intensities.html",
+        OUTPUT_DIR / "figure1_update.html",
+        OUTPUT_DIR / "figure2_update.html",
+        OUTPUT_DIR / "figure6_update.html",
+        OUTPUT_DIR / "table1_jump_intensities_update.html",
     ]
 
     return {
