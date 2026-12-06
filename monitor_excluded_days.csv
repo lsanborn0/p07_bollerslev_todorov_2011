@@ -1,0 +1,14 @@
+date,reason,n_puts,n_calls
+2025-08-04,fewer than 10 puts or calls,7,24
+2025-08-07,fewer than 10 puts or calls,87,8
+2025-10-01,fewer than 10 puts or calls,2,3
+2025-10-02,fewer than 10 puts or calls,3,5
+2025-10-03,fewer than 10 puts or calls,2,4
+2025-10-06,fewer than 10 puts or calls,4,4
+2025-10-07,fewer than 10 puts or calls,4,15
+2025-10-08,fewer than 10 puts or calls,5,10
+2025-10-09,fewer than 10 puts or calls,8,9
+2025-10-10,fewer than 10 puts or calls,4,3
+2025-10-13,fewer than 10 puts or calls,7,26
+2026-01-05,fewer than 10 puts or calls,2,33
+2026-07-01,fewer than 10 puts or calls,5,54
