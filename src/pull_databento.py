@@ -90,7 +90,13 @@ LATEST_DAYS = 4  # calendar days back from today; see latest_window
 QUOTE_SCHEMA = "bbo-1m"
 CLOSE_TIME = pd.Timedelta(hours=15)  # 3:00 p.m. Central, the equity session close
 CLOSE_ZONE = ZoneInfo("America/Chicago")
-QUOTE_LOOKBACK_MINUTES = 2  # records read before the close; the last one counts
+# Records read before the close; the last one is the closing quote. ``bbo-1m`` prints
+# a record only for a minute in which the book changed, so an option untouched for a
+# while has no record in a very short window, so the window is 30 minutes. On five
+# sessions (including the thin October 2025 days) the number of valid quotes was the
+# same at 30 minutes as at 2, 10 and 24 hours; reading further back only adds options
+# with no valid bid and ask, and the older a record is the likelier it is to be stale.
+QUOTE_LOOKBACK_MINUTES = 30
 
 
 @functools.cache

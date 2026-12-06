@@ -186,19 +186,38 @@ def no_arbitrage_quotes(df):
     """Whether each out-of-the-money option passes the no-arbitrage check across strikes.
 
     Within a date and option type, ordered from the money outward (calls by rising
-    strike, puts by falling strike), an option fails if its bid exceeds the lowest
-    ask among the options nearer the money.
+    strike, puts by falling strike), an option nearer the money must not have an ask
+    below the bid of one farther out. Two quotes that conflict cannot both be right,
+    but the check does not say which is wrong: one stale quote with an ask far below
+    its neighbors conflicts with every farther strike, and dropping all of those
+    would empty the day. So the quote in the most conflicts is dropped, then the
+    conflicts are counted again, until none remain; of a lone conflicting pair the
+    farther strike is dropped.
 
     >>> d = pd.DataFrame({"date": "d", "cp_flag": "C", "strike": [10, 11, 12, 13],
     ...                   "best_bid": [1.0, 0.5, 60.0, 0.1], "best_offer": [1.2, 0.7, 70.0, 0.3]})
     >>> no_arbitrage_quotes(d).tolist()
     [True, True, False, True]
+    >>> d = pd.DataFrame({"date": "d", "cp_flag": "C", "strike": [10, 11, 12, 13],
+    ...                   "best_bid": [5.0, 0.18, 4.0, 3.5], "best_offer": [5.5, 0.2, 4.5, 4.0]})
+    >>> no_arbitrage_quotes(d).tolist()  # the low quote at 11 goes, not the two behind it
+    [True, False, True, True]
     """
     ok = pd.Series(True, index=df.index)
     for (_, cp_flag), group in df.groupby(["date", "cp_flag"]):
         group = group.sort_values("strike", ascending=cp_flag == "C")
-        nearer_ask = group["best_offer"].cummin().shift(fill_value=np.inf)
-        ok[group.index] = group["best_bid"] <= nearer_ask
+        bid = group["best_bid"].to_numpy()
+        ask = group["best_offer"].to_numpy()
+        # conflict[i, j]: i is nearer the money than j and j's bid is above i's ask
+        conflict = np.triu(bid[None, :] > ask[:, None], k=1)
+        keep = np.ones(len(group), dtype=bool)
+        while conflict.any():
+            degree = conflict.sum(axis=0) + conflict.sum(axis=1)
+            worst = len(degree) - 1 - np.argmax(degree[::-1])  # ties: the farther one
+            keep[worst] = False
+            conflict[worst, :] = False
+            conflict[:, worst] = False
+        ok[group.index] = keep
     return ok
 
 

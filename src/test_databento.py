@@ -17,6 +17,7 @@ from clean_databento import (
     clean_es_options,
     interpolate_rate,
     load_clean_es_options,
+    no_arbitrage_quotes,
     parity_forward,
 )
 from clean_optionmetrics import clean_spx_options
@@ -117,7 +118,7 @@ def test_close_follows_daylight_saving_time():
     assert close_time_utc("2025-08-15") == ts("2025-08-15 20:00")
     assert close_time_utc("2025-12-15") == ts("2025-12-15 21:00")
     start, end = quote_window("2025-08-15")
-    assert (start, end) == ("2025-08-15T19:58:00", "2025-08-15T20:00:01")
+    assert (start, end) == ("2025-08-15T19:30:00", "2025-08-15T20:00:01")
 
 
 def test_definitions_are_pulled_once_for_the_whole_window():
@@ -133,7 +134,7 @@ def test_closing_quote_query_is_for_one_session_and_its_instruments():
     assert query["stype_in"] == "instrument_id"
     assert query["symbols"] == [10, 20, 30]
     assert (query["start"], query["end"]) == (
-        "2025-08-15T19:58:00",
+        "2025-08-15T19:30:00",
         "2025-08-15T20:00:01",
     )
 
@@ -177,6 +178,48 @@ def test_session_without_quotes_is_empty_and_cached_sessions_are_assembled(tmp_p
     rows.to_parquet(tmp_path / "2025-08-05.parquet")
     empty.to_parquet(tmp_path / "2025-08-06.parquet")  # a holiday adds nothing
     assert load_cached_sessions(tmp_path)["instrument_id"].tolist() == [2]
+
+
+def test_open_day_without_quotes_is_not_cached_but_a_holiday_is(tmp_path, monkeypatch):
+    """An open session that returns nothing (an outage) is asked for again next run."""
+    import types
+
+    import pull_databento
+
+    columns = ["date", "instrument_id"]
+    monkeypatch.setattr(pull_databento, "option_contracts", lambda definitions: None)
+    monkeypatch.setattr(
+        pull_databento,
+        "pull_session",
+        lambda session, contracts, pull: pd.DataFrame(columns=columns),
+    )
+    monkeypatch.setattr(pull_databento, "with_retry", lambda fn, *a, **k: fn(*a, **k))
+    data = types.SimpleNamespace(to_df=lambda: pd.DataFrame({"a": [1]}))
+    client = types.SimpleNamespace(
+        metadata=types.SimpleNamespace(
+            get_dataset_range=lambda dataset: {"end": "2030-01-01T00:00:00Z"},
+            get_cost=lambda **query: 0.0,
+        ),
+        timeseries=types.SimpleNamespace(get_range=lambda **query: data),
+    )
+    with pytest.raises(ValueError, match="No cached closing quotes"):
+        pull_es_options("2025-08-29", "2025-09-03", client=client, cache_dir=tmp_path)
+    cached = sorted(path.stem for path in tmp_path.glob("*.parquet"))
+    assert cached == ["2025-09-01"]  # Labor Day; Aug 29 and Sep 2 will be retried
+
+
+def test_one_stale_low_quote_does_not_remove_the_strikes_behind_it():
+    """A put quoted 0.18/0.20 among puts at 90+ is the bad quote, not its neighbors."""
+    puts = pd.DataFrame(
+        {
+            "date": "2025-10-02",
+            "cp_flag": "P",
+            "strike": [6760.0, 6755.0, 6750.0, 6740.0, 6730.0],
+            "best_bid": [93.0, 0.182, 91.75, 86.0, 82.5],
+            "best_offer": [100.75, 0.197, 93.5, 93.25, 89.75],
+        }
+    )
+    assert no_arbitrage_quotes(puts).tolist() == [True, False, True, True, True]
 
 
 def test_cost_guard_stops_a_query_that_is_not_free():
