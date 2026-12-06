@@ -1,9 +1,14 @@
-"""Pull the CBOE VIX index (FRED series VIXCLS) for data validation.
+"""Pull the CBOE VIX index (FRED series VIXCLS) for data validation, and Treasury rates.
 
 The VIX is an independent, published estimate of S&P 500 risk-neutral
 volatility. We use it to validate our own option-implied variance QV^Q_t
 (see ``test_validation_options.py`` and ``validate_options.py``). FRED is free
 and needs no API key.
+
+``python pull_fred.py rates`` pulls the 1-month and 3-month constant-maturity
+Treasury yields (DGS1MO, DGS3MO) for the live monitor's discounting, over the
+LIVE_START_DATE through today (``--latest``: the last ``RATES_LOOKBACK_DAYS`` days,
+for the daily update).
 """
 
 from pathlib import Path
@@ -17,6 +22,11 @@ DATA_DIR = Path(config("DATA_DIR"))
 START_DATE = config("START_DATE")
 END_DATE = config("END_DATE")
 VIX_PATH = DATA_DIR / "fred_vix.parquet"
+RATES_PATH = DATA_DIR / "fred_treasury_rates.parquet"
+RATES_SERIES = ["DGS1MO", "DGS3MO"]  # percent, bond-equivalent yield
+# The rate is read on the last day with a quote at or before the option date, so the
+# window starts before the first option date (FRED has no rate on holidays).
+RATES_LOOKBACK_DAYS = 10
 
 
 def pull_vix(start_date=START_DATE, end_date=END_DATE):
@@ -26,11 +36,39 @@ def pull_vix(start_date=START_DATE, end_date=END_DATE):
     return df.dropna()
 
 
+def pull_treasury_rates(start_date, end_date):
+    """Download daily 1- and 3-month Treasury yields (percent) from FRED.
+
+    Returns (pd.DataFrame): date, DGS1MO, DGS3MO; days when FRED has no quote for
+    either series (holidays) are dropped, and a missing quote for one series stays NaN.
+    """
+    df = web.DataReader(RATES_SERIES, "fred", start_date, end_date)
+    return df.rename_axis("date").reset_index().dropna(how="all", subset=RATES_SERIES)
+
+
+def load_treasury_rates(data_dir=DATA_DIR):
+    """Load the cached Treasury yields."""
+    return pd.read_parquet(Path(data_dir) / "fred_treasury_rates.parquet")
+
+
 def load_vix(data_dir=DATA_DIR):
     """Load the cached VIX series."""
     return pd.read_parquet(Path(data_dir) / "fred_vix.parquet")
 
 
 if __name__ == "__main__":
+    import sys
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    pull_vix().to_parquet(VIX_PATH)
+    if "rates" in sys.argv[1:]:
+        if "--latest" in sys.argv[1:]:
+            end = pd.Timestamp.today().normalize()
+            start = end - pd.DateOffset(days=RATES_LOOKBACK_DAYS)
+        else:
+            end = pd.Timestamp.today().normalize()
+            start = pd.Timestamp(config("LIVE_START_DATE")) - pd.DateOffset(
+                days=RATES_LOOKBACK_DAYS
+            )
+        pull_treasury_rates(start, end).to_parquet(RATES_PATH)
+    else:
+        pull_vix().to_parquet(VIX_PATH)

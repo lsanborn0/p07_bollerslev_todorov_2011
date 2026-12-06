@@ -170,6 +170,12 @@ defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
 # See "Deviations from the paper" in the README.
 defaults["P_ESTIMATION_START_DATE"] = defaults["SPY_START_DATE"]
 defaults["P_ESTIMATION_END_DATE"] = defaults["END_DATE"]
+# Live monitor (CME Globex E-mini data from Databento). The default pull is the
+# last month OptionMetrics has SPX data (it ends 2025-08-29), which is the window
+# the live measures are validated on. The daily monitor pulls the latest session
+# instead (``pull_databento.py --latest``). Databento's coverage starts 2010-06-06.
+defaults["LIVE_START_DATE"] = datetime.strptime("2025-08-01", "%Y-%m-%d")
+defaults["LIVE_END_DATE"] = datetime.strptime("2025-08-29", "%Y-%m-%d")
 
 
 ## File paths
