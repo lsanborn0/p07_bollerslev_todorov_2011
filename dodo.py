@@ -286,6 +286,30 @@ def task_table7():
     }
 
 
+def task_table_pages():
+    """Site pages for Tables 5 and 7: ours next to the paper's, with computed notes"""
+    return {
+        "actions": ["python ./src/table_pages.py"],
+        "file_dep": [
+            "./src/table_pages.py",
+            "./src/chart_text.py",  # page layout
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_tail_means.csv",
+            OUTPUT_DIR / "table7_tail_fit.png",
+            DATA_DIR / "q_tail_measures.parquet",  # the start of Table 7's sample
+        ],
+        "targets": [
+            OUTPUT_DIR / "table5_monte_carlo.html",  # ChartBook chart
+            OUTPUT_DIR / "table7_q_tail_parameters.html",  # ChartBook chart
+            DATA_DIR / "table5_monte_carlo.parquet",  # ChartBook dataframe
+            DATA_DIR / "table7_q_tail_parameters.parquet",  # ChartBook dataframe
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_q_tails():
     """Data-validation exhibits for Table 7's inputs: no-arbitrage, interpolation, quote coverage"""
     return {
@@ -774,6 +798,10 @@ notebook_tasks = {
             OUTPUT_DIR / "validation_vix.png",
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
             OUTPUT_DIR / "table7_tail_fit.png",
+            OUTPUT_DIR / "table5.csv",
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            "./src/table_pages.py",  # table5_bias
+            OUTPUT_DIR / "table1_jump_intensities.csv",
             OUTPUT_DIR / "figure2_paper_window.png",
             OUTPUT_DIR / "figure2_jump_risk_premia.png",
             OUTPUT_DIR / "figure2_summary.csv",
@@ -885,6 +913,8 @@ def task_build_chartbook_site():
         OUTPUT_DIR / "figure2_paper_window.html",
         OUTPUT_DIR / "figure6_time_of_day.html",
         OUTPUT_DIR / "table1_jump_intensities.html",
+        OUTPUT_DIR / "table5_monte_carlo.html",
+        OUTPUT_DIR / "table7_q_tail_parameters.html",
         OUTPUT_DIR / "p_tail_sensitivity.html",
         OUTPUT_DIR / "p_tail_sensitivity_full.html",
         OUTPUT_DIR / "p_tail_by_window.html",
