@@ -39,8 +39,8 @@ OptionMetrics' ``best_bid`` and ``best_offer``.
 
 Time conventions. Option pricing uses calendar time, ``tau_cal`` = days/365, as
 in the SPX pipeline. The business-time horizon (trading days to settlement /
-252) follows how each series expires, read from the expiration time in the
-contract definitions: the quarterly ``ES`` options expire at 8:30 a.m. Central
+252) follows how each series expires (set by the series, ``EW`` or not, as the
+exchange specifies it): the quarterly ``ES`` options expire at 8:30 a.m. Central
 (the open), like the paper's AM-settled SPX monthlies, so neither the quote day
 nor the expiry day's session is counted; the end-of-month ``EW`` options expire
 at 3:00 p.m. Central (the close), so the expiry day is counted. Trading days are

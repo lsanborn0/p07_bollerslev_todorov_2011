@@ -17,6 +17,8 @@ update_monitor.yml``) needs only a few days of data, not the whole history:
 
 Nothing is rewritten for a session already in the state, and nothing is written when
 there is nothing new, so the job can run every night, holidays and weekends included.
+A session saved as "no option quotes" (an outage) is pulled again each night until its
+quotes arrive; a session screened out with quotes in hand is final.
 Run ``doit fill_history`` first: without a saved state there is nothing to continue.
 
 The parameters stay fixed (``data_manual/monitor_parameters.json``), and only derived
@@ -82,6 +84,20 @@ def save_state(state, state_dir=OUTPUT_DIR):
         state[key].to_csv(state_dir / name, index=False)
 
 
+NO_QUOTES = "no option quotes"
+
+
+def retry_dates(state):
+    """Saved sessions that were excluded only because no option quotes were there.
+
+    Only sessions with saved P measures qualify: without them the day could not be
+    computed even when the quotes arrive.
+    """
+    ex = state["excluded"]
+    dates = pd.to_datetime(ex.loc[ex["reason"] == NO_QUOTES, "date"])
+    return sorted(set(dates) & set(pd.to_datetime(state["p_daily"]["date"])))
+
+
 def append_sessions(state, q_measures, p_new, params):
     """The state with the new sessions added.
 
@@ -99,21 +115,26 @@ def append_sessions(state, q_measures, p_new, params):
     p_daily = pd.concat(
         [state["p_daily"], p_new[P_DAILY_COLUMNS]], ignore_index=True
     ).drop_duplicates("date", keep="first")
-    done = pd.concat([state["history"]["date"], state["excluded"]["date"]])
+    # sessions listed only for want of option quotes are tried again: the quotes may
+    # have arrived since (a screened-out day, with quotes, is final)
+    retry = retry_dates(state)
+    kept = state["excluded"][~state["excluded"]["date"].isin(retry)]
+    done = pd.concat([state["history"]["date"], kept["date"]])
     q = q_measures[~q_measures["date"].isin(done)]
     if q.empty:
         usable, excluded = q, pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"])
     else:
         usable, excluded = screen_days(q)
     # a session with futures prices but no option quotes (an outage) is listed, not lost
-    absent = p_new.loc[~p_new["date"].isin(pd.concat([done, q["date"]])), "date"]
+    candidates = pd.concat([pd.Series(retry, dtype="datetime64[ns]"), p_new["date"]])
+    absent = candidates[~candidates.isin(pd.concat([done, q["date"]]))].drop_duplicates()
     excluded = pd.concat(
         [
             excluded,
             pd.DataFrame(
                 {
                     "date": absent,
-                    "reason": "no option quotes",
+                    "reason": NO_QUOTES,
                     "n_puts": 0,
                     "n_calls": 0,
                 }
@@ -128,7 +149,7 @@ def append_sessions(state, q_measures, p_new, params):
         history = state["history"]
     history = history.sort_values("date").reset_index(drop=True)
     history["fi_ma22"] = history["fi"].rolling(MA_DAYS, min_periods=MA_DAYS).mean()
-    excluded = pd.concat([state["excluded"], excluded], ignore_index=True)
+    excluded = pd.concat([kept, excluded], ignore_index=True)
     counts = {
         "history": len(history) - len(state["history"]),
         "excluded": len(excluded) - len(state["excluded"]),
@@ -158,14 +179,20 @@ def update(state_dir=OUTPUT_DIR):
     state = load_state(state_dir)
     last = state["p_daily"]["date"].max()
     today = pd.Timestamp.today().normalize()
-    start = (last + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    retry = retry_dates(state)
+    first = min([last + pd.Timedelta(days=1), *retry])  # earliest day to (re)try
+    start = first.strftime("%Y-%m-%d")
     end = today.strftime("%Y-%m-%d")
     print(f"Saved state ends {last:%Y-%m-%d}; pulling sessions from {start}")
+    if retry:
+        print(f"  {len(retry)} saved session(s) without option quotes are tried again")
 
-    rates = pull_treasury_rates(today - pd.DateOffset(days=30), today)
-    futures_start = (last - pd.Timedelta(days=FUTURES_LOOKBACK_DAYS)).strftime(
-        "%Y-%m-%d"
+    rates = pull_treasury_rates(
+        min(today - pd.DateOffset(days=30), first - pd.DateOffset(days=10)), today
     )
+    futures_start = (
+        min(last, first) - pd.Timedelta(days=FUTURES_LOOKBACK_DAYS)
+    ).strftime("%Y-%m-%d")
     try:
         pull_es_futures(futures_start, end)
         pull_es_options(start, end)
@@ -177,17 +204,20 @@ def update(state_dir=OUTPUT_DIR):
     prices = prices[prices["date"] >= pd.Timestamp(futures_start)]
     bars, overnight = clean_es_futures(prices)
     new_bars = bars[bars["date"] > last]
-    if new_bars.empty:
+    if new_bars.empty and not retry:
         print("Nothing new: no session after the saved state has prices yet")
         return {"history": 0, "excluded": 0}
-    prior_cv = float(state["p_daily"].sort_values("date")["cv_next"].iloc[-1])
     params = load_monitor_parameters()
-    p_new = p_daily_measures(
-        new_bars, overnight, params["tod"], params["alpha_bar"], prior_cv
-    )
+    if new_bars.empty:
+        p_new = pd.DataFrame(columns=P_DAILY_COLUMNS)
+    else:
+        prior_cv = float(state["p_daily"].sort_values("date")["cv_next"].iloc[-1])
+        p_new = p_daily_measures(
+            new_bars, overnight, params["tod"], params["alpha_bar"], prior_cv
+        )
 
     options = load_cached_sessions()
-    options = options[options["date"] > last]
+    options = options[options["date"] >= first]
     if options.empty:
         q_measures = pd.DataFrame(columns=["date"])
     else:

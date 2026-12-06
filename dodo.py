@@ -103,7 +103,7 @@ def databento_cache_current(folder):
 
 def task_pull():
     """Pull data from external sources"""
-    from pull_databento import OPTIONS_PARQUET
+    from pull_databento import OPTIONS_PARQUET, SESSION_DIR
     from pull_optionmetrics import LIVE_FILES, option_file_path, option_years
     from pull_taq import taq_file_path, taq_months, update_months
 
@@ -161,7 +161,7 @@ def task_pull():
             "./src/pull_databento.py",
             "./src/source_status.py",
         ],
-        "uptodate": [(databento_cache_current, ["sessions"])],
+        "uptodate": [(databento_cache_current, [SESSION_DIR.name])],
         "clean": [],
     }
     yield {
@@ -366,6 +366,7 @@ def task_validate_monitor():
             databento_dir / "es_options_clean.parquet",
             databento_dir / "es_futures_bars.parquet",
             databento_dir / "es_futures_overnight.parquet",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
             MANUAL_DATA_DIR / "monitor_parameters.json",
         ],
         "targets": [stem.with_suffix(ext) for ext in (".csv", ".tex", ".png", ".pdf")],
@@ -1013,9 +1014,12 @@ def task_run_pytest():
 
 # A plain `doit` runs every task but `update_monitor`, which appends to the history
 # that `fill_history` builds and extends it past LIVE_BACKFILL_END_DATE: run it by
-# name (`doit update_monitor`), as the nightly workflow does.
+# name (`doit update_monitor`), as the nightly workflow does. `monitor_parameters` is
+# also by name: it rewrites the tracked data_manual/monitor_parameters.json (the last
+# digits move run to run), so a clean clone's build must not dirty git status.
+BY_NAME_ONLY = {"task_update_monitor", "task_monitor_parameters"}
 DOIT_CONFIG["default_tasks"] = [
     name[len("task_") :]
     for name in list(globals())
-    if name.startswith("task_") and name != "task_update_monitor"
+    if name.startswith("task_") and name not in BY_NAME_ONLY
 ]

@@ -183,3 +183,45 @@ def test_a_session_with_prices_but_no_option_quotes_is_listed_as_excluded():
     row = new["excluded"].iloc[0]
     assert row["date"] == missing and row["reason"] == "no option quotes"
     assert missing not in set(new["history"]["date"])
+
+
+def test_an_outage_day_is_tried_again_and_enters_the_history_when_its_quotes_arrive():
+    params = load_monitor_parameters(PARAMETERS_PATH)
+    p_daily, q = synthetic_inputs()
+    split = q["date"].iloc[14]
+    state = {
+        "history": compute_history(
+            q[q["date"] <= split],
+            p_daily[p_daily["date"] <= split],
+            params,
+            start=q["date"].iloc[0],
+        ),
+        "excluded": pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"]),
+        "p_daily": p_daily.loc[p_daily["date"] <= split, P_DAILY_COLUMNS],
+    }
+    after = q[q["date"] > split]
+    outage = after["date"].iloc[2]
+    p_new = p_daily[p_daily["date"] <= after["date"].iloc[5]]
+    p_new = p_new[p_new["date"] > split]
+
+    # night 1: the day's quotes are missing
+    _, night1 = append_sessions(state, after[after["date"] != outage], p_new, params)
+    assert night1["excluded"]["reason"].tolist() == ["no option quotes"]
+
+    # still missing on night 2: stays listed once, nothing doubled
+    _, still = append_sessions(night1, after.iloc[:0], p_new.iloc[:0], params)
+    assert still["excluded"]["date"].tolist() == [outage]
+
+    # night 2: the quotes are there
+    counts, night2 = append_sessions(night1, after, p_new.iloc[:0], params)
+    assert counts == {"history": 1, "excluded": -1}
+    assert night2["excluded"].empty
+    assert outage in set(night2["history"]["date"])
+    full = compute_history(
+        q[q["date"] <= after["date"].iloc[5]],
+        p_daily,
+        params,
+        start=q["date"].iloc[0],
+    )
+    full["fi_ma22"] = full["fi"].rolling(22, min_periods=22).mean()
+    pd.testing.assert_frame_equal(night2["history"], full, check_exact=False)

@@ -54,7 +54,7 @@ $0.00, so running this script never spends money.
 Conventions
 -----------
 ``pull_*`` hits the network and, as a script, caches to ``DATA_DIR/databento``;
-``load_*`` reads the cache. Each session is cached in ``sessions/`` as it is
+``load_*`` reads the cache. Each session is cached in ``options_sessions/`` as it is
 pulled, so an interrupted run resumes and a finished one is not repeated, and the
 script assembles every cached session into ``es_options_quotes.parquet``. As a
 script it pulls every session from LIVE_START_DATE through LIVE_BACKFILL_END_DATE
@@ -86,7 +86,6 @@ STYPE_IN = "parent"
 MIN_DAYS_TO_EXPIRY = 8
 
 OPTIONS_PARQUET = "es_options_quotes.parquet"
-SESSION_DIR = DATABENTO_DIR / "sessions"  # one cached file per session
 LATEST_DAYS = 4  # calendar days back from today; see latest_window
 
 QUOTE_SCHEMA = "bbo-1m"
@@ -99,6 +98,11 @@ CLOSE_ZONE = ZoneInfo("America/Chicago")
 # same at 30 minutes as at 2, 10 and 24 hours; reading further back only adds options
 # with no valid bid and ask, and the older a record is the likelier it is to be stale.
 QUOTE_LOOKBACK_MINUTES = 30
+
+# One cached file per session. The cache is keyed by date only: after changing a query
+# setting such as QUOTE_LOOKBACK_MINUTES, delete this folder (or run with --refresh) so
+# old and new quotes are not mixed.
+SESSION_DIR = DATABENTO_DIR / "options_sessions"
 
 
 @functools.cache
