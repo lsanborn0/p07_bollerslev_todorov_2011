@@ -7,8 +7,8 @@ and needs no API key.
 
 ``python pull_fred.py rates`` pulls the 1-month and 3-month constant-maturity
 Treasury yields (DGS1MO, DGS3MO) for the live monitor's discounting, over the
-LIVE_START_DATE through today (``--latest``: the last ``RATES_LOOKBACK_DAYS`` days,
-for the daily update).
+LIVE_START_DATE through LIVE_BACKFILL_END_DATE (``--latest``: the last
+``RATES_LOOKBACK_DAYS`` days through today).
 """
 
 from pathlib import Path
@@ -65,7 +65,7 @@ if __name__ == "__main__":
             end = pd.Timestamp.today().normalize()
             start = end - pd.DateOffset(days=RATES_LOOKBACK_DAYS)
         else:
-            end = pd.Timestamp.today().normalize()
+            end = pd.Timestamp(config("LIVE_BACKFILL_END_DATE"))
             start = pd.Timestamp(config("LIVE_START_DATE")) - pd.DateOffset(
                 days=RATES_LOOKBACK_DAYS
             )

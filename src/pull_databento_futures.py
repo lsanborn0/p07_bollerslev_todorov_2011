@@ -25,7 +25,7 @@ afternoon, which only an explicit per-contract pull has.
 Warm-up. The P measures need history: the VAR forecast of continuous variation uses
 22 lags and each day's jump threshold uses the previous day's. The pull therefore
 starts ``WARMUP_DAYS`` calendar days before LIVE_START_DATE; the monitor's
-history starts at LIVE_START_DATE.
+history starts at LIVE_START_DATE and the backfill ends at LIVE_BACKFILL_END_DATE.
 
 Cost and caching are as in ``pull_databento.py``: every query is priced with the free
 ``get_cost`` first and the pull aborts unless it is $0.00; each session is cached
@@ -45,6 +45,7 @@ from pull_databento import (
     DATASET,
     START_DATE,
     assert_query_is_free,
+    backfill_end_exclusive,
     dataset_end,
     sessions_between,
     with_retry,
@@ -243,6 +244,9 @@ def pull_es_futures(
             if len(bars)
             else pd.DataFrame(columns=COLUMNS)
         )
+        if grid.empty:  # the NYSE was open (the shut case is above): ask again next run
+            print(f"  {session}: no bars on an open day; not cached, will be retried")
+            continue
         grid.to_parquet(session_cache_path(session, cache_dir))
         front = grid.loc[grid["volume"].idxmax(), "symbol"] if len(grid) else None
         print(f"  {session}: {len(bars):,} bars, front contract {front}")
@@ -273,7 +277,7 @@ if __name__ == "__main__":
     start_date = (pd.Timestamp(START_DATE) - pd.DateOffset(days=WARMUP_DAYS)).strftime(
         "%Y-%m-%d"
     )
-    end_date = pd.Timestamp.today().normalize().strftime("%Y-%m-%d")
+    end_date = backfill_end_exclusive()
     pull_es_futures(start_date, end_date, refresh=args.refresh)
     prices = load_cached_futures()  # everything cached
     DATABENTO_DIR.mkdir(parents=True, exist_ok=True)

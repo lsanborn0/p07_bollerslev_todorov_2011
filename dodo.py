@@ -12,11 +12,8 @@ import sys
 sys.path.insert(1, "./src/")
 
 import shutil
-from datetime import date
 from os import environ
 from pathlib import Path
-
-from doit.tools import config_changed
 
 from settings import config
 
@@ -89,19 +86,19 @@ def task_config():
 
 
 def databento_cache_current(folder):
-    """doit up-to-date check: the session cache in ``folder`` reaches the last weekday before today.
+    """doit up-to-date check: the session cache in ``folder`` reaches LIVE_BACKFILL_END_DATE.
 
-    False while the backfill is unfinished (or a new session has closed), so
-    ``doit pull:databento_es`` picks up where it stopped. The pull skips cached
-    sessions, so running it when nothing is new costs one free metadata call.
+    False while the backfill is unfinished, so ``doit pull:databento_es`` picks up
+    where it stopped. The pull skips cached sessions, so running it when nothing is
+    new costs one free metadata call.
     """
     import pandas as pd
 
     sessions = sorted((DATA_DIR / "databento" / folder).glob("*.parquet"))
     if not sessions:
         return False
-    yesterday = pd.Timestamp.today().normalize() - pd.offsets.BDay(1)
-    return pd.Timestamp(sessions[-1].stem) >= yesterday
+    last_session = pd.bdate_range(end=config("LIVE_BACKFILL_END_DATE"), periods=1)[0]
+    return pd.Timestamp(sessions[-1].stem) >= last_session
 
 
 def task_pull():
@@ -152,7 +149,6 @@ def task_pull():
         "actions": ["python ./src/settings.py", "python ./src/pull_fred.py rates"],
         "targets": [DATA_DIR / "fred_treasury_rates.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
-        "uptodate": [config_changed(str(date.today()))],  # once a day: rates run to today
         "clean": [],
     }
     yield {
@@ -1013,3 +1009,13 @@ def task_run_pytest():
         "clean": True,
         "verbosity": 2,
     }
+
+
+# A plain `doit` runs every task but `update_monitor`, which appends to the history
+# that `fill_history` builds and extends it past LIVE_BACKFILL_END_DATE: run it by
+# name (`doit update_monitor`), as the nightly workflow does.
+DOIT_CONFIG["default_tasks"] = [
+    name[len("task_") :]
+    for name in list(globals())
+    if name.startswith("task_") and name != "task_update_monitor"
+]

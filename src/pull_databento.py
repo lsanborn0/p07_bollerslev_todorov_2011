@@ -57,7 +57,8 @@ Conventions
 ``load_*`` reads the cache. Each session is cached in ``sessions/`` as it is
 pulled, so an interrupted run resumes and a finished one is not repeated, and the
 script assembles every cached session into ``es_options_quotes.parquet``. As a
-script it pulls every session from LIVE_START_DATE through today (the backfill);
+script it pulls every session from LIVE_START_DATE through LIVE_BACKFILL_END_DATE
+(the backfill, a fixed date so every build gets the same history);
 ``--latest`` pulls only the last few days (the daily monitor's window,
 ``latest_window``).
 """
@@ -74,6 +75,7 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 DATABENTO_DIR = DATA_DIR / "databento"
 START_DATE = config("LIVE_START_DATE")
+BACKFILL_END_DATE = config("LIVE_BACKFILL_END_DATE")
 DATABENTO_API_KEY = config("DATABENTO_API_KEY", default="")
 
 DATASET = "GLBX.MDP3"
@@ -214,6 +216,17 @@ def latest_window(today=None):
     )
     start = today - pd.DateOffset(days=LATEST_DAYS)
     return start.strftime("%Y-%m-%d"), today.strftime("%Y-%m-%d")
+
+
+def backfill_end_exclusive():
+    """The end of the backfill window ``sessions_between`` takes: the day after LIVE_BACKFILL_END_DATE.
+
+    >>> pd.Timestamp(BACKFILL_END_DATE) < pd.Timestamp(backfill_end_exclusive())
+    True
+    """
+    return (pd.Timestamp(BACKFILL_END_DATE) + pd.DateOffset(days=1)).strftime(
+        "%Y-%m-%d"
+    )
 
 
 def _session_date(values):
@@ -448,6 +461,14 @@ def pull_es_options(
         )
         for session in chunk:
             rows = pull_session(session, contracts, pull)
+            if rows.empty and _nyse_close(session) is not None:
+                # The NYSE was open, so quotes were expected: an outage or a
+                # late-arriving session. Not caching it means the next run asks
+                # again; the monitor lists the day as excluded until then.
+                print(
+                    f"  {session}: no quotes on an open day; not cached, will be retried"
+                )
+                continue
             rows.to_parquet(session_cache_path(session, cache_dir))
     return load_cached_sessions(cache_dir, sessions)
 
@@ -492,8 +513,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--latest",
         action="store_true",
-        help=f"pull only the last {LATEST_DAYS} calendar days, as the daily monitor "
-        "does, instead of everything from LIVE_START_DATE through today",
+        help=f"pull only the last {LATEST_DAYS} calendar days instead of everything "
+        "from LIVE_START_DATE through LIVE_BACKFILL_END_DATE",
     )
     parser.add_argument(
         "--refresh",
@@ -511,7 +532,7 @@ if __name__ == "__main__":
         start_date, end_date = latest_window()
     else:
         start_date = pd.Timestamp(START_DATE).strftime("%Y-%m-%d")
-        end_date = pd.Timestamp.today().normalize().strftime("%Y-%m-%d")
+        end_date = backfill_end_exclusive()
     pull_es_options(start_date, end_date, refresh=args.refresh)
     options = load_cached_sessions()  # everything cached, not only this run's window
     DATABENTO_DIR.mkdir(parents=True, exist_ok=True)
