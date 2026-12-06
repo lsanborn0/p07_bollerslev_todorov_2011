@@ -1,9 +1,9 @@
 # Investor Fears Index monitor
 
 The daily Investor Fears Index of Bollerslev and Todorov (2011), computed from
-E-mini S&P 500 options and futures. The index is the left-tail variance risk premium
-less the right-tail one, each measured as risk-neutral minus physical expectations of
-jump variation beyond a 10% move. It is high when investors pay more to insure
+E-mini S&P 500 options and futures. The index (eq. 32) is the left-tail variance risk
+premium less the right-tail one, each the physical less the risk-neutral expectation
+of jump variation beyond a 10% move. It moves down when investors pay more to insure
 against crashes than against rallies.
 
 ```{raw} html
@@ -49,9 +49,9 @@ against crashes than against rallies.
     <div class="tile"><div class="label">22-day average</div>
       <div class="value" id="tile-ma"></div><div class="note">of the daily index</div></div>
     <div class="tile"><div class="label">Left-tail premium</div>
-      <div class="value" id="tile-left"></div><div class="note">risk-neutral less physical</div></div>
+      <div class="value" id="tile-left"></div><div class="note">physical less risk-neutral</div></div>
     <div class="tile"><div class="label">Right-tail premium</div>
-      <div class="value" id="tile-right"></div><div class="note">risk-neutral less physical</div></div>
+      <div class="value" id="tile-right"></div><div class="note">physical less risk-neutral</div></div>
   </div>
 
   <figure id="fig-fi" hidden>
@@ -74,7 +74,7 @@ against crashes than against rallies.
     </div>
     <svg role="img" aria-label="Left-tail and right-tail variance risk premia by day"></svg>
     <div class="tip"></div>
-    <figcaption>Each premium is the risk-neutral less the physical expectation of
+    <figcaption>Each premium is the physical less the risk-neutral expectation of
       jump variation in that tail; the index is the left one minus the right one.</figcaption>
   </figure>
 
@@ -105,8 +105,8 @@ against crashes than against rallies.
         label: row.date,
         fi: parseFloat(row.fi),
         ma: row.fi_ma22 === "" ? NaN : parseFloat(row.fi_ma22),
-        left: parseFloat(row.vrp_q_left) - parseFloat(row.vrp_p_left),
-        right: parseFloat(row.vrp_q_right) - parseFloat(row.vrp_p_right)
+        left: parseFloat(row.vrp_p_left) - parseFloat(row.vrp_q_left),
+        right: parseFloat(row.vrp_p_right) - parseFloat(row.vrp_q_right)
       };
     }).filter(function (r) { return isFinite(r.fi); });
   }

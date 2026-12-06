@@ -151,7 +151,7 @@ One row per NYSE session with a usable index value. The nightly workflow appends
 new sessions to the `monitor_history` branch; this file is the build from `doit
 fill_history`, through LIVE_BACKFILL_END_DATE.
 
-- `fi`: the Investor Fears Index, (Q left - P left) - (Q right - P right), eq. 32.
+- `fi`: the Investor Fears Index of eq. 32, VRP^- - VRP^+ = (P left - Q left) - (P right - Q right).
 - `fi_ma22`: its 22-day moving average.
 - `LT`, `RT`, `QV`: risk-neutral left and right tail measures and variance (E-mini options).
 - `exdate`, `bus_days_to_settlement`: the option expiry used and its business-time horizon.
