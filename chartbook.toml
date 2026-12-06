@@ -8,7 +8,8 @@ estimated under the statistical measure from 5-minute SPY returns (WRDS TAQ) and
 risk-neutral measure from out-of-the-money index options (OptionMetrics), to measure the \
 equity and variance risk premia due to large jumps. Replicates the data panels, Figure 1 \
 (option-implied tail measures), Tables 5 and 7 (the risk-neutral tail estimation), Figure 2 \
-(the jump risk premia) and Figure 6 (the time-of-day factor)."""
+(the jump risk premia), Table 1 (the mean jump intensities under P and Q) and Figure 6 \
+(the time-of-day factor)."""
 maintainer = "Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You"
 contributors = ["Landin Sanborn", "James Rosenberger", "Henry Felgenhauer", "Shawn You"]
 os_compatibility = ["Windows", "Linux", "macOS"]
@@ -230,6 +231,42 @@ One row per measure (Q, P), side and jump size: `intensity` and `std_error`
 Table 7's fit (Jan 1996 - Jun 2007); P from the P tail fit (Sep 2003 - Dec 2008).
 """
 
+[dataframes.table7_q_tail_parameters]
+name = "Table 7: risk-neutral tail parameters"
+description = "The generalized Pareto index and scale of each risk-neutral tail and the rate of jumps beyond 7.5%, with standard errors, next to the paper's Table 7"
+sources = ["OptionMetrics IvyDB US (SPX options)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "Derived from WRDS data (estimates only)"
+restrictions = "Course use only; the data are not published with the site"
+pull_method = "src/estimate_q_tails.py (GMM); src/table_pages.py writes this file"
+tags = ["Table 7", "Q side", "Replication"]
+path = "./_data/table7_q_tail_parameters.parquet"
+docs = """
+One row per tail (`side`) and `parameter` (`xi`, `sigma`, `rate`): our
+`estimate` and `std_error`, and the paper's `paper_estimate` and
+`paper_std_error`. Estimated on January 1996 - June 2007.
+"""
+
+[dataframes.table5_monte_carlo]
+name = "Table 5: Monte Carlo check of the tail measures"
+description = "True value, median estimate and median absolute deviation of LT^Q and RT^Q in four simulated models, ours and the paper's"
+sources = ["Simulation (no market data)"]
+providers = ["This project (src/table5_monte_carlo.py)"]
+provider_links = ["https://github.com/lsanborn0/p07_bollerslev_todorov_2011"]
+access_types = ["Public"]
+license = "Simulated values (no data license applies)"
+restrictions = "None"
+pull_method = "src/table5_monte_carlo.py (simulation); src/table_pages.py writes this file"
+tags = ["Table 5", "Simulation", "Replication"]
+path = "./_data/table5_monte_carlo.parquet"
+docs = """
+One row per `model` (A-D): `lt_true`, `lt_median`, `lt_mad`, `rt_true`,
+`rt_median`, `rt_mad`, and the paper's values with a `paper_` prefix. The MAD of
+Model A is empty: its variance is constant, so every day's estimate is the same.
+"""
+
 [charts]
 
 [charts.figure1_implied_measures]
@@ -401,6 +438,53 @@ few moves to fit), the decade after the paper (2009-2019, including February
 together, and the whole sample. xi carries +-2 standard errors; the dash-dot
 lines are the paper's Table 6 xi and Table 1 rates.
 """
+
+[charts.table7_q_tail_parameters]
+name = "Table 7: risk-neutral tail parameters"
+description = "The generalized Pareto shape and scale of each risk-neutral tail and the rate of jumps beyond 7.5%, ours next to the paper's, with the fitted tail measures across strikes"
+dataframe = "table7_q_tail_parameters"
+tags = ["Q side", "Table 7", "Replication"]
+units = "xi and sigma: unitless and log-return units; rate: jumps per year"
+frequency = "One estimate per tail and parameter"
+observation_period = "Jan 1996 - Jun 2007"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable (historical replication)"
+path = "./_output/table7_q_tail_parameters.html"
+docs = """
+The fixed shape behind Figure 2. Beyond moves of 7.5%, each risk-neutral tail is
+generalized Pareto; its index, scale and average jump rate are estimated by
+exactly identified GMM from the average option-implied tail measures at three
+strikes per tail (`src/estimate_q_tails.py`). The page shows our estimates and
+standard errors next to the paper's, the gap in the paper's standard errors, and
+how well the fitted tails reproduce the average option prices. The notes under
+the table are computed by `src/table_pages.py`. The replication test
+(`src/test_table7_replication.py`) passes each estimate within a tolerance fixed
+before the first run.
+"""
+
+
+[charts.table5_monte_carlo]
+name = "Table 5: Monte Carlo check of the tail measures"
+description = "How far the option-based tail measures LT^Q and RT^Q are from the true jump tails in four simulated models, ours next to the paper's"
+dataframe = "table5_monte_carlo"
+tags = ["Q side", "Table 5", "Simulation", "Replication"]
+units = "Annualized, as a fraction of the forward"
+frequency = "One row per model"
+observation_period = "Simulated (no market data)"
+release_lag = "None: rebuilt by doit"
+release_timing = "Not applicable (simulation)"
+path = "./_output/table5_monte_carlo.html"
+docs = """
+Real options have a few weeks to expiry, so part of their value comes from
+ordinary volatility rather than jumps, and the option-based tail measures
+overstate the true jump tails. The paper (Section VI.C) measures that bias by
+simulating option prices from four models whose jump tails are known; we redo
+the simulation (`src/table5_monte_carlo.py`, which documents the choices the
+paper leaves open) and show each model's true value, median estimate and median
+absolute deviation next to the paper's. The notes under the table are computed by
+`src/table_pages.py`. No market data is used.
+"""
+
 
 [charts.table1_jump_intensities]
 name = "Table 1: mean jump intensities"

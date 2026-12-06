@@ -12,12 +12,14 @@ Figure 2, shows that the part of the equity premium due to jumps beyond ±10% is
 large and swings with investors' fears, peaking in the crises of 1998 and 2008.
 
 This project rebuilds both data panels from WRDS (OptionMetrics, TAQ and CRSP)
-and replicates the paper's Figure 1, Tables 5 and 7, Figure 2 and Figure 6, each
-checked against the paper by tests with tolerances fixed before the first run.
-The replication matches the paper's option-implied measures and tail estimates,
-and Figure 2 over 1996-2007. It does not match the paper's fall 2008 ERP(k)
-peak, and we show why: with the paper's own tail estimates, expensive calls
-offset expensive puts that fall.
+and replicates the paper's Figure 1, Tables 5 and 7, Figure 2, Table 1 and
+Figure 6, each checked against the paper by tests with tolerances fixed before
+the first run. The replication matches the paper's option-implied measures and
+tail estimates, Figure 2 over 1996-2007, and Table 1's risk-neutral column. It
+does not match two things, and we show why: the paper's fall 2008 ERP(k) peak
+(with the paper's own tail estimates, expensive calls offset expensive puts
+that fall), and Table 1's statistical column (our 2003-2008 P tails are much
+thinner than the paper's 1990-2007 ones).
 
 **Start here:**
 
@@ -26,6 +28,10 @@ offset expensive puts that fall.
 - <a href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_jump_risk_premia.html">**Figure 2**</a>
   and <a href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_implied_measures.html">**Figure 1**</a>:
   the replication figures, each with an interactive version.
+- <a href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table7_q_tail_parameters.html">**Table 7**</a>,
+  <a href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table5_monte_carlo.html">**Table 5**</a>
+  and <a href="cb/charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities.html">**Table 1**</a>:
+  our estimates next to the paper's.
 - <a href="project_overview/plain_language_explainer.html">**The plain-language explainer**</a>:
   P and Q, what the option measures mean, and why the two tails can cancel.
 - <a href="https://github.com/lsanborn0/p07_bollerslev_todorov_2011">**The repository**</a>:
