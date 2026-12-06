@@ -25,10 +25,11 @@
 # over time, peaking in the crises of 1998 and 2008.
 #
 # This notebook walks through our replication: the two data panels, the
-# option-implied tail measures (Figure 1), the tail estimates (Table 7), and
+# option-implied tail measures (Figure 1), the tail estimates (Tables 5 and 7),
 # Figure 2, where we match the paper everywhere except one episode, fall 2008,
-# and show why. Section 6 brings every exhibit up to `UPDATE_END_DATE` and asks
-# whether the results held up. Every table, figure and computed statement below comes from the
+# and show why, and the jump intensities under P and Q (Table 1). Section 6
+# brings every exhibit up to `UPDATE_END_DATE` and asks whether the results
+# held up. Every table, figure and computed statement below comes from the
 # pipeline's outputs (`doit`); the paper's values are quoted for comparison.
 # Exhibit numbers follow the January 2011 working paper.
 
@@ -44,6 +45,8 @@ from realized_measures import load_p_panel
 from risk_neutral_measures import load_risk_neutral_measures
 from samples import UPDATE
 from settings import config
+from table5_monte_carlo import PAPER_TABLE_V
+from table_pages import table5_bias
 
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 pd.options.display.float_format = "{:,.4g}".format
@@ -176,6 +179,33 @@ t7.set_index(["side", "parameter"]).rename(
 show("table7_tail_fit.png", width=760)
 
 # %% [markdown]
+# ### Table 5: how far are option prices from the jump tails?
+#
+# Figure 1's measures read the price of jump risk off options with a few weeks
+# to expiry, so part of what they pick up is ordinary volatility rather than
+# jumps. The paper measures that bias by simulation (Section VI.C): option
+# prices from four models whose true jump tails are known (Merton, and three
+# stochastic-volatility models with normal or tempered-stable jumps), run
+# through the same calculation as the real options. Ours against the paper's:
+
+# %%
+t5 = pd.read_csv(OUTPUT_DIR / "table5.csv", index_col="model")
+both = pd.concat({"ours": t5, "paper": PAPER_TABLE_V}, axis=1).swaplevel(axis=1)
+display(both[[(c, who) for c in t5.columns for who in ("ours", "paper")]])
+bias, paper_bias = table5_bias(t5), table5_bias(PAPER_TABLE_V)
+display(
+    Markdown(
+        f"The median estimate is above the true value by "
+        f"{100 * bias['lt'].min():.0f}-{100 * bias['lt'].max():.0f}% for LT<sup>Q</sup> "
+        f"and {100 * bias['rt'].min():.0f}-{100 * bias['rt'].max():.0f}% for "
+        f"RT<sup>Q</sup> across the four models (paper: up to "
+        f"{100 * paper_bias['lt'].max():.0f}% and {100 * paper_bias['rt'].max():.0f}%). "
+        "The measures overstate the jump tails, more so for the thin right tail, "
+        "which is worth keeping in mind when reading Figure 1's call side."
+    )
+)
+
+# %% [markdown]
 # ## 4. Figure 2: the risk premia due to large jumps
 #
 # ERP(k) is the P expectation minus the Q expectation of the percentage move
@@ -282,6 +312,37 @@ display(
         f"increment {float(f6['open_tod']):.2f} (paper {float(f6['open_tod_paper']):.2f}), "
         f"midday low {float(f6['midday_min']):.2f} (paper "
         f"{float(f6['midday_min_paper']):.2f})."
+    )
+)
+
+# %% [markdown]
+# ### Table 1: how often large jumps happen, under P and Q
+#
+# Each side's fitted tail implies how many jumps beyond ±7.5%, 10% and 20% to
+# expect per year: under Q from Table 7, under P from the P tail fit on
+# 5-minute returns.
+
+# %%
+t1 = pd.read_csv(OUTPUT_DIR / "table1_jump_intensities.csv")
+t1["ours / paper"] = t1["intensity"] / t1["paper"]
+display(
+    t1.set_index(["measure", "side", "jump_size"])[
+        ["intensity", "std_error", "paper", "paper_std_error", "ours / paper"]
+    ]
+)
+ratio = t1.groupby(["measure", "side"])["ours / paper"]
+low, high = ratio.min(), ratio.max()
+display(
+    Markdown(
+        f"Under Q our intensities are {100 * low['Q'].min():.0f}-"
+        f"{100 * high['Q'].max():.0f}% of the paper's. Under P they are far "
+        f"below it: {100 * low[('P', 'right')]:.0f}-{100 * high[('P', 'right')]:.0f}% "
+        f"of the paper's for rises and at most {100 * high[('P', 'left')]:.1f}% for "
+        "falls. Our P tails are fitted on September 2003 - December 2008, a window "
+        "dominated by the 2008 crisis, where most 5-minute moves beyond the 0.6% "
+        "cutoff are ordinary volatility rather than jumps, so the fitted tails are "
+        "much thinner than the paper's 1990-2007 ones (README, deviation 26). "
+        "Figure 2 is unaffected because its P part is tiny next to its Q part."
     )
 )
 
@@ -407,12 +468,15 @@ display(
 #
 # - The option-implied tail measures (Figure 1) and the tail shapes (Table 7)
 #   match the paper: every Table 7 estimate is within about one of its standard
-#   errors.
+#   errors. Our Monte Carlo (Table 5) confirms that the option measures overstate
+#   the true jump tails, as the paper's does.
 # - Figure 2 matches over 1996-2007, and VRP(k) matches through 2008. ERP(k) in
 #   fall 2008 does not: calls became nearly as expensive as puts, and with the
 #   paper's own tail shapes the melt-up part cancels the crash part.
 # - The P part of the premia is tiny next to the Q part, as in the paper, so the
 #   premia are set by option prices.
+# - Table 1's Q intensities match the paper's; its P intensities are far below
+#   it, because our crisis-heavy P window gives much thinner P tails.
 # - Through `UPDATE_END_DATE` the results mostly hold up: the jump risk premium stays
 #   positive and spikes in every stress episode, but the risk-neutral tails are
 #   fatter than the paper's Table 7.

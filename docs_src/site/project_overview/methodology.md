@@ -39,6 +39,10 @@ side the way the paper describes, then combine them.
   daily realized measures forecasts volatility to each option's expiry
   (Appendix C).
 
+**Table 1.** How often jumps beyond ±7.5%, 10% and 20% happen per year, under
+each measure: the jump rate implied by each side's fitted generalized Pareto
+tail (Table 7 for Q, the P tail fit for P), with delta-method standard errors.
+
 **Figure 2.** For each tail, ERP(k) and VRP(k) are the P expectation minus the
 Q expectation of the jump payoff (the percentage move for ERP, its square for
 VRP) beyond ±10%. Under the fixed-shape assumption, each day's Q part is that
@@ -71,7 +75,8 @@ and the options-only version extends the comparison back to 1996, before TAQ.
   give the same cancellation. See the walkthrough and the README.
 - **P tails.** In the 2008 crisis ordinary 5-minute moves exceed the paper's
   0.6% cutoff, so our P tails come out thinner than the paper's. This does not
-  affect Figure 2 visibly, because the P part is so small.
+  affect Figure 2 visibly, because the P part is so small, but it puts Table 1's
+  P intensities far below the paper's (README, deviation 26).
 - **Data vintage and instruments.** OptionMetrics has been revised since 2010,
   and SPY stands in for the paper's futures; both are documented with their
   effects in the README's deviations table.
