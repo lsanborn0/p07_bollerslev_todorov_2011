@@ -96,6 +96,13 @@ BPQ's realized measures (a public download): the P sensitivity figures need the
 first, the BPQ check the second. To build without them, name the tasks, e.g.
 `doit figure2`.
 
+The update (every exhibit recomputed on January 2009 through `UPDATE_END_DATE`;
+see "Update" below). On the first run it pulls about 17 years of SPX options
+from WRDS; the replication's files are not touched:
+```bash
+doit update
+```
+
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
 
@@ -586,6 +593,42 @@ of the Q part on our window.
   separate PR.
 
 
+## Update: did the paper's results hold up?
+
+`doit update` recomputes every assigned exhibit on the data after the paper:
+SPX options (OptionMetrics) and SPY trades (TAQ) from January 2, 2009 through
+August 29, 2025 (`UPDATE_END_DATE` in `src/settings.py`, the last OptionMetrics
+date on WRDS). Each step writes its own `*_update` files, so the replication's
+outputs stay byte for byte as they were; change `UPDATE_END_DATE` and `doit
+update` reruns exactly the steps it feeds. `src/update_exhibits.py` sets the
+paper, the replication and the update side by side and writes every number
+below to `_output/update_summary.csv` (LaTeX macros: `_output/update_macros.tex`).
+The checks and their tolerances were committed before any update exhibit was
+computed (`src/test_validation_update.py`, `src/test_update_held_up.py`).
+
+**Verdict.** Mostly yes. Through August 2025 the risk-neutral left tail stays
+fatter than the right, risk-neutral crash intensities still exceed the
+physical ones by three orders of magnitude, and the jump risk premium stays
+positive and spikes in every stress episode after the paper. It is larger on
+average: a mean of 6.8% over the update, against 3.5% in our replication
+sample (Oct 2003 - Dec 2008). What did not hold is
+the tail *shape*: re-estimated through 2025, both risk-neutral tails are fatter
+than in the paper. The tail-shape parameter xi is 0.375 on the left in our
+update against the paper's 0.258 (our replication: 0.279), and 0.170 on the
+right against the paper's 0.079 (replication: 0.091).
+
+| Exhibit | Update | Held up? | Output |
+|---|---|---|---|
+| Data | 4,191 option days; median 15 business days to the selected expiry | Implied volatility against the VIX: correlation 0.986, median ratio 0.995 (tolerances 0.95 and 0.90-1.10) | `_data/risk_neutral_measures_update.parquet` |
+| Figure 1 | RT^Q, LT^Q and sqrt(QV^Q), Jan 1996 - Aug 2025, the update shaded | Yes. LT^Q exceeds RT^Q on every update day; its highest day in each event window, over the update's 90th percentile: 3.7x (Feb 2018), 18.0x (Mar 2020), 2.2x (Aug 2024) | `_output/figure1_update.{png,pdf,html}` |
+| Table 7 | Q tails re-estimated on Jan 1996 - Aug 2025 | Partly. As in the paper, the left tail is heavier than the right: in the update, xi is 0.375 on the left and 0.170 on the right, and the intensity beyond 7.5% is 1.046 on the left and 0.545 on the right. But both xi are above the paper's (0.258 left, 0.079 right) by more than the tolerance: the shape is not stable (expected failure in `test_update_held_up.py`) | `_output/table7_update.{csv,tex}` |
+| Table 1 | Q from Table 7's update; P tails on Sep 2003 - Aug 2025 (xi 0.21 left, 0.25 right) | Yes. Q intensities of falls are at least 1,187 times the P ones at every size (test: 10x). Falls beyond 20%: 0.107 a year under Q (replication 0.092, paper 0.086) | `_output/table1_update.{csv,tex}`, `table1_jump_intensities_update.html` |
+| Figure 2 | ERP(k), VRP(k): parameters fixed at the replication's (out of sample after 2008, the paper's convention), and re-estimated through Aug 2025 | Yes. Fixed parameters: mean ERP(k) 6.8% (Oct 2003 - Dec 2008: 3.5%), median 4.1%, positive on 99.7% of days; mean VRP(k) -0.025, negative every day; peaks 4.7x, 6.6x and 2.9x the 90th percentile in the three events; the P part is 0.12% (ERP) and 0.07% (VRP) of the Q part. Re-estimated: mean ERP(k) 6.6% | `_output/figure2_update.{png,pdf,html}` |
+| Figure 6 | TOD re-estimated on Jan 2009 - Aug 2025 | Yes. U-shape within the replication's tolerances (first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80); the 16:10-16:15 bars are near zero (deviation 29) | `_output/figure6_update.{png,pdf,html}` |
+| Table 5 | Not updated: a Monte Carlo with no market data | - | - |
+
+The P panel's own update checks are in the next section ("Update data").
+
 ## P tail estimates: checks, sensitivity, Table 1 input, update data
 
 Pipeline (`doit p_tail_fit p_tail_sensitivity p_tail_simulation_exhibit validate_bpq`;
@@ -802,6 +845,9 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 25 | Table 1, Q column | Table 1 | From Table 7's fit: 4.6-14% above the paper, within 1.1 of its standard errors. Falls below -20% are 11.6 times as likely as rises above 20% (paper 12.5, "more than twelve times"); the gap is 6.8 standard errors, so it stays highly significant | Inherited from row 24, plus our larger xi+ (0.091 vs. 0.079) beyond 20% | Table 1 | Table I |
 | 26 | Table 1, P column | The Table 6 fit on 5-minute futures, Jan 1990-Jun 2007 | The P tail fit on Sep 2003-Dec 2008 SPY (rows 1, 17, 18): intensities 3-39% of the paper's for rises and below 2% for falls, with standard errors far below the paper's (five pre-set tests not met, marked xfail) | Thin fitted tails (xi 0.12 / 0.20 vs. 0.39 / 0.44) from the crisis-heavy window, where most moves beyond 0.6% are not jumps | Table 1 | Table I; Table A.I |
 | 27 | The paper's Table 6 against its Table 1 (P) | Table 1's P column, from Table 6 | Table 6's printed parameters reproduce the shape of Table 1's P column for rises but not for falls: the -10% / -7.5% ratio is 0.436 against Table 1's 0.47 (rounding allows 0.45-0.49), and no single mean variance matches both tails' levels (rises imply 0.84, falls 0.50, in daily %²) | An inconsistency in the paper, found while replicating Table 1 | Table 1 (P falls) | Tables I and A.I |
+| 28 | Figure 2 after the paper | Parameters estimated through Jun 2007, premia plotted to Dec 2008 | Baseline: every parameter (Q tails, P tails, VAR) held at the replication's estimate, so 2009-2025 is out of sample; robustness line: all re-estimated through `UPDATE_END_DATE` | The paper's own out-of-sample convention; the robustness line shows the estimates do not drive the result | Figure 2 update | — |
+| 29 | SPY after 16:00 ET in the update | Futures trade to 15:15 CST | SPY still trades after 16:00 (thousands of trades on sample days in 2009 and 2024), but from 2009 every trade after 16:05 carries the extended-hours code `T`, which our filter drops; in 2008 about half carried no `T` and were kept (checked on 2008-06-02, 2009-06-01, 2024-06-03). So the update's 16:10 and 16:15 bars are empty on 99.9% of days and TOD is near 0 there and the 12 stray late prints count as jumps, 4 of them beyond 0.6% (of 570 such moves) | Same filter as the replication: the update keeps regular-hours trades only, as intended; the 4 stray moves are 0.7% of the update's moves beyond 0.6%, so nothing is changed | Figure 6 update, P tails of the update | `pull_taq.py` |
+| 30 | Update options pull | Not applicable | The update's SQL keeps only standard AM-settled monthlies (`expiry_indicator IS NULL AND am_settlement = 1`, the cleaning step's own rule); the replication's pull is unchanged | SPXW weeklies and dailies dominate the option rows after 2015; the cleaning step drops them anyway | Q-side update exhibits; the update's filter counts start after this filter | `pull_optionmetrics.py` |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
