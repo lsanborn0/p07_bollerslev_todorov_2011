@@ -17,8 +17,9 @@ Unit tests check our code against inputs we construct. These tests check the
 4. Consistency with Figure 1: at K/F = 0.9 and 1.1 the measures must equal the
    Figure 1 series, because both exhibits are built from the same options.
 
-Tolerances were fixed before the checks were first run. Tests skip when the
-WRDS-derived files are absent (e.g. in GitHub Actions).
+Tolerances were fixed before the checks were first run; they live in
+validation_tolerances.py, which validate_q_tails.py also reads. Tests skip
+when the WRDS-derived files are absent (e.g. in GitHub Actions).
 """
 
 from pathlib import Path
@@ -28,25 +29,22 @@ import pandas as pd
 import pytest
 
 from settings import config
+from validation_tolerances import (  # fixed in advance; see that module
+    FIGURE1_REL_TOL,
+    MAX_MEDIAN_LOO_ERROR,
+    MIN_SHARE_DAYS_COMPLETE,
+    MIN_SHARE_DAYS_CONVEX,
+    MIN_SHARE_DAYS_MONOTONE,
+)
 
 DATA_DIR = Path(config("DATA_DIR"))
 MEASURES_PATH = DATA_DIR / "q_tail_measures.parquet"
 LOO_PATH = DATA_DIR / "q_tail_interpolation_check.parquet"
 FIGURE1_PATH = DATA_DIR / "risk_neutral_measures.parquet"
 
-## Tolerances (fixed in advance)
-MIN_SHARE_DAYS_COMPLETE = 0.995
-# Monotonicity can only fail through quotes that themselves allow arbitrage.
-MIN_SHARE_DAYS_MONOTONE = 0.99
-# Convexity can also fail through kinks of the piecewise-linear vol interpolation.
-MIN_SHARE_DAYS_CONVEX = 0.95
-# Median leave-one-out pricing error, in units of the quote's half bid-ask spread.
-MAX_MEDIAN_LOO_ERROR = 1.0
-FIGURE1_REL_TOL = 1e-10
-
 # Result of the first run (2026-12-03), recorded without changing any tolerance:
 # over all 3,272 days the measures were monotone on 95.5% (left) / 96.1% (right)
-# of days and convex on 84.4% / 90.3%, short of the tolerances above.
+# of days and convex on 84.4% / 90.3%, short of the 99% and 95% tolerances.
 # - Monotonicity: on 97% / 92% of the violating days the quoted mid prices are
 #   themselves out of order across strikes (deep OTM options quoted a few ticks
 #   wide), while on 99% / 98% the bid and ask quotes leave no such arbitrage.

@@ -202,12 +202,16 @@ def model_jacobian(theta, side, rel_step=1e-6):
     return jac
 
 
-def gmm_standard_errors(theta, panel, side, lags=HAC_LAGS):
-    """Delta-method standard errors of the exactly identified GMM estimate."""
+def gmm_covariance(theta, panel, side, lags=HAC_LAGS):
+    """Delta-method covariance matrix of the exactly identified GMM estimate (xi, sigma, rate)."""
     jac_inv = np.linalg.inv(model_jacobian(theta, side))
     omega = long_run_covariance(panel.to_numpy(), lags)
-    cov = jac_inv @ omega @ jac_inv.T / len(panel)
-    return np.sqrt(np.diag(cov))
+    return jac_inv @ omega @ jac_inv.T / len(panel)
+
+
+def gmm_standard_errors(theta, panel, side, lags=HAC_LAGS):
+    """Delta-method standard errors of the exactly identified GMM estimate."""
+    return np.sqrt(np.diag(gmm_covariance(theta, panel, side, lags)))
 
 
 def estimate_q_tail_parameters(

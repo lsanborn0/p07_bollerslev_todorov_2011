@@ -399,11 +399,15 @@ def task_figure1():
         "actions": ["python ./src/plot_figure1.py"],
         "file_dep": [
             "./src/plot_figure1.py",
+            "./src/chart_text.py",  # caption layout
             DATA_DIR / "risk_neutral_measures.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "figure1_implied_measures.png",
             OUTPUT_DIR / "figure1_implied_measures.pdf",
+            OUTPUT_DIR / "figure1_implied_measures.html",  # ChartBook chart
+            OUTPUT_DIR / "figure1_summary.csv",
+            OUTPUT_DIR / "figure1_summary.tex",  # LaTeX macros for the report
         ],
         "clean": True,
     }
@@ -461,13 +465,37 @@ def task_table7():
     }
 
 
+def task_table_pages():
+    """Site pages for Tables 5 and 7: ours next to the paper's, with computed notes"""
+    return {
+        "actions": ["python ./src/table_pages.py"],
+        "file_dep": [
+            "./src/table_pages.py",
+            "./src/chart_text.py",  # page layout
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_tail_means.csv",
+            OUTPUT_DIR / "table7_tail_fit.png",
+            DATA_DIR / "q_tail_measures.parquet",  # the start of Table 7's sample
+        ],
+        "targets": [
+            OUTPUT_DIR / "table5_monte_carlo.html",  # ChartBook chart
+            OUTPUT_DIR / "table7_q_tail_parameters.html",  # ChartBook chart
+            DATA_DIR / "table5_monte_carlo.parquet",  # ChartBook dataframe
+            DATA_DIR / "table7_q_tail_parameters.parquet",  # ChartBook dataframe
+        ],
+        "clean": True,
+    }
+
+
 def task_validate_q_tails():
     """Data-validation exhibits for Table 7's inputs: no-arbitrage, interpolation, quote coverage"""
     return {
         "actions": ["python ./src/validate_q_tails.py"],
         "file_dep": [
             "./src/validate_q_tails.py",
-            "./src/test_validation_q_tails.py",  # the tolerances shown in the table
+            "./src/validation_tolerances.py",  # the tolerances shown in the table
             "./src/q_tail_measures.py",
             DATA_DIR / "q_tail_measures.parquet",
             DATA_DIR / "spx_options_clean.parquet",
@@ -479,6 +507,57 @@ def task_validate_q_tails():
             OUTPUT_DIR / "q_tail_checks.tex",
             OUTPUT_DIR / "q_tail_checks_by_year.png",
             OUTPUT_DIR / "q_tail_checks_by_year.pdf",
+        ],
+        "clean": True,
+    }
+
+
+def task_table1():
+    """Mean jump intensities under Q and P from the fitted tails (Table 1)"""
+    return {
+        "actions": ["python ./src/jump_intensities.py"],
+        "file_dep": [
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",  # ESTIMATION_END_DATE sets the sample
+            DATA_DIR / "q_tail_measures.parquet",
+            DATA_DIR / "p_tail_fit.parquet",  # the P column (task p_tail_fit, Table 6)
+        ],
+        "targets": [
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "table1_jump_intensities.tex",
+            OUTPUT_DIR / "table1_jump_intensities.png",
+            OUTPUT_DIR / "table1_jump_intensities.pdf",
+            OUTPUT_DIR / "table1_jump_intensities.html",  # ChartBook chart
+            DATA_DIR / "table1_jump_intensities.parquet",  # ChartBook dataframe
+        ],
+        "clean": True,
+    }
+
+
+def task_validate_tail_extrapolation():
+    """Data validation for Table 1: deeper out-of-the-money options against the fitted Q tails"""
+    return {
+        "actions": ["python ./src/validate_tail_extrapolation.py"],
+        "file_dep": [
+            "./src/validate_tail_extrapolation.py",
+            "./src/validation_tolerances.py",  # check levels and tolerances
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            "./src/settings.py",
+            DATA_DIR / "spx_options_clean.parquet",
+            DATA_DIR / "q_tail_measures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "q_tail_deep_measures.parquet",
+            OUTPUT_DIR / "tail_extrapolation_check.csv",
+            OUTPUT_DIR / "tail_extrapolation_check.tex",
+            OUTPUT_DIR / "tail_extrapolation_check.png",
+            OUTPUT_DIR / "tail_extrapolation_check.pdf",
         ],
         "clean": True,
     }
@@ -825,13 +904,17 @@ def task_figure2():
             "./src/plot_figure2.py",
             "./src/jump_risk_premia.py",  # load_jump_risk_premia
             "./src/settings.py",
+            "./src/chart_text.py",  # caption layout
             DATA_DIR / "jump_risk_premia.parquet",
         ],
         "targets": [
-            OUTPUT_DIR / "figure2_jump_risk_premia.png",
-            OUTPUT_DIR / "figure2_jump_risk_premia.pdf",
-            OUTPUT_DIR / "figure2_paper_window.png",
-            OUTPUT_DIR / "figure2_paper_window.pdf",
+            *[
+                OUTPUT_DIR / f"{stem}.{ext}"
+                for stem in ["figure2_jump_risk_premia", "figure2_paper_window"]
+                for ext in ["png", "pdf", "html"]  # html: the ChartBook charts
+            ],
+            OUTPUT_DIR / "figure2_summary.csv",
+            OUTPUT_DIR / "figure2_summary.tex",  # LaTeX macros for the report
         ],
         "clean": True,
     }
@@ -874,10 +957,37 @@ def task_example_plot():
 
 
 notebook_tasks = {
-    "01_example_notebook_interactive.ipynb.py": {
-        "path": "./src/01_example_notebook_interactive.ipynb.py",
-        "file_dep": [],
-        "targets": [],
+    "01_walkthrough.ipynb.py": {
+        "path": "./src/01_walkthrough.ipynb.py",
+        # The data and exhibits the walkthrough reads (it reruns when they change).
+        "file_dep": [
+            "./src/jump_risk_premia.py",
+            "./src/realized_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/settings.py",  # the sample windows it reads and quotes
+            DATA_DIR / "risk_neutral_measures.parquet",
+            DATA_DIR / "jump_risk_premia.parquet",
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            OUTPUT_DIR / "optionmetrics_filter_counts.csv",
+            OUTPUT_DIR / "option_coverage.png",
+            OUTPUT_DIR / "p_panel_summary.csv",
+            OUTPUT_DIR / "figure1_implied_measures.png",
+            OUTPUT_DIR / "figure1_summary.csv",
+            OUTPUT_DIR / "validation_vix_summary.csv",
+            OUTPUT_DIR / "validation_vix.png",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_tail_fit.png",
+            OUTPUT_DIR / "table5.csv",
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            "./src/table_pages.py",  # table5_bias
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "figure2_paper_window.png",
+            OUTPUT_DIR / "figure2_jump_risk_premia.png",
+            OUTPUT_DIR / "figure2_summary.csv",
+            OUTPUT_DIR / "figure6_time_of_day.png",
+            OUTPUT_DIR / "figure6_summary.csv",
+        ],
+        "targets": [OUTPUT_DIR / "01_walkthrough.ipynb"],  # the .html is added below
     },
 }
 
@@ -918,43 +1028,62 @@ def task_run_notebooks():
 ###############################################################
 
 
+def report_inputs(tex_path="./reports/report.tex"):
+    """The generated files a LaTeX document reads: every ``\\PathToOutput/<file>`` in it.
+
+    Read from the document itself, so adding a table or figure to the report adds
+    it as a dependency without editing this file.
+    """
+    import re
+
+    text = Path(tex_path).read_text(encoding="utf-8")
+    names = re.findall(r"\\PathToOutput/([\w.\-]+)", text)
+    return [OUTPUT_DIR / name for name in sorted(set(names))]
+
+
+def task_report_macros():
+    """LaTeX macros and the Table 5 comparison for the report, from the exhibits' CSV files"""
+    return {
+        "actions": ["python ./src/report_macros.py"],
+        "file_dep": [
+            "./src/report_macros.py",
+            "./src/table_pages.py",  # table5_bias, table7_gaps
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "optionmetrics_filter_counts.csv",
+            OUTPUT_DIR / "validation_vix_summary.csv",
+            OUTPUT_DIR / "q_tail_checks.csv",
+            OUTPUT_DIR / "tail_extrapolation_check.csv",
+            OUTPUT_DIR / "p_panel_summary.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "report_macros.tex",
+            OUTPUT_DIR / "table5_comparison.tex",
+        ],
+        "clean": True,
+    }
+
+
 def task_compile_latex_docs():
-    """Compile the LaTeX documents to PDFs"""
+    """Compile the project report (reports/report.tex) to a PDF"""
     file_dep = [
-        "./reports/report_example.tex",
+        "./reports/report.tex",
         "./reports/my_article_header.sty",
-        "./reports/slides_example.tex",
-        "./reports/my_beamer_header.sty",
         "./reports/my_common_header.sty",
-        "./reports/report_simple_example.tex",
-        "./reports/slides_simple_example.tex",
-        # Generated inputs. The reports typeset a placeholder for a missing one
-        # instead of failing, so list them here to have doit build them first.
-        OUTPUT_DIR / "example_plot.png",
-        OUTPUT_DIR / "example_table.tex",
-        OUTPUT_DIR / "pandas_to_latex_simple_table1.tex",
-    ]
-    targets = [
-        "./reports/report_example.pdf",
-        "./reports/slides_example.pdf",
-        "./reports/report_simple_example.pdf",
-        "./reports/slides_simple_example.pdf",
+        # Every table, figure and macro file the report reads. The report typesets
+        # a placeholder for a missing table or figure instead of failing, so
+        # listing them here makes doit build them first.
+        *report_inputs("./reports/report.tex"),
     ]
 
     return {
         "actions": [
-            # My custom LaTeX templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_example.tex",  # Clean
-            # Simple templates based on small adjustments to Overleaf templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_simple_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_simple_example.tex",  # Clean
+            "latexmk -xelatex -halt-on-error -interaction=nonstopmode -cd ./reports/report.tex",  # Compile
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/report.tex",  # Clean
         ],
-        "targets": targets,
+        "targets": ["./reports/report.pdf"],
         "file_dep": file_dep,
         "clean": True,
     }
@@ -975,8 +1104,19 @@ def task_build_chartbook_site():
         "./chartbook.toml",
         "./docs_src/site/monitor.md",
         *notebook_scripts,
+        # The site's own pages (project overview, goals, ...), so editing one rebuilds it
+        *sorted(p for p in Path("docs_src").rglob("*") if p.is_file()),
         # Charts registered in chartbook.toml
+        OUTPUT_DIR / "figure1_implied_measures.html",
+        OUTPUT_DIR / "figure2_jump_risk_premia.html",
+        OUTPUT_DIR / "figure2_paper_window.html",
         OUTPUT_DIR / "figure6_time_of_day.html",
+        OUTPUT_DIR / "table1_jump_intensities.html",
+        OUTPUT_DIR / "table5_monte_carlo.html",
+        OUTPUT_DIR / "table7_q_tail_parameters.html",
+        OUTPUT_DIR / "p_tail_sensitivity.html",
+        OUTPUT_DIR / "p_tail_sensitivity_full.html",
+        OUTPUT_DIR / "p_tail_by_window.html",
     ]
 
     return {
