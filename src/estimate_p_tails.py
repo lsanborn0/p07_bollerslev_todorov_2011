@@ -53,6 +53,7 @@ import pandas as pd
 from scipy import optimize, stats
 
 from estimate_q_tails import long_run_covariance
+from samples import REPLICATION, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -379,6 +380,34 @@ def estimate_p_tail_parameters(
     return out
 
 
+def estimate_p_tails_for(
+    sample: Sample, data_dir: Path = DATA_DIR, standard_errors: bool = True
+) -> pd.DataFrame:
+    """
+    The P tail estimates of one sample, on its estimation window.
+
+    Inputs:
+        sample (Sample): REPLICATION (the replication panel, Sep 2003 - Dec 2008)
+            or UPDATE (the joined panels, Sep 2003 - UPDATE_END_DATE)
+        data_dir (Path): the folder of the P panels
+        standard_errors (bool): whether to compute the GMM standard errors
+
+    Returns (pd.DataFrame): estimate_p_tail_parameters output, with its attrs.
+    """
+    from realized_measures import load_full_p_panel, load_p_panel
+
+    panel = (
+        load_p_panel(data_dir) if sample == REPLICATION else load_full_p_panel(data_dir)
+    )
+    return estimate_p_tail_parameters(
+        panel.daily,
+        panel.increments,
+        sample.p_estimation_start,
+        sample.p_estimation_end,
+        standard_errors=standard_errors,
+    )
+
+
 def params_dict(estimates):
     """{(side, parameter): estimate} from the tidy estimates."""
     return dict(
@@ -386,18 +415,26 @@ def params_dict(estimates):
     )
 
 
-def load_p_tail_parameters(data_dir=DATA_DIR):
-    """Our P tail estimates (sigma in decimal units) as {(side, parameter): estimate}."""
-    t = pd.read_csv(Path(data_dir) / "p_tail_parameters.csv")
+def load_p_tail_parameters(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> dict[tuple[str, str], float]:
+    """
+    Our P tail estimates (sigma in decimal units), by side and parameter.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (dict[tuple[str, str], float]): {(side, parameter): estimate}.
+    """
+    t = pd.read_csv(sample.path(data_dir, "p_tail_parameters", "csv"))
     return dict(zip(zip(t["side"], t["parameter"]), t["estimate"]))
 
 
 if __name__ == "__main__":
-    from realized_measures import load_p_panel
-
-    panel = load_p_panel()
-    estimates = estimate_p_tail_parameters(panel.daily, panel.increments)
-    estimates.to_csv(P_TAIL_PATH, index=False)
+    sample = sample_from_argv()
+    estimates = estimate_p_tails_for(sample)
+    estimates.to_csv(sample.path(DATA_DIR, "p_tail_parameters", "csv"), index=False)
     a = estimates.attrs
     print(
         f"P tails on {a['first_date']:%Y-%m-%d} to {a['last_date']:%Y-%m-%d}, "

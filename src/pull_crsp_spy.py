@@ -6,7 +6,8 @@ dividend on each ex-date (about four a year), which the paper's index futures do
 not. ``realized_measures`` adds the dividend back to that day's overnight return.
 
 Source: ``crsp.dsf_v2``, the CRSP daily stock file in the CIZ (2.0) format, for
-SPY_START_DATE to UPDATE_END_DATE. Columns are renamed to short names:
+SPY_START_DATE to the later of UPDATE_END_DATE and LIVE_SPY_END_DATE (the live
+monitor's SPY panel runs past the update). Columns are renamed to short names:
 date, prc, prevprc, ret, retx, orddivamt (ordinary cash dividend on the
 ex-date), nonorddivamt (non-ordinary distributions).
 
@@ -25,6 +26,7 @@ DATA_DIR = Path(config("DATA_DIR"))
 WRDS_USERNAME = config("WRDS_USERNAME", default="")
 SPY_START_DATE = config("SPY_START_DATE")
 UPDATE_END_DATE = config("UPDATE_END_DATE")
+CRSP_END_DATE = max(UPDATE_END_DATE, config("LIVE_SPY_END_DATE"))
 
 SPY_PERMNO = (
     84398  # "SPDR TRUST" / "SPDR S&P 500 ETF TRUST" in crsp.stksecurityinfohist
@@ -34,7 +36,7 @@ CRSP_SPY_PATH = DATA_DIR / "crsp_spy_daily.parquet"
 
 def pull_crsp_spy(
     start_date: pd.Timestamp = SPY_START_DATE,
-    end_date: pd.Timestamp = UPDATE_END_DATE,
+    end_date: pd.Timestamp = CRSP_END_DATE,
     wrds_username: str = WRDS_USERNAME,
 ) -> pd.DataFrame:
     """

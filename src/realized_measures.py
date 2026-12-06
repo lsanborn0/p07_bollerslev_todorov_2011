@@ -21,7 +21,9 @@ The update (``python realized_measures.py update``) builds a second panel from t
 bars after END_DATE through UPDATE_END_DATE, with the time-of-day factor and
 alpha-bar re-estimated on that window, into ``_data/p_panel_update/``. The
 replication panel is never touched; ``join_panels`` stacks the two for windows
-that span both.
+that span both. ``python realized_measures.py live`` builds the same panel through
+LIVE_SPY_END_DATE instead, into ``_data/p_panel_live/``, for the live monitor's
+E-mini vs SPY check only (that check needs SPY after UPDATE_END_DATE).
 
 Output (``_data/p_panel/``, and ``_data/p_panel_update/`` for the update):
 - ``increments.parquet``: every 5-minute increment with its threshold alpha_{t,i}
@@ -44,6 +46,7 @@ P_ESTIMATION_START_DATE = config("P_ESTIMATION_START_DATE")
 P_ESTIMATION_END_DATE = config("P_ESTIMATION_END_DATE")
 END_DATE = config("END_DATE")
 UPDATE_END_DATE = config("UPDATE_END_DATE")
+LIVE_SPY_END_DATE = config("LIVE_SPY_END_DATE")
 
 FULL_DAY_INCREMENTS = 80  # 81 prices per day
 N_PRICES = FULL_DAY_INCREMENTS + 1
@@ -344,17 +347,22 @@ def tod_table(tod: np.ndarray) -> pd.DataFrame:
 ######################################################################
 
 
-def p_panel_paths(data_dir: Path = DATA_DIR, update: bool = False) -> dict[str, Path]:
+def p_panel_paths(
+    data_dir: Path = DATA_DIR, update: bool = False, live: bool = False
+) -> dict[str, Path]:
     """
     Where the three P-panel tables are written.
 
     Inputs:
         data_dir (Path): data directory
         update (bool): the update panel (after END_DATE) instead of the replication's
+        live (bool): the live monitor's SPY panel (the update's, through
+            LIVE_SPY_END_DATE); takes precedence over ``update``
 
     Returns (dict[str, Path]): paths of the increments, daily and tod tables.
     """
-    folder = Path(data_dir) / ("p_panel_update" if update else "p_panel")
+    name = "p_panel_live" if live else "p_panel_update" if update else "p_panel"
+    folder = Path(data_dir) / name
     return {
         "increments": folder / "increments.parquet",
         "daily": folder / "daily_realized.parquet",
@@ -413,20 +421,23 @@ def load_full_p_panel(data_dir: Path = DATA_DIR) -> PPanel:
 if __name__ == "__main__":
     import sys
 
-    from clean_taq import CLEAN_PATH, UPDATE_CLEAN_PATH
+    from clean_taq import CLEAN_PATH, LIVE_CLEAN_PATH, UPDATE_CLEAN_PATH
     from pull_crsp_spy import dividends_from_crsp, load_crsp_spy
 
-    update = "update" in sys.argv[1:]
+    live = "live" in sys.argv[1:]
+    update = live or "update" in sys.argv[1:]
     if update:  # after END_DATE; TOD and alpha-bar re-estimated on the update window
         # The replication's last day is read too, only for the first update day's
         # overnight return and jump threshold (CV_{t-1}); it is not in the output.
         first = pd.Timestamp(END_DATE) + pd.Timedelta(days=1)
         replication = pd.read_parquet(CLEAN_PATH)
         last_day = replication[replication["date"] == replication["date"].max()]
-        bars = pd.concat(
-            [last_day, pd.read_parquet(UPDATE_CLEAN_PATH)], ignore_index=True
-        )
-        window, keep_from = (first, UPDATE_END_DATE), first
+        after = [pd.read_parquet(UPDATE_CLEAN_PATH)]
+        if live:  # the same panel, through LIVE_SPY_END_DATE
+            after.append(pd.read_parquet(LIVE_CLEAN_PATH))
+        bars = pd.concat([last_day, *after], ignore_index=True)
+        end = LIVE_SPY_END_DATE if live else UPDATE_END_DATE
+        window, keep_from = (first, end), first
     else:
         bars = pd.read_parquet(CLEAN_PATH)
         window, keep_from = (P_ESTIMATION_START_DATE, P_ESTIMATION_END_DATE), None
@@ -437,7 +448,7 @@ if __name__ == "__main__":
         est_end=window[1],
         keep_from=keep_from,
     )
-    for name, path in p_panel_paths(update=update).items():
+    for name, path in p_panel_paths(update=update, live=live).items():
         path.parent.mkdir(parents=True, exist_ok=True)
         getattr(panel, name).to_parquet(path, index=False)
         print(f"{name}: {len(getattr(panel, name)):,} rows -> {path}")

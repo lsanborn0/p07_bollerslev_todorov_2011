@@ -24,7 +24,7 @@ Figures:
 
 - ``p_tail_sensitivity``: xi, the rate beyond 10% and the move counts against the
   truncation level, for our estimation window (Sep 2003 - Dec 2008);
-- ``p_tail_sensitivity_full``: the same for the whole sample, Sep 2003 - Dec 2025;
+- ``p_tail_sensitivity_full``: the same for the whole sample, Sep 2003 - UPDATE_END_DATE;
 - ``p_tail_by_window``: xi and the rate beyond 10% at the paper's 0.6% level, by
   window, before and after the paper's sample.
 
@@ -69,15 +69,18 @@ FIGURE_STEM = "p_tail_sensitivity"
 # the same fit as Sep 2003 - Dec 2008, whose large moves are nearly all in the
 # crisis. After 2008: the decade to 2019 (incl. Feb 2018), the years from 2020
 # (incl. Mar 2020 and Aug 2024), both together, and the whole sample.
-FULL_WINDOW = "Sep 2003–Dec 2025"
+# The windows after 2019 end on UPDATE_END_DATE (settings.py).
+UPDATE_END = pd.Timestamp(config("UPDATE_END_DATE"))
+FULL_WINDOW = f"Sep 2003–{UPDATE_END:%b %Y}"
 WINDOWS = pd.DataFrame(
     {
         "window": ["Sep 2003–Dec 2008", "Sep 2003–Jun 2007", "Jan 2009–Dec 2019",
-                   "Jan 2020–Dec 2025", "Jan 2009–Dec 2025", FULL_WINDOW],
+                   f"Jan 2020–{UPDATE_END:%b %Y}", f"Jan 2009–{UPDATE_END:%b %Y}",
+                   FULL_WINDOW],
         "start": pd.to_datetime(["2003-09-10", "2003-09-10", "2009-01-01",
                                  "2020-01-01", "2009-01-01", "2003-09-10"]),
         "end": pd.to_datetime(["2008-12-31", "2007-06-30", "2019-12-31",
-                               "2025-12-31", "2025-12-31", "2025-12-31"]),
+                               UPDATE_END, UPDATE_END, UPDATE_END]),
     }
 )  # fmt: skip
 

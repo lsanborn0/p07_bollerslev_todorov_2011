@@ -3,7 +3,8 @@
 The VIX is an independent, published estimate of S&P 500 risk-neutral
 volatility. We use it to validate our own option-implied variance QV^Q_t
 (see ``test_validation_options.py`` and ``validate_options.py``). FRED is free
-and needs no API key.
+and needs no API key. ``python pull_fred.py update`` pulls the update's span
+(after END_DATE, through UPDATE_END_DATE) into ``fred_vix_update.parquet``.
 
 ``python pull_fred.py rates`` pulls the 1-month and 3-month constant-maturity
 Treasury yields (DGS1MO, DGS3MO) for the live monitor's discounting, over the
@@ -16,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 import pandas_datareader.data as web
 
+from samples import REPLICATION, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -51,9 +53,17 @@ def load_treasury_rates(data_dir=DATA_DIR):
     return pd.read_parquet(Path(data_dir) / "fred_treasury_rates.parquet")
 
 
-def load_vix(data_dir=DATA_DIR):
-    """Load the cached VIX series."""
-    return pd.read_parquet(Path(data_dir) / "fred_vix.parquet")
+def load_vix(data_dir: Path = DATA_DIR, sample: Sample = REPLICATION) -> pd.DataFrame:
+    """
+    Load a sample's cached VIX series.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): the daily VIX close from FRED.
+    """
+    return pd.read_parquet(sample.path(data_dir, "fred_vix", "parquet"))
 
 
 if __name__ == "__main__":
@@ -70,5 +80,8 @@ if __name__ == "__main__":
                 days=RATES_LOOKBACK_DAYS
             )
         pull_treasury_rates(start, end).to_parquet(RATES_PATH)
-    else:
+    elif (sample := sample_from_argv()) == REPLICATION:
         pull_vix().to_parquet(VIX_PATH)
+    else:
+        vix = pull_vix(sample.data_start, sample.data_end)
+        vix.to_parquet(sample.path(DATA_DIR, "fred_vix", "parquet"))

@@ -374,9 +374,23 @@ def save_figure(fig: plt.Figure, stem: str) -> None:
 
 if __name__ == "__main__":
     from realized_measures import load_p_panel
+    from samples import UPDATE, sample_from_argv
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    if sample_from_argv() == UPDATE:
+        # Summary only: the 0.6% move counts are checked against the course staff's
+        # 2003-2008 counts, and the coverage figure would mark nearly every day (the
+        # 16:10-16:15 bars are empty after 2008; the full grid is in test_p_update.py).
+        daily = load_p_panel(update=True).daily
+        summary = p_panel_summary(daily)
+        summary.to_csv(UPDATE.path(OUTPUT_DIR, "p_panel_summary", "csv"), index=False)
+        UPDATE.path(OUTPUT_DIR, "p_panel_summary", "tex").write_text(
+            summary_tex(summary)
+        )
+        print(summary.to_string(index=False))
+        raise SystemExit
 
     panel = load_p_panel()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     summary = p_panel_summary(panel.daily)
     summary.to_csv(OUTPUT_DIR / "p_panel_summary.csv", index=False)

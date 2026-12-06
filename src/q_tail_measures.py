@@ -36,6 +36,7 @@ from risk_neutral_measures import (
     implied_vol_from_forward_price,
     interpolate_iv,
 )
+from samples import REPLICATION, UPDATE, Sample, join_samples, sample_from_argv
 from settings import config
 from tail_integrals import LEFT_MONEYNESS, RIGHT_MONEYNESS
 
@@ -131,12 +132,41 @@ def daily_q_tail_measures(clean):
     return pd.DataFrame(rows)
 
 
-def load_q_tail_measures(data_dir=DATA_DIR):
-    """Load the daily tail measures at the six Table 7 moneyness levels (tidy format)."""
-    return pd.read_parquet(Path(data_dir) / "q_tail_measures.parquet")
+def load_q_tail_measures(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's daily tail measures at the six Table 7 moneyness levels.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per day and moneyness level (tidy format).
+    """
+    return pd.read_parquet(sample.path(data_dir, "q_tail_measures", "parquet"))
+
+
+def load_full_q_tail_measures(data_dir: Path = DATA_DIR) -> pd.DataFrame:
+    """
+    The daily tail measures over both samples: January 1996 through UPDATE_END_DATE.
+
+    Inputs:
+        data_dir (Path): the data folder
+
+    Returns (pd.DataFrame): the replication's rows, then the update's (tidy format).
+    """
+    replication = load_q_tail_measures(data_dir, REPLICATION)
+    update = load_q_tail_measures(data_dir, UPDATE)
+    # Tidy: several rows per date, so check overlap on dates, then keep row order.
+    join_samples(
+        replication[["date"]].drop_duplicates(), update[["date"]].drop_duplicates()
+    )
+    return pd.concat([replication, update], ignore_index=True)
 
 
 if __name__ == "__main__":
-    measures = daily_q_tail_measures(load_clean_options())
-    measures.to_parquet(Q_TAIL_MEASURES_PATH)
+    sample = sample_from_argv()
+    measures = daily_q_tail_measures(load_clean_options(sample=sample))
+    measures.to_parquet(sample.path(DATA_DIR, "q_tail_measures", "parquet"))
     print(f"{measures['date'].nunique():,} days, {len(measures):,} rows")

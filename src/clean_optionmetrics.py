@@ -40,6 +40,7 @@ from pull_optionmetrics import (
     load_spx_options,
     load_zero_curve,
 )
+from samples import REPLICATION, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -182,9 +183,19 @@ def clean_spx_options(options, forwards, zero_curve):
     return df.reset_index(drop=True), counts
 
 
-def load_clean_options(data_dir=DATA_DIR):
-    """Load the cleaned nearest-maturity OTM SPX option panel."""
-    return pd.read_parquet(Path(data_dir) / "spx_options_clean.parquet")
+def load_clean_options(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's cleaned nearest-maturity OTM SPX option panel.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per kept option quote.
+    """
+    return pd.read_parquet(sample.path(data_dir, "spx_options_clean", "parquet"))
 
 
 def write_filter_counts(counts, stem=FILTER_COUNTS_STEM):
@@ -204,9 +215,16 @@ def write_filter_counts(counts, stem=FILTER_COUNTS_STEM):
 
 
 if __name__ == "__main__":
+    # The update's raw pull already keeps only standard monthlies (pull_optionmetrics.py),
+    # so its first two filter counts are equal.
+    sample = sample_from_argv()
     clean, counts = clean_spx_options(
-        load_spx_options(), load_spx_forward_prices(), load_zero_curve()
+        load_spx_options(sample=sample),
+        load_spx_forward_prices(sample=sample),
+        load_zero_curve(sample=sample),
     )
-    clean.to_parquet(CLEAN_PATH)
-    write_filter_counts(counts)
+    clean.to_parquet(sample.path(DATA_DIR, "spx_options_clean", "parquet"))
+    write_filter_counts(
+        counts, OUTPUT_DIR / f"optionmetrics_filter_counts{sample.suffix}"
+    )
     print(counts.to_string(index=False))

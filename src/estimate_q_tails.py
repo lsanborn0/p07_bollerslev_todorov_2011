@@ -48,7 +48,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
 
-from q_tail_measures import load_q_tail_measures
+from q_tail_measures import load_full_q_tail_measures, load_q_tail_measures
+from samples import REPLICATION, sample_from_argv
 from settings import config
 from tail_integrals import (
     MONEYNESS,
@@ -353,20 +354,30 @@ def plot_tail_fit(estimates, means):
 
 
 if __name__ == "__main__":
+    # Replication: Jan 1996 - Jun 2007. Update: re-estimated on Jan 1996 -
+    # UPDATE_END_DATE, the replication's measures joined to the update's.
+    sample = sample_from_argv()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    measures = load_q_tail_measures()
-    estimates = estimate_q_tail_parameters(measures)
+    measures = (
+        load_q_tail_measures() if sample == REPLICATION else load_full_q_tail_measures()
+    )
+    end = sample.q_estimation_end
+    estimates = estimate_q_tail_parameters(measures, end=end)
     comparison = table7_comparison(estimates)
-    comparison.to_csv(OUTPUT_DIR / "table7_q_tail_parameters.csv", index=False)
-    write_table7_latex(comparison, OUTPUT_DIR / "table7_q_tail_parameters.tex")
+    comparison.to_csv(
+        sample.path(OUTPUT_DIR, "table7_q_tail_parameters", "csv"), index=False
+    )
+    write_table7_latex(
+        comparison, sample.path(OUTPUT_DIR, "table7_q_tail_parameters", "tex")
+    )
 
-    means = tail_means_table(measures)
-    means.to_csv(OUTPUT_DIR / "table7_tail_means.csv", index=False)
-    write_means_latex(means, OUTPUT_DIR / "table7_tail_means.tex")
+    means = tail_means_table(measures, end=end)
+    means.to_csv(sample.path(OUTPUT_DIR, "table7_tail_means", "csv"), index=False)
+    write_means_latex(means, sample.path(OUTPUT_DIR, "table7_tail_means", "tex"))
 
     fig = plot_tail_fit(estimates, means)
-    fig.savefig(OUTPUT_DIR / "table7_tail_fit.png", dpi=200)
-    fig.savefig(OUTPUT_DIR / "table7_tail_fit.pdf")
+    fig.savefig(sample.path(OUTPUT_DIR, "table7_tail_fit", "png"), dpi=200)
+    fig.savefig(sample.path(OUTPUT_DIR, "table7_tail_fit", "pdf"))
     plt.close(fig)
 
     first, last = estimates["first_date"].min(), estimates["last_date"].max()

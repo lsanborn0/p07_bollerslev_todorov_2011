@@ -110,7 +110,7 @@ def task_pull():
     """Pull data from external sources"""
     from pull_databento import OPTIONS_PARQUET, SESSION_DIR
     from pull_optionmetrics import LIVE_FILES, option_file_path, option_years
-    from pull_taq import taq_file_path, taq_months, update_months
+    from pull_taq import live_months, taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
     yield {
@@ -204,6 +204,14 @@ def task_pull():
         "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the paper's end date, through UPDATE_END_DATE",
         "actions": ["python ./src/settings.py", "python ./src/pull_taq.py update"],
         "targets": [taq_file_path(y, m) for y, m in update_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy_live",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the update, through LIVE_SPY_END_DATE (the live monitor's SPY check)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py live"],
+        "targets": [taq_file_path(y, m) for y, m in live_months()],
         "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
         "clean": [],
     }
@@ -304,7 +312,9 @@ def task_monitor_parameters():
             DATA_DIR / "p_tail_parameters.csv",
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
         ],
-        "targets": [MANUAL_DATA_DIR / "monitor_parameters.json"],
+        # No "targets": the JSON is tracked and is a file_dep of fill_history, and doit
+        # runs any task whose target another task needs, even one left out of the
+        # default tasks. Run it by name: `doit monitor_parameters`.
         "clean": [],
     }
 
@@ -371,7 +381,7 @@ def task_validate_monitor():
             databento_dir / "es_options_clean.parquet",
             databento_dir / "es_futures_bars.parquet",
             databento_dir / "es_futures_overnight.parquet",
-            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+            DATA_DIR / "p_panel_live" / "daily_realized.parquet",  # the SPY comparison
             MANUAL_DATA_DIR / "monitor_parameters.json",
         ],
         "targets": [stem.with_suffix(ext) for ext in (".csv", ".tex", ".png", ".pdf")],
@@ -473,8 +483,10 @@ def task_table_pages():
             "./src/table_pages.py",
             "./src/chart_text.py",  # page layout
             "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            "./src/settings.py",  # ESTIMATION_END_DATE, UPDATE_END_DATE
             OUTPUT_DIR / "table5.csv",
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters_update.csv",  # the update column
             OUTPUT_DIR / "table7_tail_means.csv",
             OUTPUT_DIR / "table7_tail_fit.png",
             DATA_DIR / "q_tail_measures.parquet",  # the start of Table 7's sample
@@ -617,6 +629,22 @@ def task_clean_taq_update():
     }
 
 
+def task_clean_taq_live():
+    """Complete the SPY 5-minute grid for the months after the update (the live monitor's SPY check)"""
+    from pull_taq import live_months, taq_file_path
+
+    return {
+        "actions": ["python ./src/clean_taq.py live"],
+        "file_dep": [
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",
+            *[taq_file_path(y, m) for y, m in live_months()],
+        ],
+        "targets": [DATA_DIR / "taq" / "spy_bars_5min_live.parquet"],
+        "clean": True,
+    }
+
+
 def task_test_taq():
     """Run only the TAQ tests (unit tests, plus data tests when the bars are pulled)"""
     return {
@@ -665,6 +693,30 @@ def task_p_panel_update():
             DATA_DIR / "p_panel_update" / "increments.parquet",
             DATA_DIR / "p_panel_update" / "daily_realized.parquet",
             DATA_DIR / "p_panel_update" / "tod_factor.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_p_panel_live():
+    """Build the live monitor's SPY panel: the update P panel's method, through LIVE_SPY_END_DATE"""
+    return {
+        "actions": ["python ./src/realized_measures.py live"],
+        "file_dep": [
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",  # live_months, via clean_taq
+            "./src/pull_crsp_spy.py",
+            "./src/settings.py",  # END_DATE / LIVE_SPY_END_DATE
+            DATA_DIR / "taq" / "spy_bars_5min.parquet",  # the last replication day
+            DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
+            DATA_DIR / "taq" / "spy_bars_5min_live.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_panel_live" / "increments.parquet",
+            DATA_DIR / "p_panel_live" / "daily_realized.parquet",
+            DATA_DIR / "p_panel_live" / "tod_factor.parquet",
         ],
         "clean": True,
     }
@@ -920,6 +972,269 @@ def task_figure2():
     }
 
 
+def task_update():
+    """The update: the exhibits recomputed on the data after the paper, through UPDATE_END_DATE"""
+    from pull_optionmetrics import option_file_path, option_years
+    from samples import UPDATE
+
+    def update_path(stem, ext, folder=DATA_DIR):
+        return UPDATE.path(folder, stem, ext)
+
+    common = ["./src/settings.py", "./src/samples.py"]  # UPDATE_END_DATE moves it all
+    options_dir = DATA_DIR / "optionmetrics_update"
+    raw_options = [
+        *[
+            option_file_path(year, DATA_DIR, UPDATE)
+            for year in option_years(UPDATE.data_start, UPDATE.data_end)
+        ],
+        options_dir / "spx_forward_prices.parquet",
+        options_dir / "zero_curve.parquet",
+    ]
+    clean_options = update_path("spx_options_clean", "parquet")
+    q_measures = [
+        DATA_DIR / "q_tail_measures.parquet",
+        update_path("q_tail_measures", "parquet"),
+    ]
+    p_panels = [
+        DATA_DIR / "p_panel" / "daily_realized.parquet",
+        DATA_DIR / "p_panel" / "increments.parquet",
+        DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+        DATA_DIR / "p_panel_update" / "increments.parquet",
+    ]
+
+    yield {
+        "name": "pull_optionmetrics",
+        "doc": "Pull SPX options (standard monthlies), forwards, zero curve, index after END_DATE (WRDS)",
+        "actions": ["python ./src/pull_optionmetrics.py update"],
+        "file_dep": [*common, "./src/pull_optionmetrics.py"],
+        "targets": [*raw_options, options_dir / "spx_index.parquet"],
+        "clean": [],
+    }
+    yield {
+        "name": "clean_optionmetrics",
+        "doc": "Filter the update's options to the nearest-maturity OTM panel",
+        "actions": ["python ./src/clean_optionmetrics.py update"],
+        "file_dep": [*common, "./src/clean_optionmetrics.py", *raw_options],
+        "targets": [
+            clean_options,
+            OUTPUT_DIR / "optionmetrics_filter_counts_update.csv",
+            OUTPUT_DIR / "optionmetrics_filter_counts_update.tex",
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "risk_neutral_measures",
+        "doc": "Daily RT^Q, LT^Q and QV^Q of the update (Figure 1's series)",
+        "actions": ["python ./src/risk_neutral_measures.py update"],
+        "file_dep": [*common, "./src/risk_neutral_measures.py", clean_options],
+        "targets": [update_path("risk_neutral_measures", "parquet")],
+        "clean": True,
+    }
+    yield {
+        "name": "q_tail_measures",
+        "doc": "Daily tail measures of the update at Table 7's six moneyness levels",
+        "actions": ["python ./src/q_tail_measures.py update"],
+        "file_dep": [
+            *common,
+            "./src/q_tail_measures.py",
+            "./src/risk_neutral_measures.py",
+            "./src/tail_integrals.py",
+            clean_options,
+        ],
+        "targets": [update_path("q_tail_measures", "parquet")],
+        "clean": True,
+    }
+    yield {
+        "name": "table7",
+        "doc": "Table 7 re-estimated on Jan 1996 - UPDATE_END_DATE",
+        "actions": ["python ./src/estimate_q_tails.py update"],
+        "file_dep": [
+            *common,
+            "./src/estimate_q_tails.py",
+            "./src/q_tail_measures.py",
+            "./src/tail_integrals.py",
+            *q_measures,
+        ],
+        "targets": [
+            update_path("table7_q_tail_parameters", "csv", OUTPUT_DIR),
+            update_path("table7_q_tail_parameters", "tex", OUTPUT_DIR),
+            update_path("table7_tail_means", "csv", OUTPUT_DIR),
+            update_path("table7_tail_means", "tex", OUTPUT_DIR),
+            update_path("table7_tail_fit", "png", OUTPUT_DIR),
+            update_path("table7_tail_fit", "pdf", OUTPUT_DIR),
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "p_tails",
+        "doc": "P tail parameters re-estimated on Sep 2003 - UPDATE_END_DATE (joined P panels)",
+        "actions": ["python ./src/estimate_p_tails.py update"],
+        "file_dep": [
+            *common,
+            "./src/estimate_p_tails.py",
+            "./src/estimate_q_tails.py",
+            "./src/realized_measures.py",
+            *p_panels,
+        ],
+        "targets": [update_path("p_tail_parameters", "csv")],
+        "clean": True,
+    }
+    yield {
+        "name": "p_tail_fit",
+        "doc": "P tail fit for the update's Table 1",
+        "actions": ["python ./src/p_tail_fit.py update"],
+        "file_dep": [
+            *common,
+            "./src/p_tail_fit.py",
+            "./src/estimate_p_tails.py",
+            "./src/jump_risk_premia.py",
+            "./src/realized_measures.py",
+            *p_panels,
+        ],
+        "targets": [update_path("p_tail_fit", "parquet")],
+        "clean": True,
+    }
+    yield {
+        "name": "table1",
+        "doc": "Table 1 re-estimated (Q and P through UPDATE_END_DATE)",
+        "actions": ["python ./src/jump_intensities.py update"],
+        "file_dep": [
+            *common,
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/q_tail_measures.py",
+            "./src/tail_integrals.py",
+            *q_measures,
+            update_path("p_tail_fit", "parquet"),
+        ],
+        "targets": [
+            *[
+                update_path("table1_jump_intensities", ext, OUTPUT_DIR)
+                for ext in ("csv", "tex", "png", "pdf", "html")
+            ],
+            update_path("table1_jump_intensities", "parquet"),
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "pull_fred_vix",
+        "doc": "Pull the CBOE VIX (FRED) over the update, to validate its implied variance",
+        "actions": ["python ./src/pull_fred.py update"],
+        "file_dep": [*common, "./src/pull_fred.py"],
+        "targets": [update_path("fred_vix", "parquet")],
+        "clean": [],
+    }
+    yield {
+        "name": "var_forecasts",
+        "doc": "Expected CV per option day: the replication's VAR held fixed, and re-estimated",
+        "actions": ["python ./src/var_forecasts.py update"],
+        "file_dep": [
+            *common,
+            "./src/var_forecasts.py",
+            "./src/estimate_p_tails.py",
+            "./src/realized_measures.py",
+            "./src/risk_neutral_measures.py",
+            *p_panels,
+            DATA_DIR / "risk_neutral_measures.parquet",
+            update_path("risk_neutral_measures", "parquet"),
+        ],
+        "targets": [
+            update_path("expected_cv", "parquet"),
+            DATA_DIR / "expected_cv_update_reestimated.parquet",
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "jump_risk_premia",
+        "doc": "Figure 2's premia: fixed-parameter baseline and re-estimated robustness line",
+        "actions": ["python ./src/jump_risk_premia.py update"],
+        "file_dep": [
+            *common,
+            "./src/jump_risk_premia.py",
+            "./src/estimate_p_tails.py",
+            "./src/var_forecasts.py",
+            "./src/tail_integrals.py",
+            "./src/risk_neutral_measures.py",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            update_path("risk_neutral_measures", "parquet"),
+            DATA_DIR / "expected_cv.parquet",
+            update_path("expected_cv", "parquet"),
+            DATA_DIR / "expected_cv_update_reestimated.parquet",
+            DATA_DIR / "p_tail_parameters.csv",
+            update_path("p_tail_parameters", "csv"),
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            update_path("table7_q_tail_parameters", "csv", OUTPUT_DIR),
+        ],
+        "targets": [
+            update_path("jump_risk_premia", "parquet"),
+            DATA_DIR / "jump_risk_premia_update_reestimated.parquet",
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "validate_p_panel",
+        "doc": "Summary of the update's P panel, by year",
+        "actions": ["python ./src/validate_p_panel.py update"],
+        "file_dep": [
+            *common,
+            "./src/validate_p_panel.py",
+            "./src/realized_measures.py",
+            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+        ],
+        "targets": [
+            *[update_path("p_panel_summary", ext, OUTPUT_DIR) for ext in ("csv", "tex")],
+        ],
+        "clean": True,
+    }
+    yield {
+        "name": "exhibits",
+        "doc": "Figures 1, 2, 6 and Tables 7, 1: paper, replication and update together",
+        "actions": ["python ./src/update_exhibits.py"],
+        "file_dep": [
+            *common,
+            "./src/update_exhibits.py",
+            "./src/plot_figure6.py",
+            "./src/jump_intensities.py",
+            "./src/estimate_q_tails.py",
+            "./src/jump_risk_premia.py",
+            "./src/risk_neutral_measures.py",
+            "./src/pull_fred.py",
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",  # session_closes, for the TAQ vs CRSP check
+            "./src/pull_crsp_spy.py",
+            MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+            DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+            DATA_DIR / "risk_neutral_measures.parquet",
+            update_path("risk_neutral_measures", "parquet"),
+            update_path("fred_vix", "parquet"),
+            *p_panels,
+            DATA_DIR / "jump_risk_premia.parquet",
+            update_path("jump_risk_premia", "parquet"),
+            DATA_DIR / "jump_risk_premia_update_reestimated.parquet",
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            update_path("table7_q_tail_parameters", "csv", OUTPUT_DIR),
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            update_path("table1_jump_intensities", "csv", OUTPUT_DIR),
+        ],
+        "targets": [
+            *[
+                OUTPUT_DIR / f"figure{n}_update.{ext}"
+                for n in (1, 2, 6)
+                for ext in ("png", "pdf", "html")
+            ],
+            *[
+                OUTPUT_DIR / f"table{n}_update.{ext}"
+                for n in (7, 1)
+                for ext in ("csv", "tex")
+            ],
+            OUTPUT_DIR / "update_summary.csv",
+            OUTPUT_DIR / "update_macros.tex",
+        ],
+        "clean": True,
+    }
+
+
 def task_summary_stats():
     """Generate summary statistics tables"""
     file_dep = ["./src/example_table.py"]
@@ -986,6 +1301,15 @@ notebook_tasks = {
             OUTPUT_DIR / "figure2_summary.csv",
             OUTPUT_DIR / "figure6_time_of_day.png",
             OUTPUT_DIR / "figure6_summary.csv",
+            "./src/plot_figure6.py",
+            "./src/samples.py",
+            DATA_DIR / "p_panel_update" / "tod_factor.parquet",
+            OUTPUT_DIR / "update_summary.csv",
+            OUTPUT_DIR / "figure1_update.png",
+            OUTPUT_DIR / "figure2_update.png",
+            OUTPUT_DIR / "figure6_update.png",
+            OUTPUT_DIR / "table7_update.csv",
+            OUTPUT_DIR / "table1_update.csv",
         ],
         "targets": [OUTPUT_DIR / "01_walkthrough.ipynb"],  # the .html is added below
     },
@@ -1117,6 +1441,10 @@ def task_build_chartbook_site():
         OUTPUT_DIR / "p_tail_sensitivity.html",
         OUTPUT_DIR / "p_tail_sensitivity_full.html",
         OUTPUT_DIR / "p_tail_by_window.html",
+        OUTPUT_DIR / "figure1_update.html",
+        OUTPUT_DIR / "figure2_update.html",
+        OUTPUT_DIR / "figure6_update.html",
+        OUTPUT_DIR / "table1_jump_intensities_update.html",
     ]
 
     return {

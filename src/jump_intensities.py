@@ -58,6 +58,7 @@ from estimate_q_tails import (
     solve_tail_parameters,
 )
 from q_tail_measures import load_q_tail_measures
+from samples import REPLICATION, sample_from_argv
 from settings import config
 from tail_integrals import TRUNCATION, jump_rate, psi
 
@@ -394,21 +395,37 @@ def plot_jump_intensities_html(table):
 
 
 if __name__ == "__main__":
+    # Replication: Q on Jan 1996 - Jun 2007, P on Sep 2003 - Dec 2008. Update: both
+    # re-estimated through UPDATE_END_DATE (Q on the joined measures; P from
+    # p_tail_fit_update.parquet, built by `python p_tail_fit.py update`).
+    from q_tail_measures import load_full_q_tail_measures
+
+    sample = sample_from_argv()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    fits = {"Q": q_tail_fits(load_q_tail_measures()), "P": load_p_tail_fits()}
+    measures = (
+        load_q_tail_measures() if sample == REPLICATION else load_full_q_tail_measures()
+    )
+    p_fit_path = sample.path(DATA_DIR, "p_tail_fit", "parquet")
+    fits = {
+        "Q": q_tail_fits(measures, end=sample.q_estimation_end),
+        "P": load_p_tail_fits(p_fit_path),
+    }
     table = table1(fits)
-    table.to_csv(OUTPUT_DIR / "table1_jump_intensities.csv", index=False)
-    table.to_parquet(DATA_DIR / "table1_jump_intensities.parquet", index=False)
-    write_table1_latex(table, OUTPUT_DIR / "table1_jump_intensities.tex")
+    stem = "table1_jump_intensities"
+    table.to_csv(sample.path(OUTPUT_DIR, stem, "csv"), index=False)
+    table.to_parquet(
+        sample.path(DATA_DIR, "table1_jump_intensities", "parquet"), index=False
+    )
+    write_table1_latex(table, sample.path(OUTPUT_DIR, stem, "tex"))
 
     fig = plot_jump_intensities(fits)
-    fig.savefig(OUTPUT_DIR / "table1_jump_intensities.png", dpi=200)
-    fig.savefig(OUTPUT_DIR / "table1_jump_intensities.pdf")
+    fig.savefig(sample.path(OUTPUT_DIR, stem, "png"), dpi=200)
+    fig.savefig(sample.path(OUTPUT_DIR, stem, "pdf"))
     plt.close(fig)
     plot_jump_intensities_html(table).write_html(
-        OUTPUT_DIR / "table1_jump_intensities.html", include_plotlyjs=True
+        sample.path(OUTPUT_DIR, stem, "html"), include_plotlyjs=True
     )
 
     if fits["P"] is None:
-        print(f"P column left empty: no P tail fit at {P_TAIL_FIT_PATH} (step 5).")
+        print(f"P column left empty: no P tail fit at {p_fit_path} (step 5).")
     print(table.to_string(index=False, float_format="{:.4f}".format))

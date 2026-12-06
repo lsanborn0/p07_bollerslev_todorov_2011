@@ -391,3 +391,20 @@ def test_interactive_window_figure_has_xi_and_rate_per_method_and_tail() -> None
         axis = fig.layout[t.xaxis.replace("x", "xaxis")]
         values = [v for v in t.x if v is not None]
         assert all(axis.range[0] <= np.log10(v) <= axis.range[1] for v in values)
+
+
+def test_update_windows_end_on_the_update_end_date() -> None:
+    """
+    The windows after 2008 end on UPDATE_END_DATE, and their labels say so.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    from p_tail_sensitivity import FULL_WINDOW, WINDOWS
+    from pull_taq import UPDATE_END_DATE
+
+    end = pd.Timestamp(UPDATE_END_DATE)
+    after = WINDOWS[WINDOWS["end"] > pd.Timestamp("2019-12-31")]
+    assert len(after) == 3
+    assert (after["end"] == end).all()
+    assert all(label.endswith(f"{end:%b %Y}") for label in after["window"])
+    assert FULL_WINDOW in after["window"].tolist()

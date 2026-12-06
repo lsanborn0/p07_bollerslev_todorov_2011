@@ -27,6 +27,7 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 TABLE7_PAGE = OUTPUT_DIR / "table7_q_tail_parameters.html"
+TABLE7_UPDATE = OUTPUT_DIR / "table7_q_tail_parameters_update.csv"  # doit update
 TABLE5_PAGE = OUTPUT_DIR / "table5_monte_carlo.html"
 TABLE7_DATA = DATA_DIR / "table7_q_tail_parameters.parquet"
 TABLE5_DATA = DATA_DIR / "table5_monte_carlo.parquet"
@@ -65,13 +66,28 @@ def table7_gaps(comparison: pd.DataFrame) -> pd.Series:
     return (t["estimate"] - t["paper_estimate"]) / t["paper_std_error"]
 
 
-def table7_html(comparison: pd.DataFrame) -> str:
-    """Table 7 as an HTML table: paper and ours, estimate and standard error, and the gap."""
+def table7_html(comparison: pd.DataFrame, update: pd.DataFrame | None = None) -> str:
+    """
+    Table 7 as an HTML table: paper and ours, estimate and standard error, and the gap.
+
+    Inputs:
+        comparison (pd.DataFrame): the replication's Table 7 next to the paper's
+        update (pd.DataFrame | None): the update's Table 7 (same columns), or None
+
+    Returns (str): the <table>, with the update's estimates last if given.
+    """
     gaps = table7_gaps(comparison)
+    later = None if update is None else update.set_index(["side", "parameter"])
     rows = []
     for side, title in SIDES.items():
-        rows.append(f'<tr class="section"><td colspan="6">{title}</td></tr>')
+        span = 6 if later is None else 7
+        rows.append(f'<tr class="section"><td colspan="{span}">{title}</td></tr>')
         for _, r in comparison[comparison["side"] == side].iterrows():
+            extra = (
+                ""
+                if later is None
+                else f"<td><b>{cell(later.loc[(side, r['parameter']), 'estimate'])}</b></td>"
+            )
             rows.append(
                 "<tr>"
                 f'<td class="label">{TABLE7_LABELS[r["parameter"]]}</td>'
@@ -80,14 +96,23 @@ def table7_html(comparison: pd.DataFrame) -> str:
                 f"<td><b>{cell(r['estimate'])}</b></td>"
                 f"<td>{cell(r['std_error'])}</td>"
                 f"<td>{gaps[(side, r['parameter'])]:+.2f}</td>"
+                f"{extra}"
                 "</tr>"
             )
+    group, header = (
+        ("", "")
+        if later is None
+        else (
+            '<th class="group">Update</th>',
+            "<th>Est.</th>",
+        )
+    )
     return f"""<table>
 <thead>
 <tr><th class="label"></th><th class="group" colspan="2">Paper (Table 7)</th>
-    <th class="group" colspan="2">Ours</th><th></th></tr>
-<tr><th class="label">Parameter</th><th>Estimate</th><th>Std. error</th>
-    <th>Estimate</th><th>Std. error</th><th>Gap<br>(paper s.e.)</th></tr>
+    <th class="group" colspan="2">Ours</th><th></th>{group}</tr>
+<tr><th class="label">Parameter</th><th>Est.</th><th>S.e.</th>
+    <th>Est.</th><th>S.e.</th><th>Gap<br>(paper s.e.)</th>{header}</tr>
 </thead>
 <tbody>
 {chr(10).join(rows)}
@@ -111,7 +136,7 @@ def table7_notes(
     worst_label = TABLE7_LABELS[worst[1]].replace("Jumps", "jumps")
     return [
         (
-            f"Every estimate is within {gaps.abs().max():.2f} paper standard errors "
+            f"Every estimate of our replication is within {gaps.abs().max():.2f} paper standard errors "
             f"of the paper's value; the largest gap is the {worst[0]} tail's "
             f"{worst_label} ({gaps[worst]:+.2f})."
         ),
@@ -135,11 +160,38 @@ def table7_notes(
     ]
 
 
-def table7_page(comparison, means, start, end, image=None) -> str:
+def table7_update_note(update: pd.DataFrame, start, update_end) -> str:
+    """
+    The note on the update's Table 7, every number computed from the table.
+
+    Inputs:
+        update (pd.DataFrame): the update's Table 7 next to the paper's
+        start: the first option date of both samples
+        update_end: UPDATE_END_DATE
+
+    Returns (str): one paragraph: the update's window, its xi and their gaps.
+    """
+    gaps = table7_gaps(update)
+    est = update.set_index(["side", "parameter"])["estimate"]
+    return (
+        f"Update: re-estimated on {month_year(start)} &ndash; {month_year(update_end)}, "
+        f"&xi; is {est[('left', 'xi')]:.3f} on the left and "
+        f"{est[('right', 'xi')]:.3f} on the right, {gaps[('left', 'xi')]:+.1f} and "
+        f"{gaps[('right', 'xi')]:+.1f} paper standard errors from the paper's "
+        "(README, Update)."
+    )
+
+
+def table7_page(
+    comparison, means, start, end, image=None, update=None, update_end=None
+) -> str:
+    notes = table7_notes(comparison, means, start, end)
+    if update is not None:
+        notes.insert(2, table7_update_note(update, start, update_end))
     return table_page(
         "Table 7: risk-neutral tail parameters",
-        table7_html(comparison),
-        table7_notes(comparison, means, start, end),
+        table7_html(comparison, update),
+        notes,
         image=image,
         image_label="Fit across strikes",
         image_caption="The fitted average tail measures across strikes: our fit, "
@@ -251,6 +303,8 @@ if __name__ == "__main__":
             load_q_tail_measures()["date"].min(),  # the first option date
             config("ESTIMATION_END_DATE"),
             image=OUTPUT_DIR / "table7_tail_fit.png",
+            update=pd.read_csv(TABLE7_UPDATE),
+            update_end=config("UPDATE_END_DATE"),
         ),
         encoding="utf-8",
     )

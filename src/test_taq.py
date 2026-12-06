@@ -19,10 +19,12 @@ from pull_taq import (
     END_DATE,
     SPY_START_DATE,
     bins_to_timestamp,
+    live_months,
     load_bars,
     month_query,
     taq_file_path,
     taq_months,
+    update_months,
 )
 from settings import config
 
@@ -52,6 +54,18 @@ def test_taq_months_covers_partial_first_and_last_month():
     assert months[0] == (2003, 9)
     assert months[-1] == (2004, 2)
     assert len(months) == 6
+
+
+def test_live_months_continue_the_update_through_the_live_spy_end():
+    """The live monitor's SPY check needs SPY after the update's end. Those months start
+    the month after the update's last one, so no month file belongs to both, and run
+    through LIVE_SPY_END_DATE's month."""
+    live, update = live_months(), update_months()
+    year, month = update[-1]
+    assert live[0] == ((year, month + 1) if month < 12 else (year + 1, 1))
+    end = pd.Timestamp(config("LIVE_SPY_END_DATE"))
+    assert live[-1] == (end.year, end.month)
+    assert not set(live) & set(update)
 
 
 def test_taq_file_path_is_hive_partitioned():
