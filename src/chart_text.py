@@ -1,4 +1,5 @@
-"""Helpers shared by the ChartBook chart pages (plot_figure1.py, plot_figure2.py).
+"""Helpers shared by the ChartBook chart pages (plot_figure1.py, plot_figure2.py,
+and the table pages of table_pages.py).
 
 The ChartBook site shows each chart in a frame of fixed height (500 px), and the
 "Full Screen Chart" link opens the same file in a whole window. So a chart page
@@ -124,6 +125,99 @@ def chart_page(fig: go.Figure, caption: str, image: Path | None = None) -> str:
 <div class="caption">
 {paragraphs}
 </div>
+</body>
+</html>
+"""
+
+
+def table_page(
+    title: str,
+    table_html: str,
+    notes: list[str],
+    image: Path | None = None,
+    image_label: str = "Figure",
+    image_caption: str = "",
+) -> str:
+    """
+    A standalone HTML page for a table exhibit: the table with its notes below and,
+    optionally, a figure one click away.
+
+    Sized for ChartBook's frame (500 px high, about 600 px wide): compact cells,
+    and row labels that wrap rather than push the numbers out of view.
+
+    Inputs:
+        title (str): the page title (plain text)
+        table_html (str): the <table> element (see table_pages.py)
+        notes (list[str]): one paragraph each; may contain <sup>, <sub> and <i> markup
+        image (Path | None): a figure (PNG), embedded in the page. If given, the page
+            opens on the table, with buttons for the table and the figure.
+        image_label (str): the figure's button
+        image_caption (str): one line under the figure
+
+    Returns (str): the page (works offline).
+    """
+    paragraphs = "\n".join(f"<p>{note}</p>" for note in notes)
+    table_view = f"""{table_html}
+<div class="notes">
+{paragraphs}
+</div>"""
+    if image is None:
+        views, script = table_view, ""
+    else:
+        data = base64.b64encode(Path(image).read_bytes()).decode("ascii")
+        views = f"""<div class="bar">
+  <button type="button" data-view="table" aria-pressed="true"
+          onclick="showView('table')">Table</button>
+  <button type="button" data-view="figure" aria-pressed="false"
+          onclick="showView('figure')">{html.escape(image_label)}</button>
+</div>
+<div class="view" id="view-table">
+{table_view}
+</div>
+<div class="view" id="view-figure" hidden>
+<figure>
+  <img src="data:image/png;base64,{data}" alt="{html.escape(image_caption or title)}">
+  <figcaption>{image_caption}</figcaption>
+</figure>
+</div>"""
+        script = TOGGLE_SCRIPT
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{html.escape(title)}</title>
+<style>
+  body {{ margin: 0; padding: 8px 16px 16px 16px; font-family: {FONT};
+         color: {TEXT_PRIMARY}; }}
+  .bar {{ height: {BAR_HEIGHT_PX}px; display: flex; align-items: center; gap: 6px; }}
+  .bar button {{ font: inherit; font-size: 13px; color: {TEXT_SECONDARY};
+                background: #ffffff; border: 1px solid {BORDER}; border-radius: 4px;
+                padding: 4px 10px; cursor: pointer; }}
+  .bar button[aria-pressed="true"] {{ color: {TEXT_PRIMARY}; border-color: {TEXT_SECONDARY};
+                                      font-weight: 600; }}
+  table {{ border-collapse: collapse; font-size: 13px;
+          font-variant-numeric: tabular-nums; }}
+  th, td {{ padding: 3px 8px; text-align: right; white-space: nowrap; }}
+  th {{ font-weight: 600; border-bottom: 1px solid {TEXT_SECONDARY}; }}
+  th.group {{ text-align: center; border-bottom: 1px solid {BORDER}; }}
+  td.label, th.label {{ text-align: left; white-space: normal; min-width: 7em; }}
+  tr.section td {{ padding-top: 8px; font-style: italic; color: {TEXT_SECONDARY};
+                  text-align: left; white-space: normal; }}
+  tr.paper td {{ color: {TEXT_SECONDARY}; }}
+  tr.ours td {{ font-weight: 600; }}
+  tr.rule td {{ border-bottom: 1px solid {BORDER}; }}
+  .notes {{ font-size: 13px; color: {TEXT_SECONDARY}; max-width: 900px;
+           margin-top: 10px; }}
+  .notes p {{ margin: 0 0 6px 0; line-height: 1.45; }}
+  figure {{ margin: 0; }}
+  figure img {{ display: block; max-width: 100%; max-height: calc(100vh - 90px);
+               object-fit: contain; }}
+  figcaption {{ font-size: 13px; color: {TEXT_SECONDARY}; margin-top: 4px; }}
+</style>
+{script}
+</head>
+<body>
+{views}
 </body>
 </html>
 """

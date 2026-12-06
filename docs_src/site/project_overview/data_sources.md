@@ -11,8 +11,8 @@ is required to rebuild them.
 
 | Dataset | Source | Frequency | Used for |
 |---------|--------|-----------|----------|
-| S&P 500 index options (`secid = 108105`), forward prices, zero-coupon curve | OptionMetrics IvyDB US, via [WRDS](https://wrds-www.wharton.upenn.edu/) (`pull_optionmetrics.py`) | Daily, Jan 1996 - Dec 2008 | The Q side: Figure 1, Tables 5 and 7, Figure 2 |
-| SPY trades, aggregated to 5-minute bars | WRDS Daily TAQ, millisecond tables (`pull_taq.py`) | 5-minute, Sep 2003 - Dec 2008 | The P side: realized measures, Figure 6, Figure 2's P part |
+| S&P 500 index options (`secid = 108105`), forward prices, zero-coupon curve | OptionMetrics IvyDB US, via [WRDS](https://wrds-www.wharton.upenn.edu/) (`pull_optionmetrics.py`) | Daily, Jan 1996 - Dec 2008 | The Q side: Figure 1, Table 7, Figure 2, Table 1's Q column |
+| SPY trades, aggregated to 5-minute bars | WRDS Daily TAQ, millisecond tables (`pull_taq.py`) | 5-minute, Sep 2003 - Dec 2008 | The P side: realized measures, Figure 6, Figure 2's P part, Table 1's P column |
 | SPY daily records (dividends) | CRSP daily stock file, via WRDS (`pull_crsp_spy.py`) | Daily | Overnight returns with dividends added back |
 | CBOE VIX | [FRED](https://fred.stlouisfed.org/series/VIXCLS) (`pull_fred.py`) | Daily | Validation of the option-implied volatility |
 
