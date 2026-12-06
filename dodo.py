@@ -304,7 +304,9 @@ def task_monitor_parameters():
             DATA_DIR / "p_tail_parameters.csv",
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
         ],
-        "targets": [MANUAL_DATA_DIR / "monitor_parameters.json"],
+        # No "targets": the JSON is tracked and is a file_dep of fill_history, and doit
+        # runs any task whose target another task needs, even one left out of the
+        # default tasks. Run it by name: `doit monitor_parameters`.
         "clean": [],
     }
 
