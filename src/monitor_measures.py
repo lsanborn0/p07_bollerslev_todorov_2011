@@ -41,6 +41,9 @@ Output ``_output/monitor_history.csv``: one row per session from LIVE_START_DATE
 with the Q measures, the expected CV, the P and Q parts of both tails, the index
 ``fi`` and its 22-day moving average ``fi_ma22`` (as in the paper's plots, footnote
 32), and the day's P measures (cv, rjv, ljv, r_on_sq) the VAR needs.
+``_output/monitor_p_daily.csv`` keeps those P measures for every session (the 45-day
+warm-up included) with ``cv_next``, so the nightly update (``update_monitor.py``)
+can continue the recursions without the old prices.
 """
 
 from pathlib import Path
@@ -62,6 +65,8 @@ from var_forecasts import expected_cv
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 HISTORY_PATH = OUTPUT_DIR / "monitor_history.csv"
 EXCLUDED_PATH = OUTPUT_DIR / "monitor_excluded_days.csv"
+P_DAILY_PATH = OUTPUT_DIR / "monitor_p_daily.csv"
+P_DAILY_COLUMNS = ["date", "cv", "rjv", "ljv", "r_on_sq", "cv_next"]
 MIN_QUOTES_PER_SIDE = 10  # valid out-of-the-money puts, and calls, on a usable day
 START_DATE = pd.Timestamp(config("LIVE_START_DATE"))
 
@@ -72,7 +77,7 @@ HISTORY_COLUMNS = [
 ]  # fmt: skip
 
 
-def p_daily_measures(bars, overnight, tod, alpha_bar):
+def p_daily_measures(bars, overnight, tod, alpha_bar, prior_cv=None):
     """Realized measures per day from front-contract 5-minute bars with fixed thresholds.
 
     The replication's ``build_p_panel`` with ``tod`` and ``alpha_bar`` given instead
@@ -84,13 +89,18 @@ def p_daily_measures(bars, overnight, tod, alpha_bar):
         overnight (pd.DataFrame): date, r_on, r_on_sq
         tod (np.ndarray): the 80 time-of-day factors
         alpha_bar (float): the truncation constant
+        prior_cv (float): ``cv_next`` of the session before the first one in ``bars``,
+            to continue an earlier run; None starts from ``alpha_bar``
 
-    Returns (pd.DataFrame): date, rv, cv, rjv, ljv, n_increments, early_close, r_on, r_on_sq.
+    Returns (pd.DataFrame): date, rv, cv, rjv, ljv, n_increments, early_close, r_on,
+    r_on_sq, and ``cv_next``: the day's CV scaled up for an early close, which sets
+    the next day's jump threshold (``realized_measures.jump_thresholds``).
     """
     inc = increments_long(bars.assign(n_trades=1))
     dates, r = increments_matrix(inc)
     n_increments = (~np.isnan(r)).sum(axis=1)
-    alpha, cv = jump_thresholds(r, tod, alpha_bar)
+    alpha, cv = jump_thresholds(r, tod, alpha_bar, prior_cv)
+    full_day_share = ((~np.isnan(r)) * tod).sum(axis=1) / tod.sum()
     r0 = np.nan_to_num(r)
     sq = r0**2
     daily = pd.DataFrame(
@@ -98,6 +108,7 @@ def p_daily_measures(bars, overnight, tod, alpha_bar):
             "date": pd.to_datetime(dates).astype("datetime64[ns]"),
             "rv": sq.sum(axis=1),
             "cv": cv,
+            "cv_next": cv / full_day_share,
             "rjv": np.where(r0 > alpha, sq, 0).sum(axis=1),
             "ljv": np.where(r0 < -alpha, sq, 0).sum(axis=1),
             "n_increments": n_increments,
@@ -206,6 +217,7 @@ if __name__ == "__main__":
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     history.to_csv(HISTORY_PATH, index=False)
     excluded.to_csv(EXCLUDED_PATH, index=False)
+    p_daily[P_DAILY_COLUMNS].to_csv(P_DAILY_PATH, index=False)
     print(
         f"Investor Fears Index on {len(history):,} sessions "
         f"({history['date'].min():%Y-%m-%d} to {history['date'].max():%Y-%m-%d}) "

@@ -39,8 +39,8 @@ far-from-the-money strikes (146 of the 3,294 calls and puts in the 2026-12-03
 definitions), and dropping those would lose real strikes.
 
 The exchange's settlement prices (``statistics``, ``stat_type == 3``) and the ES
-futures' own settlements are not pulled: the measures use the quotes, and the parity
-forward comes from the quotes. (If a later step needs settlements: each session's is
+futures' own settlements are not pulled: the measures use the closing quotes, and the
+forward is the futures' traded price at the close (``pull_databento_futures.py``). (If a later step needs settlements: each session's is
 published three times, the last after midnight UTC in the next day's query window,
 so key the rows by ``ts_ref``, the session, and keep the last by ``ts_event``.)
 

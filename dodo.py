@@ -338,7 +338,41 @@ def task_fill_history():
         "targets": [
             OUTPUT_DIR / "monitor_history.csv",
             OUTPUT_DIR / "monitor_excluded_days.csv",
+            OUTPUT_DIR / "monitor_p_daily.csv",
         ],
+        "clean": True,
+    }
+
+
+def task_update_monitor():
+    """Add the sessions since the last one to the monitor history (needs fill_history once)"""
+    return {
+        "actions": ["python ./src/update_monitor.py"],
+        "file_dep": ["./src/update_monitor.py", "./src/monitor_measures.py"],
+        "uptodate": [False],  # always asks Databento whether a new session is in
+        "verbosity": 2,
+    }
+
+
+def task_validate_monitor():
+    """Data-validation table and figure for the live monitor (needs fill_history)"""
+    databento_dir = DATA_DIR / "databento"
+    stem = OUTPUT_DIR / "monitor_checks"
+    return {
+        "actions": ["python ./src/validate_monitor.py"],
+        "task_dep": ["fill_history"],
+        "file_dep": [
+            "./src/validate_monitor.py",
+            "./src/monitor_tolerances.py",
+            "./src/monitor_measures.py",
+            OUTPUT_DIR / "monitor_history.csv",
+            OUTPUT_DIR / "monitor_excluded_days.csv",
+            databento_dir / "es_options_clean.parquet",
+            databento_dir / "es_futures_bars.parquet",
+            databento_dir / "es_futures_overnight.parquet",
+            MANUAL_DATA_DIR / "monitor_parameters.json",
+        ],
+        "targets": [stem.with_suffix(ext) for ext in (".csv", ".tex", ".png", ".pdf")],
         "clean": True,
     }
 
@@ -937,6 +971,7 @@ def task_build_chartbook_site():
     file_dep = [
         "./README.md",
         "./chartbook.toml",
+        "./docs_src/site/monitor.md",
         *notebook_scripts,
         # Charts registered in chartbook.toml
         OUTPUT_DIR / "figure6_time_of_day.html",

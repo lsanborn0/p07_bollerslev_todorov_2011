@@ -7,8 +7,7 @@ realized measures, the sign of the index, and the frozen parameters.
 Data validation checks the pulled data against independent facts and sources. These
 tests skip unless the pipeline has built the data (``doit fill_history``), and the
 comparison with the replication's SPY panel also needs the TAQ-based panel
-(``_data/p_panel_update/``). Their tolerances, below, were written before the
-E-mini realized measures were first compared with the SPY panel.
+(``_data/p_panel_update/``). Their tolerances are in ``monitor_tolerances.py``.
 """
 
 from pathlib import Path
@@ -26,6 +25,16 @@ from monitor_measures import (
     screen_days,
 )
 from monitor_parameters import PARAMETERS_PATH, load_monitor_parameters
+from monitor_tolerances import (
+    CV_RATIO_BOUNDS,
+    MAX_ABS_OVERNIGHT_RETURN,
+    MAX_PARITY_GAP,
+    MIN_CV_CORRELATION,
+    MIN_OVERLAP_DAYS,
+    MIN_OVERNIGHT_CORRELATION,
+    MIN_SHARE_WITHIN_PARITY_GAP,
+    ROLL_DAYS_BEFORE_EXPIRY,
+)
 from pull_databento_futures import (
     grid_prices,
     grid_times,
@@ -290,24 +299,6 @@ needs_spy = pytest.mark.skipif(
     reason="needs the TAQ-based update panel (`doit p_panel`) and `doit fill_history`",
 )
 
-# Tolerances for the checks below, written before the E-mini measures were first
-# compared with the SPY panel. SPY and the E-mini future track the same index over the
-# same hours, so their daily realized variance should move together almost
-# one-for-one; the allowance is for the different instruments, tick sizes, and the
-# time-of-day factor and truncation constant (SPY's, applied to the future).
-MIN_CV_CORRELATION = 0.90  # daily continuous variation, E-mini against SPY
-CV_RATIO_BOUNDS = (0.80, 1.25)  # mean E-mini CV over mean SPY CV
-MIN_OVERNIGHT_CORRELATION = 0.90  # daily overnight return, E-mini against SPY
-MIN_OVERLAP_DAYS = 60
-# The futures roll about a week before the third-Friday expiry, when volume moves to
-# the next contract; the roll date must fall this many calendar days before it.
-ROLL_DAYS_BEFORE_EXPIRY = (3, 14)
-# Put-call parity: where the options market is liquid, the forward implied by the quotes
-# must match the traded future at the close.
-MAX_PARITY_GAP = 0.0025  # relative gap between the parity forward and the future
-MIN_SHARE_WITHIN_PARITY_GAP = 0.90  # of the usable days
-MAX_ABS_OVERNIGHT_RETURN = 0.10  # a larger one is a data error, not a market move
-
 
 @needs_history
 def test_history_is_complete_and_the_left_tail_is_priced_above_the_right():
@@ -391,3 +382,44 @@ def test_emini_realized_measures_agree_with_the_spy_panel():
     )
     both = both.dropna(subset=["r_on_es", "r_on_spy"])
     assert both["r_on_es"].corr(both["r_on_spy"]) >= MIN_OVERNIGHT_CORRELATION
+
+
+def test_validation_table_reports_a_failed_check_as_not_met():
+    from validate_monitor import coverage_by_month, parity_gaps, validation_table
+
+    clean = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2025-09-02", "2025-09-03", "2025-09-04"]),
+            "forward": [100.0, 100.0, 100.0],
+            "parity_forward": [100.0, 101.0, 99.0],  # 0%, +1%, -1% gaps
+        }
+    )
+    usable = ["2025-09-02", "2025-09-03", "2025-09-04"]
+    parity = parity_gaps(clean, usable)
+    assert parity["gap"].round(4).tolist() == [0.0, 0.01, -0.01]
+    assert parity["usable"].all()
+
+    coverage = coverage_by_month("2025-09-02", "2025-09-04", usable, [])
+    overnight = pd.DataFrame(
+        {
+            "date": pd.to_datetime(usable),
+            "contract": ["ESU5"] * 3,
+            "r_on": [0.001, -0.002, 0.003],
+        }
+    )
+    table = validation_table(coverage, parity, None, pd.Series(dtype=float), overnight)
+    parity_row = table[table["Check"].str.startswith("Parity forward")].iloc[0]
+    assert parity_row["Met"] == "no"  # only 1 of 3 days is within the tolerance
+    assert table.loc[0, "Result"] == "3 of 3"
+
+
+def test_roll_timing_counts_days_before_the_old_contracts_expiry():
+    from validate_monitor import roll_timing
+
+    overnight = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2025-09-12", "2025-09-15"]),
+            "contract": ["ESU5", "ESZ5"],
+        }
+    )
+    assert roll_timing(overnight).tolist() == [4.0]  # Sep 15 to the Sep 19 expiry
