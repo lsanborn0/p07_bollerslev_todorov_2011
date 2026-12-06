@@ -1037,6 +1037,13 @@ notebook_tasks = {
             OUTPUT_DIR / "figure2_summary.csv",
             OUTPUT_DIR / "figure6_time_of_day.png",
             OUTPUT_DIR / "figure6_summary.csv",
+            DATA_DIR / "p_panel_update" / "tod_factor.parquet",
+            OUTPUT_DIR / "update_summary.csv",
+            OUTPUT_DIR / "figure1_update.png",
+            OUTPUT_DIR / "figure2_update.png",
+            OUTPUT_DIR / "figure6_update.png",
+            OUTPUT_DIR / "table7_update.csv",
+            OUTPUT_DIR / "table1_update.csv",
         ],
         "targets": [OUTPUT_DIR / "01_walkthrough.ipynb"],  # the .html is added below
     },

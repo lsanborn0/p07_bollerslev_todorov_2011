@@ -27,7 +27,8 @@
 # This notebook walks through our replication: the two data panels, the
 # option-implied tail measures (Figure 1), the tail estimates (Table 7), and
 # Figure 2, where we match the paper everywhere except one episode, fall 2008,
-# and show why. Every table, figure and computed statement below comes from the
+# and show why. Section 6 brings every exhibit up to August 2025 and asks
+# whether the results held up. Every table, figure and computed statement below comes from the
 # pipeline's outputs (`doit`); the paper's values are quoted for comparison.
 # Exhibit numbers follow the January 2011 working paper.
 
@@ -38,6 +39,7 @@ import pandas as pd
 from IPython.display import Image, Markdown, display
 
 from jump_risk_premia import load_jump_risk_premia, load_q_tail_parameters, q_ratio
+from plot_figure6 import PAPER_CURVE_PATH, figure6_data, figure6_summary
 from realized_measures import load_p_panel
 from risk_neutral_measures import load_risk_neutral_measures
 from settings import config
@@ -283,7 +285,104 @@ display(
 )
 
 # %% [markdown]
-# ## 6. Running and modifying this yourself
+# ## 6. The update: did the results hold up after 2008?
+#
+# `doit update` reruns the same code on the data after the paper: options and
+# SPY trades from January 2009 to `UPDATE_END_DATE` (August 2025, the last
+# OptionMetrics date on WRDS). Every step writes its own `*_update` files, so
+# nothing above changes. The tests of what "held up" means were committed
+# before any update exhibit was computed (`src/test_update_held_up.py`).
+#
+# **Figure 1.** The update is shaded; the dotted lines mark three stress
+# episodes after the paper.
+
+# %%
+show("figure1_update.png")
+upd = pd.read_csv(OUTPUT_DIR / "update_summary.csv", index_col="statistic")["value"]
+display(
+    Markdown(
+        f"Over **{int(upd['n_option_days']):,} option days**, puts 10% out of the money "
+        f"cost more than calls on **{100 * upd['share_lt_above_rt']:.0f}%** of days. "
+        f"LT<sup>Q</sup>'s highest day in each episode, over the update's 90th "
+        f"percentile: {upd['lt_peak_ratio_volatility_spike']:.1f}x (Feb 2018), "
+        f"{upd['lt_peak_ratio_covid_crash']:.1f}x (Mar 2020), "
+        f"{upd['lt_peak_ratio_carry_trade_unwind']:.1f}x (Aug 2024). The implied "
+        f"volatility still tracks the VIX (correlation {upd['vix_correlation']:.3f})."
+    )
+)
+
+# %% [markdown]
+# **Table 7, re-estimated through the update.** The left tail is still the
+# heavier one, but both tails are fatter than in the paper:
+
+# %%
+t7u = pd.read_csv(OUTPUT_DIR / "table7_update.csv")
+t7u.set_index(["side", "parameter"])[["paper", "replication", "update"]]
+
+# %% [markdown]
+# **Figure 2.** The solid line keeps the replication's parameters, so the update
+# is out of sample (the paper's convention); the dashed line re-estimates them
+# through the update.
+
+# %%
+show("figure2_update.png")
+display(
+    Markdown(
+        f"Mean ERP(k): **{100 * upd['mean_erp']:.1f}%** over the update, against "
+        f"{100 * upd['mean_erp_replication']:.1f}% in our replication sample "
+        f"(re-estimated parameters: {100 * upd['mean_erp_reestimated']:.1f}%); "
+        f"positive on {100 * upd['share_erp_positive']:.1f}% of days. VRP(k) is "
+        f"negative on {100 * upd['share_vrp_negative']:.0f}% of days. The P part is "
+        f"still tiny: {100 * upd['erp_p_to_q']:.2f}% of the Q part for ERP(k)."
+    )
+)
+
+# %% [markdown]
+# **Table 1.** Risk-neutral crash intensities against physical ones, at each
+# jump size:
+
+# %%
+t1u = pd.read_csv(OUTPUT_DIR / "table1_update.csv")
+display(t1u.set_index(["measure", "side", "move"])[["paper", "replication", "update"]])
+display(
+    Markdown(
+        f"In the update, falls of every size are at least "
+        f"**{upd['min_q_to_p_falls']:,.0f} times** as likely under Q as under P: "
+        "investors still price crashes far above their frequency."
+    )
+)
+
+# %% [markdown]
+# **Figure 6.** The time-of-day pattern, re-estimated on the update's SPY
+# trades, keeps its U shape:
+
+# %%
+show("figure6_update.png", width=720)
+f6u = figure6_summary(
+    figure6_data(load_p_panel(update=True).tod, pd.read_csv(PAPER_CURVE_PATH))
+)
+display(
+    Markdown(
+        f"Update: first increment {float(f6u['open_tod']):.2f}, midday low "
+        f"{float(f6u['midday_min']):.2f}, correlation with the paper's curve "
+        f"{float(f6u['correlation']):.2f}. The last two bars (16:10 and 16:15) are "
+        "near zero: since 2009 TAQ flags almost every trade after 16:05 as "
+        "out-of-hours, and we drop those (README deviation 29)."
+    )
+)
+
+# %% [markdown]
+# **Table 5** is a Monte Carlo of the paper's models: it uses no market data,
+# so new data cannot change it.
+#
+# **Verdict.** Mostly yes: the crash tail stays fatter than the melt-up tail,
+# crashes are priced far above their physical frequency, and the jump risk
+# premium stays positive and spikes in every episode after the paper. What
+# did not hold is the tail *shape* in Table 7: both ξ are higher through 2025
+# than in the paper.
+
+# %% [markdown]
+# ## 7. Running and modifying this yourself
 #
 # Everything above is rebuilt from WRDS by one command (see the README for the
 # setup: Python 3.12, `pip install -r requirements.txt`, and `WRDS_USERNAME` in
@@ -311,3 +410,6 @@ display(
 #   paper's own tail shapes the melt-up part cancels the crash part.
 # - The P part of the premia is tiny next to the Q part, as in the paper, so the
 #   premia are set by option prices.
+# - Through August 2025 the results mostly hold up: the jump risk premium stays
+#   positive and spikes in every stress episode, but the risk-neutral tails are
+#   fatter than the paper's Table 7.

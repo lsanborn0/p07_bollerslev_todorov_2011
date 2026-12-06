@@ -625,7 +625,7 @@ right against the paper's 0.079 (replication: 0.091).
 | Table 1 | Q from Table 7's update; P tails on Sep 2003 - Aug 2025 (xi 0.21 left, 0.25 right) | Yes. Q intensities of falls are at least 1,187 times the P ones at every size (test: 10x). Falls beyond 20%: 0.107 a year under Q (replication 0.092, paper 0.086) | `_output/table1_update.{csv,tex}`, `table1_jump_intensities_update.html` |
 | Figure 2 | ERP(k), VRP(k): parameters fixed at the replication's (out of sample after 2008, the paper's convention), and re-estimated through Aug 2025 | Yes. Fixed parameters: mean ERP(k) 6.8% (Oct 2003 - Dec 2008: 3.5%), median 4.1%, positive on 99.7% of days; mean VRP(k) -0.025, negative every day; peaks 4.7x, 6.6x and 2.9x the 90th percentile in the three events; the P part is 0.12% (ERP) and 0.07% (VRP) of the Q part. Re-estimated: mean ERP(k) 6.6% | `_output/figure2_update.{png,pdf,html}` |
 | Figure 6 | TOD re-estimated on Jan 2009 - Aug 2025 | Yes. U-shape within the replication's tolerances (first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80); the 16:10-16:15 bars are near zero (deviation 29) | `_output/figure6_update.{png,pdf,html}` |
-| Table 5 | Not updated: a Monte Carlo with no market data | - | - |
+| Table 5 | Not recomputed on new data: it simulates the paper's own models, with no market data | Unaffected. New data cannot change it, and rerun with the update's code its output is identical, so the tail estimators applied to 2009-2025 are the ones the Monte Carlo checked | `_output/table5.{csv,tex}` |
 
 The P panel's own update checks are in the next section ("Update data").
 
