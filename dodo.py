@@ -110,7 +110,7 @@ def task_pull():
     """Pull data from external sources"""
     from pull_databento import OPTIONS_PARQUET, SESSION_DIR
     from pull_optionmetrics import LIVE_FILES, option_file_path, option_years
-    from pull_taq import taq_file_path, taq_months, update_months
+    from pull_taq import live_months, taq_file_path, taq_months, update_months
 
     optionmetrics_dir = DATA_DIR / "optionmetrics"
     yield {
@@ -204,6 +204,14 @@ def task_pull():
         "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the paper's end date, through UPDATE_END_DATE",
         "actions": ["python ./src/settings.py", "python ./src/pull_taq.py update"],
         "targets": [taq_file_path(y, m) for y, m in update_months()],
+        "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "taq_spy_live",
+        "doc": "Pull SPY 5-minute bars from TAQ (WRDS) after the update, through LIVE_SPY_END_DATE (the live monitor's SPY check)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_taq.py live"],
+        "targets": [taq_file_path(y, m) for y, m in live_months()],
         "file_dep": ["./src/settings.py", "./src/pull_taq.py"],
         "clean": [],
     }
@@ -373,7 +381,7 @@ def task_validate_monitor():
             databento_dir / "es_options_clean.parquet",
             databento_dir / "es_futures_bars.parquet",
             databento_dir / "es_futures_overnight.parquet",
-            DATA_DIR / "p_panel_update" / "daily_realized.parquet",
+            DATA_DIR / "p_panel_live" / "daily_realized.parquet",  # the SPY comparison
             MANUAL_DATA_DIR / "monitor_parameters.json",
         ],
         "targets": [stem.with_suffix(ext) for ext in (".csv", ".tex", ".png", ".pdf")],
@@ -621,6 +629,22 @@ def task_clean_taq_update():
     }
 
 
+def task_clean_taq_live():
+    """Complete the SPY 5-minute grid for the months after the update (the live monitor's SPY check)"""
+    from pull_taq import live_months, taq_file_path
+
+    return {
+        "actions": ["python ./src/clean_taq.py live"],
+        "file_dep": [
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",
+            *[taq_file_path(y, m) for y, m in live_months()],
+        ],
+        "targets": [DATA_DIR / "taq" / "spy_bars_5min_live.parquet"],
+        "clean": True,
+    }
+
+
 def task_test_taq():
     """Run only the TAQ tests (unit tests, plus data tests when the bars are pulled)"""
     return {
@@ -669,6 +693,30 @@ def task_p_panel_update():
             DATA_DIR / "p_panel_update" / "increments.parquet",
             DATA_DIR / "p_panel_update" / "daily_realized.parquet",
             DATA_DIR / "p_panel_update" / "tod_factor.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_p_panel_live():
+    """Build the live monitor's SPY panel: the update P panel's method, through LIVE_SPY_END_DATE"""
+    return {
+        "actions": ["python ./src/realized_measures.py live"],
+        "file_dep": [
+            "./src/realized_measures.py",
+            "./src/clean_taq.py",
+            "./src/pull_taq.py",  # live_months, via clean_taq
+            "./src/pull_crsp_spy.py",
+            "./src/settings.py",  # END_DATE / LIVE_SPY_END_DATE
+            DATA_DIR / "taq" / "spy_bars_5min.parquet",  # the last replication day
+            DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
+            DATA_DIR / "taq" / "spy_bars_5min_live.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "p_panel_live" / "increments.parquet",
+            DATA_DIR / "p_panel_live" / "daily_realized.parquet",
+            DATA_DIR / "p_panel_live" / "tod_factor.parquet",
         ],
         "clean": True,
     }

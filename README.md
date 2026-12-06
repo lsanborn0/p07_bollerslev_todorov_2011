@@ -663,6 +663,7 @@ the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
 | Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,png,pdf}`, `p_tail_simulation_macros.tex` |
 | Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,png,pdf}`, `validation_bpq_macros.tex` |
 | Update bars and P panel, Jan 2009 - Aug 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
+| The live monitor's SPY panel: the update's, built to `LIVE_SPY_END_DATE` (2025-12-31), read only by the monitor's E-mini vs SPY check | `src/clean_taq.py live`, `src/realized_measures.py live` | `_data/taq/spy_bars_5min_live.parquet`, `_data/p_panel_live/` |
 
 Tolerances were fixed before each first run.
 

@@ -7,7 +7,7 @@ realized measures, the sign of the index, and the frozen parameters.
 Data validation checks the pulled data against independent facts and sources. These
 tests skip unless the pipeline has built the data (``doit fill_history``), and the
 comparison with the replication's SPY panel also needs the TAQ-based panel
-(``_data/p_panel_update/``). Their tolerances are in ``monitor_tolerances.py``.
+(``_data/p_panel_live/``, through LIVE_SPY_END_DATE). Their tolerances are in ``monitor_tolerances.py``.
 """
 
 from pathlib import Path
@@ -300,14 +300,14 @@ def test_history_from_synthetic_inputs_has_the_documented_columns():
 HISTORY = OUTPUT_DIR / "monitor_history.csv"
 BARS = DATA_DIR / "databento" / "es_futures_bars.parquet"
 OVERNIGHT = DATA_DIR / "databento" / "es_futures_overnight.parquet"
-SPY_PANEL = DATA_DIR / "p_panel_update" / "daily_realized.parquet"
+SPY_PANEL = DATA_DIR / "p_panel_live" / "daily_realized.parquet"
 needs_history = pytest.mark.skipif(
     not (HISTORY.exists() and OVERNIGHT.exists()),
     reason="run `doit fill_history` first (needs Databento)",
 )
 needs_spy = pytest.mark.skipif(
     not (SPY_PANEL.exists() and BARS.exists()),
-    reason="needs the TAQ-based update panel (`doit p_panel`) and `doit fill_history`",
+    reason="needs the live SPY panel (`doit p_panel_live`) and `doit fill_history`",
 )
 
 
@@ -422,6 +422,28 @@ def test_validation_table_reports_a_failed_check_as_not_met():
     parity_row = table[table["Check"].str.startswith("Parity forward")].iloc[0]
     assert parity_row["Met"] == "no"  # only 1 of 3 days is within the tolerance
     assert table.loc[0, "Result"] == "3 of 3"
+
+
+def test_validation_table_says_when_the_spy_overlap_is_too_short():
+    """A SPY panel that ends soon after the monitor starts must show up as a failed
+    check with its day count, not as a missing panel or a dropped row."""
+    from validate_monitor import coverage_by_month, parity_gaps, validation_table
+
+    days = pd.bdate_range("2025-08-01", periods=MIN_OVERLAP_DAYS - 1)
+    clean = pd.DataFrame({"date": days, "forward": 100.0, "parity_forward": 100.0})
+    parity = parity_gaps(clean, days)
+    coverage = coverage_by_month(days[0], days[-1], days, [])
+    overnight = pd.DataFrame({"date": days, "contract": "ESU5", "r_on": 0.001})
+    spy_both = pd.DataFrame(
+        {"date": days, "cv_es": 1.0, "cv_spy": 1.0, "r_on_es": 0.0, "r_on_spy": 0.0}
+    )
+    table = validation_table(
+        coverage, parity, spy_both, pd.Series(dtype=float), overnight
+    )
+    spy_rows = table[table["Check"].str.contains("SPY")]
+    assert len(spy_rows) == 1
+    assert spy_rows.iloc[0]["Met"] == "no"
+    assert f"{MIN_OVERLAP_DAYS - 1} days" in spy_rows.iloc[0]["Result"]
 
 
 def test_roll_timing_counts_days_before_the_old_contracts_expiry():

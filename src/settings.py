@@ -184,6 +184,11 @@ defaults["P_ESTIMATION_END_DATE"] = defaults["END_DATE"]
 defaults["LIVE_START_DATE"] = datetime.strptime("2025-08-01", "%Y-%m-%d")
 defaults["LIVE_END_DATE"] = datetime.strptime("2025-08-29", "%Y-%m-%d")
 defaults["LIVE_BACKFILL_END_DATE"] = datetime.strptime("2026-12-04", "%Y-%m-%d")
+# The monitor's E-mini vs SPY check needs SPY (TAQ, with CRSP dividends) past
+# UPDATE_END_DATE, so it gets its own panel, ``_data/p_panel_live/``: the update's
+# panel built through this date instead (TAQ and CRSP both reach it on WRDS). Only
+# the monitor's validation reads it; the update itself still ends at UPDATE_END_DATE.
+defaults["LIVE_SPY_END_DATE"] = datetime.strptime("2025-12-31", "%Y-%m-%d")
 
 
 ## File paths

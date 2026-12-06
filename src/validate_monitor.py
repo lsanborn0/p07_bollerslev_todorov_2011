@@ -57,7 +57,8 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 CHECKS_STEM = OUTPUT_DIR / "monitor_checks"
-SPY_PANEL = DATA_DIR / "p_panel_update" / "daily_realized.parquet"
+# The update P panel built through LIVE_SPY_END_DATE (the update itself ends earlier)
+SPY_PANEL = DATA_DIR / "p_panel_live" / "daily_realized.parquet"
 CV_UNITS = 1e4  # decimal squared returns -> percent squared
 
 # Usable and excluded days (blue and orange, the pair of the project's other
@@ -198,10 +199,17 @@ def validation_table(coverage, parity, spy_both, rolls, overnight):
             f">= {MIN_OVERNIGHT_CORRELATION}",
             yes(on_corr >= MIN_OVERNIGHT_CORRELATION),
         )
+    elif spy_both is not None:  # a panel that overlaps too few days fails the check
+        add(
+            "E-mini realized measures against the SPY panel",
+            f"only {len(spy_both)} days in both",
+            f"at least {MIN_OVERLAP_DAYS} days",
+            yes(False),
+        )
     else:
         add(
             "E-mini realized measures against the SPY panel",
-            "not available (needs the TAQ-based update panel)",
+            "not available (needs the live SPY panel, `doit p_panel_live`)",
         )
 
     lo, hi = ROLL_DAYS_BEFORE_EXPIRY

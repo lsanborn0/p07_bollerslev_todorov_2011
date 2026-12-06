@@ -44,7 +44,8 @@ Output: one parquet file per month, hive-partitioned,
 
 Run ``python pull_taq.py`` for the replication window (SPY_START_DATE to
 END_DATE) or ``python pull_taq.py update`` for the months after END_DATE up to
-UPDATE_END_DATE. A month whose file already exists is skipped, so an
+UPDATE_END_DATE. ``python pull_taq.py live`` pulls the months after that, through
+LIVE_SPY_END_DATE, for the live monitor's E-mini vs SPY check. A month whose file already exists is skipped, so an
 interrupted pull resumes where it stopped. To re-pull a month (for example
 after changing the query), delete its file.
 
@@ -66,6 +67,7 @@ WRDS_USERNAME = config("WRDS_USERNAME", default="")
 SPY_START_DATE = config("SPY_START_DATE")
 END_DATE = config("END_DATE")
 UPDATE_END_DATE = config("UPDATE_END_DATE")
+LIVE_SPY_END_DATE = config("LIVE_SPY_END_DATE")
 
 SYMBOL = "SPY"
 BAR_SECONDS = 300
@@ -94,6 +96,17 @@ def taq_months(start_date=SPY_START_DATE, end_date=END_DATE):
 def update_months():
     """Months after END_DATE, up to UPDATE_END_DATE (the post-paper update)."""
     return taq_months(pd.Timestamp(END_DATE) + pd.Timedelta(days=1), UPDATE_END_DATE)
+
+
+def live_months() -> list[tuple[int, int]]:
+    """
+    Months after the update's, through LIVE_SPY_END_DATE (the live monitor's SPY check).
+
+    Returns (list[tuple[int, int]]): (year, month) pairs, starting the month after
+        UPDATE_END_DATE's, so no month file is shared with the update.
+    """
+    first = pd.Timestamp(UPDATE_END_DATE) + pd.offsets.MonthBegin(1)
+    return taq_months(first, LIVE_SPY_END_DATE)
 
 
 def taq_file_path(year, month, data_dir=DATA_DIR):
@@ -192,6 +205,12 @@ if __name__ == "__main__":
     if "update" in sys.argv[1:]:
         months = update_months()
         window = (pd.Timestamp(END_DATE) + pd.Timedelta(days=1), UPDATE_END_DATE)
+    elif "live" in sys.argv[1:]:
+        months = live_months()
+        window = (
+            pd.Timestamp(UPDATE_END_DATE) + pd.Timedelta(days=1),
+            LIVE_SPY_END_DATE,
+        )
     else:
         months = taq_months()
         window = (SPY_START_DATE, END_DATE)
