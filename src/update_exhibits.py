@@ -84,9 +84,7 @@ def compare_samples(
         paper (tuple[str, str]): the paper's estimate and standard-error columns
         std_error (str): the standard-error column of both samples
 
-    Returns (pd.DataFrame): keys, paper, paper_std_error, replication,
-    replication_std_error, update, update_std_error, in the replication's row
-    order; raises ValueError if the two samples' rows differ.
+    Returns (pd.DataFrame): keys, then paper, replication, update and their standard errors; ValueError if rows differ.
     """
     rep_keys = set(map(tuple, replication[keys].to_numpy()))
     upd_keys = set(map(tuple, update[keys].to_numpy()))
@@ -169,8 +167,7 @@ def table7_update_latex(comparison: pd.DataFrame, replication: str, update: str)
 
 def table1_update_latex(comparison: pd.DataFrame, panel_titles: dict[str, str]) -> str:
     """
-    LaTeX tabular of Table 1: a panel per measure (Q, P), each with the paper's,
-    the replication's and the update's intensity (standard error).
+    LaTeX tabular of Table 1: per measure (Q, P), the paper's, replication's and update's intensities.
 
     Inputs:
         comparison (pd.DataFrame): compare_samples output of the two Table 1 files
@@ -229,8 +226,7 @@ def axis_limits(
 
 def label_events(axes: list[plt.Axes]) -> None:
     """
-    Mark the market events after the paper: a dotted line on every panel, the
-    names above the first.
+    Mark the events after the paper: a dotted line on every panel, names above the first.
 
     Inputs:
         axes (list[plt.Axes]): the panels, top first
@@ -260,8 +256,7 @@ def plot_figure1_update(
         measures (pd.DataFrame): daily date, RT, LT, QV over both samples
         update_start (pd.Timestamp): the update's first day
 
-    Returns (plt.Figure): three stacked panels in annualized percent, on the
-    paper's axes widened to fit the data.
+    Returns (plt.Figure): three stacked panels in annualized percent, the paper's axes widened to fit.
     """
     series = [
         ("$RT^Q(k)$, $k = 1.1$", 100 * measures["RT"], (0, 60)),
@@ -300,8 +295,7 @@ def plot_figure2_update(
         reestimated (pd.DataFrame): premia with the parameters re-estimated through the update
         update_start (pd.Timestamp): the update's first day
 
-    Returns (plt.Figure): two stacked panels, ERP(k) in annualized percent and
-    VRP(k), on the paper's axes widened to fit the data.
+    Returns (plt.Figure): ERP(k) (annualized percent) over VRP(k), the paper's axes widened to fit.
     """
     end = reestimated["date"].max()
     panels = [
@@ -347,12 +341,12 @@ def figure6_update_data(
         update (pd.DataFrame): our TOD on the update, same format
         paper (pd.DataFrame): the digitized paper curve (bar, tod_paper)
 
-    Returns (pd.DataFrame): bar, time_et, time_cst, tod, tod_update, tod_paper.
+    Returns (pd.DataFrame): bar, time_et, time_cst, tod, tod_update (NaN where missing), tod_paper.
     """
     out = replication.merge(
         update[["bar", "time_et", "tod"]].rename(columns={"tod": "tod_update"}),
         on=["bar", "time_et"],
-        how="inner",
+        how="left",
         validate="one_to_one",
     )
     return out.merge(paper[["bar", "tod_paper"]], on="bar", how="left")
@@ -528,8 +522,7 @@ def figure6_update_html(
 
 def event_slug(name: str) -> str:
     """
-    A key for an event, letters only (it names LaTeX macros):
-    "Mar 2020 (COVID crash)" -> "covid_crash".
+    A letters-only key for an event, for macro names: "Mar 2020 (COVID crash)" -> "covid_crash".
 
     Inputs:
         name (str): the event's name in EVENT_WINDOWS
@@ -547,12 +540,12 @@ def update_summary(measures: pd.DataFrame, premia: pd.DataFrame) -> pd.Series:
         measures (pd.DataFrame): the update's daily date, RT, LT
         premia (pd.DataFrame): the update's premia with fixed parameters (erp, vrp and parts)
 
-    Returns (pd.Series): n_option_days; share_lt_above_rt; lt_peak_ratio_<event>
-    and erp_peak_ratio_<event> (the highest daily value in the event's window over
-    the 90th percentile of the update); mean_erp, median_erp, share_erp_positive,
-    mean_vrp, share_vrp_negative; erp_p_to_q, vrp_p_to_q (mean size of the P
-    part over the Q part).
+    Returns (pd.Series): the statistics by name (see the comments below).
     """
+    # n_option_days, share_lt_above_rt; lt_peak_ratio_<event> and erp_peak_ratio_<event>:
+    # the highest day in the event's window over the update's 90th percentile;
+    # mean_erp, median_erp, share_erp_positive, mean_vrp, share_vrp_negative;
+    # erp_p_to_q, vrp_p_to_q: mean size of the P part over the Q part.
     out = {
         "n_option_days": len(measures),
         "share_lt_above_rt": float((measures["LT"] > measures["RT"]).mean()),

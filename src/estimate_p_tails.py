@@ -396,7 +396,9 @@ def estimate_p_tails_for(
     """
     from realized_measures import load_full_p_panel, load_p_panel
 
-    panel = load_p_panel(data_dir) if sample == REPLICATION else load_full_p_panel(data_dir)
+    panel = (
+        load_p_panel(data_dir) if sample == REPLICATION else load_full_p_panel(data_dir)
+    )
     return estimate_p_tail_parameters(
         panel.daily,
         panel.increments,
@@ -413,8 +415,18 @@ def params_dict(estimates):
     )
 
 
-def load_p_tail_parameters(data_dir=DATA_DIR, sample=REPLICATION):
-    """Our P tail estimates (sigma in decimal units) as {(side, parameter): estimate}."""
+def load_p_tail_parameters(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> dict[tuple[str, str], float]:
+    """
+    Our P tail estimates (sigma in decimal units), by side and parameter.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (dict[tuple[str, str], float]): {(side, parameter): estimate}.
+    """
     t = pd.read_csv(sample.path(data_dir, "p_tail_parameters", "csv"))
     return dict(zip(zip(t["side"], t["parameter"]), t["estimate"]))
 

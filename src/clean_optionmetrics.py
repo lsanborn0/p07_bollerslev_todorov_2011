@@ -40,7 +40,7 @@ from pull_optionmetrics import (
     load_spx_options,
     load_zero_curve,
 )
-from samples import REPLICATION, sample_from_argv
+from samples import REPLICATION, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -183,8 +183,18 @@ def clean_spx_options(options, forwards, zero_curve):
     return df.reset_index(drop=True), counts
 
 
-def load_clean_options(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's cleaned nearest-maturity OTM SPX option panel."""
+def load_clean_options(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's cleaned nearest-maturity OTM SPX option panel.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per kept option quote.
+    """
     return pd.read_parquet(sample.path(data_dir, "spx_options_clean", "parquet"))
 
 

@@ -293,7 +293,9 @@ path = "./_data/jump_risk_premia_update_reestimated.parquet"
 docs = """
 The robustness line of Figure 2's update: Q tails from Table 7's update (Jan 1996
 - `UPDATE_END_DATE`), P tails from Sep 2003 - `UPDATE_END_DATE`, and the VAR
-re-estimated on the joined P panels. Options-only before the P panel starts.
+re-estimated on the joined P panels. `erp` and `vrp` start with the P panel (Oct
+2003); `erp_options_only` and `vrp_options_only` (P part set to zero) cover the
+whole span from 1996.
 """
 
 [dataframes.p_daily_realized_update]

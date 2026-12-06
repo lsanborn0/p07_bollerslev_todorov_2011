@@ -78,6 +78,7 @@ OPTION_COLUMNS = [
     "suffix",
 ]
 
+
 def option_years(start_date=START_DATE, end_date=END_DATE):
     """Return the calendar years of OptionMetrics data to pull.
 
@@ -108,8 +109,19 @@ def options_dir(data_dir: Path = DATA_DIR, sample: Sample = REPLICATION) -> Path
     return Path(data_dir) / f"optionmetrics{sample.suffix}"
 
 
-def option_file_path(year, data_dir=DATA_DIR, sample=REPLICATION):
-    """Path of the cached parquet file holding one year of SPX options."""
+def option_file_path(
+    year: int, data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> Path:
+    """
+    Path of the cached parquet file holding one year of SPX options.
+
+    Inputs:
+        year (int): the year
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (Path): the year's parquet file.
+    """
     return options_dir(data_dir, sample) / f"spx_options_{year}.parquet"
 
 
@@ -236,10 +248,22 @@ def pull_zero_curve(
 
 
 def load_spx_options(
-    data_dir=DATA_DIR, start_date=None, end_date=None, sample=REPLICATION
-):
-    """Load a sample's cached SPX option quotes for all years in [start_date, end_date]
-    (by default the sample's own years)."""
+    data_dir: Path = DATA_DIR,
+    start_date: pd.Timestamp | None = None,
+    end_date: pd.Timestamp | None = None,
+    sample: Sample = REPLICATION,
+) -> pd.DataFrame:
+    """
+    Load a sample's cached SPX option quotes for every year in [start_date, end_date].
+
+    Inputs:
+        data_dir (Path): the data folder
+        start_date (pd.Timestamp | None): first date; None for the sample's start
+        end_date (pd.Timestamp | None): last date; None for the sample's end
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): the quotes of those years, one row per option and day.
+    """
     start_date = sample.data_start if start_date is None else start_date
     end_date = sample.data_end if end_date is None else end_date
     frames = [
@@ -249,18 +273,48 @@ def load_spx_options(
     return pd.concat(frames, ignore_index=True)
 
 
-def load_spx_index(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's cached daily SPX index level and dividend yield."""
+def load_spx_index(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's cached daily SPX index level and dividend yield.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per day.
+    """
     return pd.read_parquet(options_dir(data_dir, sample) / "spx_index.parquet")
 
 
-def load_spx_forward_prices(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's cached OptionMetrics SPX forward prices."""
+def load_spx_forward_prices(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's cached OptionMetrics SPX forward prices.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per day and expiration.
+    """
     return pd.read_parquet(options_dir(data_dir, sample) / "spx_forward_prices.parquet")
 
 
-def load_zero_curve(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's cached OptionMetrics zero-coupon curve."""
+def load_zero_curve(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's cached OptionMetrics zero-coupon curve.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per day and maturity.
+    """
     return pd.read_parquet(options_dir(data_dir, sample) / "zero_curve.parquet")
 
 

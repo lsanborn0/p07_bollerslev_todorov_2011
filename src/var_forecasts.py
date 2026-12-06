@@ -179,8 +179,7 @@ def fixed_and_reestimated_var(daily: pd.DataFrame) -> tuple[dict, dict]:
     Inputs:
         daily (pd.DataFrame): a P panel's daily table (the joined panels for the update)
 
-    Returns (tuple[dict, dict]): estimate_var output on REPLICATION's P window,
-    then on UPDATE's.
+    Returns (tuple[dict, dict]): estimate_var output on REPLICATION's P window, then on UPDATE's.
     """
     fixed = estimate_var(
         daily, REPLICATION.p_estimation_start, REPLICATION.p_estimation_end
@@ -191,8 +190,18 @@ def fixed_and_reestimated_var(daily: pd.DataFrame) -> tuple[dict, dict]:
     return fixed, reestimated
 
 
-def load_expected_cv(data_dir=DATA_DIR, stem="expected_cv"):
-    """Load saved CV forecasts: expected_cv, expected_cv_update or expected_cv_update_reestimated."""
+def load_expected_cv(
+    data_dir: Path = DATA_DIR, stem: str = "expected_cv"
+) -> pd.DataFrame:
+    """
+    Load saved CV forecasts.
+
+    Inputs:
+        data_dir (Path): the data folder
+        stem (str): expected_cv, expected_cv_update or expected_cv_update_reestimated
+
+    Returns (pd.DataFrame): the daily forecasts of continuous variation.
+    """
     return pd.read_parquet(Path(data_dir) / f"{stem}.parquet")
 
 
@@ -203,8 +212,7 @@ def write_update_forecasts(data_dir: Path = DATA_DIR) -> None:
     Inputs:
         data_dir (Path): the data folder
 
-    Returns (None): writes expected_cv_update.parquet and
-    expected_cv_update_reestimated.parquet.
+    Returns (None): writes expected_cv_update.parquet and expected_cv_update_reestimated.parquet.
     """
     from realized_measures import load_full_p_panel
     from risk_neutral_measures import (

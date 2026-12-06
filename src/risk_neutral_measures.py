@@ -44,7 +44,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from clean_optionmetrics import load_clean_options
-from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
+from samples import REPLICATION, UPDATE, Sample, join_samples, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -217,8 +217,18 @@ def daily_measures(clean):
     return pd.DataFrame(rows)
 
 
-def load_risk_neutral_measures(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's daily RT^Q, LT^Q, and QV^Q series."""
+def load_risk_neutral_measures(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's daily RT^Q, LT^Q, and QV^Q series.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per trading day.
+    """
     return pd.read_parquet(sample.path(data_dir, "risk_neutral_measures", "parquet"))
 
 

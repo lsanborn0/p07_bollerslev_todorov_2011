@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from estimate_p_tails import TRUNCATION_MOVE, truncation_level
-from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
+from samples import REPLICATION, UPDATE, Sample, join_samples, sample_from_argv
 from settings import config
 from tail_integrals import call_tail_integral, put_tail_integral, tail_integral
 
@@ -168,8 +168,18 @@ def load_jump_risk_premia(data_dir=DATA_DIR):
     return pd.read_parquet(Path(data_dir) / "jump_risk_premia.parquet")
 
 
-def load_q_tail_parameters(output_dir=OUTPUT_DIR, sample=REPLICATION):
-    """Our Table 7 estimates (a sample's) as {(side, parameter): estimate}."""
+def load_q_tail_parameters(
+    output_dir: Path = OUTPUT_DIR, sample: Sample = REPLICATION
+) -> dict[tuple[str, str], float]:
+    """
+    A sample's Table 7 estimates, by side and parameter.
+
+    Inputs:
+        output_dir (Path): the output folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (dict[tuple[str, str], float]): {(side, parameter): estimate}.
+    """
     t = pd.read_csv(sample.path(output_dir, "table7_q_tail_parameters", "csv"))
     return dict(zip(zip(t["side"], t["parameter"]), t["estimate"]))
 
@@ -178,15 +188,13 @@ def full_span_baseline(
     data_dir: Path = DATA_DIR, output_dir: Path = OUTPUT_DIR
 ) -> pd.DataFrame:
     """
-    The premia from January 1996 through UPDATE_END_DATE with the replication's
-    parameters held fixed (Q: Table 7; P: the P tails and VAR of Sep 2003 - Dec 2008).
+    The premia, Jan 1996 - UPDATE_END_DATE, with the replication's parameters held fixed.
 
     Inputs:
         data_dir (Path): the data folder
         output_dir (Path): the output folder (Table 7's estimates)
 
-    Returns (pd.DataFrame): jump_risk_premia output over both samples; the
-    22-day averages run across the seam.
+    Returns (pd.DataFrame): jump_risk_premia output over both samples, 22-day averages across the seam.
     """
     from estimate_p_tails import load_p_tail_parameters
     from risk_neutral_measures import load_full_risk_neutral_measures
@@ -213,9 +221,7 @@ def update_premia(
         data_dir (Path): the data folder
         output_dir (Path): the output folder (Table 7's estimates)
 
-    Returns (tuple[pd.DataFrame, pd.DataFrame]): the baseline's rows from the
-    update's first day (fixed parameters), and the premia over January 1996 -
-    UPDATE_END_DATE with every parameter re-estimated through UPDATE_END_DATE.
+    Returns (tuple[pd.DataFrame, pd.DataFrame]): the fixed baseline from the update's start; the re-estimated premia from 1996.
     """
     from estimate_p_tails import load_p_tail_parameters
     from risk_neutral_measures import load_full_risk_neutral_measures

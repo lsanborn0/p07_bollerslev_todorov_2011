@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 import pandas_datareader.data as web
 
-from samples import REPLICATION, sample_from_argv
+from samples import REPLICATION, Sample, sample_from_argv
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -28,8 +28,16 @@ def pull_vix(start_date=START_DATE, end_date=END_DATE):
     return df.dropna()
 
 
-def load_vix(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's cached VIX series."""
+def load_vix(data_dir: Path = DATA_DIR, sample: Sample = REPLICATION) -> pd.DataFrame:
+    """
+    Load a sample's cached VIX series.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): the daily VIX close from FRED.
+    """
     return pd.read_parquet(sample.path(data_dir, "fred_vix", "parquet"))
 
 

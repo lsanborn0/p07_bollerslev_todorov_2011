@@ -36,7 +36,7 @@ from risk_neutral_measures import (
     implied_vol_from_forward_price,
     interpolate_iv,
 )
-from samples import REPLICATION, UPDATE, join_samples, sample_from_argv
+from samples import REPLICATION, UPDATE, Sample, join_samples, sample_from_argv
 from settings import config
 from tail_integrals import LEFT_MONEYNESS, RIGHT_MONEYNESS
 
@@ -132,8 +132,18 @@ def daily_q_tail_measures(clean):
     return pd.DataFrame(rows)
 
 
-def load_q_tail_measures(data_dir=DATA_DIR, sample=REPLICATION):
-    """Load a sample's daily tail measures at the six Table 7 moneyness levels (tidy format)."""
+def load_q_tail_measures(
+    data_dir: Path = DATA_DIR, sample: Sample = REPLICATION
+) -> pd.DataFrame:
+    """
+    Load a sample's daily tail measures at the six Table 7 moneyness levels.
+
+    Inputs:
+        data_dir (Path): the data folder
+        sample (Sample): REPLICATION or UPDATE
+
+    Returns (pd.DataFrame): one row per day and moneyness level (tidy format).
+    """
     return pd.read_parquet(sample.path(data_dir, "q_tail_measures", "parquet"))
 
 

@@ -101,8 +101,7 @@ def join_samples(replication: pd.DataFrame, update: pd.DataFrame) -> pd.DataFram
         replication (pd.DataFrame): the replication's rows, with a ``date`` column
         update (pd.DataFrame): the update's rows, with the same columns
 
-    Returns (pd.DataFrame): both, sorted by date, with a fresh index; raises
-    ValueError if a date is in both.
+    Returns (pd.DataFrame): both, sorted by date, fresh index; ValueError if a date is in both.
     """
     overlap = set(replication["date"]) & set(update["date"])
     if overlap:
