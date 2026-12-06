@@ -90,6 +90,12 @@ first if you don't have them yet:
 ```bash
 doit figure2
 ```
+The report, `reports/report.pdf`: every table and figure the pipeline makes,
+with captions whose numbers are LaTeX macros written by the scripts (needs
+LaTeX; builds whatever exhibits it reads first):
+```bash
+doit compile_latex_docs
+```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
 `UPDATE_END_DATE` (Aug 29, 2025: about 17 years of SPY bars, one WRDS query per month), and
 BPQ's realized measures (a public download): the P sensitivity figures need the
