@@ -1200,7 +1200,11 @@ def task_update():
             "./src/risk_neutral_measures.py",
             "./src/pull_fred.py",
             "./src/realized_measures.py",
+            "./src/clean_taq.py",  # session_closes, for the TAQ vs CRSP check
+            "./src/pull_crsp_spy.py",
             MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+            DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
             DATA_DIR / "risk_neutral_measures.parquet",
             update_path("risk_neutral_measures", "parquet"),
             update_path("fred_vix", "parquet"),

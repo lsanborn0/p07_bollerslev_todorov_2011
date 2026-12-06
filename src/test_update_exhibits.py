@@ -22,6 +22,7 @@ from update_exhibits import (
     plot_figure1_update,
     plot_figure2_update,
     plot_figure6_update,
+    spy_data_checks,
     table1_update_latex,
     table7_update_latex,
     update_summary,
@@ -383,3 +384,41 @@ def test_macros_are_latex_commands() -> None:
     assert r"\newcommand{\UpdateQToP}{1,187}" in tex  # no exponent in the report
     assert r"\newcommand{\UpdateShareLtAboveRt}{0.999}" in tex
     assert r"\newcommand{\UpdateNOptionDays}{4,191}" in tex
+
+
+def test_spy_data_checks_measure_what_the_update_data_tests_check() -> None:
+    """The README quotes these values next to test_p_update.py's thresholds: the
+    largest 5-minute move, TAQ's close against CRSP's (CRSP's price taken absolute,
+    since a negative price there marks a bid-ask average), and the anchor day's
+    realized variance over the median day's."""
+    days = pd.to_datetime(["2025-04-07", "2025-04-08", "2025-04-09"])
+    moves = [1.02, 1.001, 1.002]  # one move up and back at 10:00 each day
+    frames = []
+    for day, move in zip(days, moves):
+        stamps = pd.date_range(day + pd.Timedelta("9h35min"), periods=81, freq="5min")
+        close = np.full(81, 100.0)
+        close[5] = 100.0 * move
+        frames.append(
+            pd.DataFrame({"date": day, "timestamp": stamps, "close": close, "n_trades": 1})
+        )
+    clean = pd.concat(frames, ignore_index=True)
+    gaps = np.array([0.001, -0.002, 0.0005])
+    crsp = pd.DataFrame({"date": days, "prc": 100.0 * (1 + gaps) * [1, -1, 1]})
+
+    checks = spy_data_checks(clean, crsp, anchor_day="2025-04-07")
+
+    assert checks["max_five_minute_move"] == pytest.approx(np.log(1.02))
+    taq_gaps = np.abs(1 / (1 + gaps) - 1)
+    assert checks["taq_crsp_median_gap"] == pytest.approx(np.median(taq_gaps))
+    assert checks["taq_crsp_max_gap"] == pytest.approx(taq_gaps.max())
+    assert checks["anchor_rv_multiple"] == pytest.approx(
+        (np.log(1.02) / np.log(1.002)) ** 2
+    )
+
+
+def test_the_readme_quotes_the_same_spike_day_the_update_tests_check() -> None:
+    """update_summary.csv's anchor_rv_multiple is read on test_p_update.py's day."""
+    from test_p_update import ANCHOR_DAY
+    from update_exhibits import RV_ANCHOR_DAY
+
+    assert RV_ANCHOR_DAY == ANCHOR_DAY

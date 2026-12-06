@@ -19,7 +19,8 @@ paper version linked from the course site.
 - **A Databento API key** (for the live Investor Fears monitor; free under the
   course's CME Globex subscription, every query is checked to cost $0.00 before
   it is downloaded). Create one at [databento.com](https://databento.com)
-  under Account > API keys. Only the monitor's tasks need it.
+  under Account > API keys. Only the monitor's tasks need it, but plain `doit`
+  runs them, so set it before your first `doit`.
 - **LaTeX** (only for compiling the report): TeX Live
   ([windows](https://tug.org/texlive/windows.html#install)) or
   [MacTeX](https://tug.org/mactex/mactex-download.html).
@@ -699,9 +700,9 @@ Tolerances were fixed before each first run.
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
 - **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
-  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; no 5-minute move exceeds
-  8%; TAQ's close is within 0.1% (median) and 2% (max) of CRSP's; realized
-  variance on 2020-03-16 is more than 5 times the median day; and Figure 6's
+  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
+  3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's
+  (< 0.1%, < 2%); realized variance on 2020-03-16 is 85 times the median day (> 5); and Figure 6's
   shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
   first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 

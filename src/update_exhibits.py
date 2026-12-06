@@ -12,7 +12,8 @@ next to the paper and the replication.
 - Figure 6: the time-of-day factor, the paper's, ours on the replication and
   ours re-estimated on the update.
 - update_summary.csv and update_macros.tex: the numbers the README and the
-  report quote for "did the paper's results hold up?".
+  report quote for "did the paper's results hold up?", and the values the update
+  bars' data tests (test_p_update.py) check.
 
 Run ``python update_exhibits.py`` (``doit update``) after the update is built.
 """
@@ -63,6 +64,9 @@ EVENTS = {
     "Mar 2020": pd.Timestamp("2020-03-16"),
     "Aug 2024": pd.Timestamp("2024-08-05"),
 }
+# The day the update bars' realized-variance check reads (test_p_update.py's
+# ANCHOR_DAY; a test keeps the two equal).
+RV_ANCHOR_DAY = "2020-03-16"
 
 
 def compare_samples(
@@ -573,6 +577,53 @@ def update_summary(measures: pd.DataFrame, premia: pd.DataFrame) -> pd.Series:
     return pd.Series(out)
 
 
+def five_minute_returns(clean: pd.DataFrame) -> pd.Series:
+    """
+    Log 5-minute returns within each day of a clean bar grid.
+
+    Inputs:
+        clean (pd.DataFrame): clean bars (date, timestamp, close, n_trades)
+
+    Returns (pd.Series): returns indexed by (date, position), first bar of each day dropped.
+    """
+    return clean.groupby("date")["close"].apply(lambda p: np.log(p).diff().dropna())
+
+
+def spy_data_checks(
+    clean: pd.DataFrame, crsp: pd.DataFrame, anchor_day: str = RV_ANCHOR_DAY
+) -> pd.Series:
+    """
+    What the update bars' data tests check: bad prints, TAQ against CRSP, a known spike.
+
+    Inputs:
+        clean (pd.DataFrame): clean update bars (date, timestamp, close, n_trades)
+        crsp (pd.DataFrame): CRSP's daily SPY records (date, prc; a negative prc is
+            a bid-ask average, so its absolute value is the price)
+        anchor_day (str): the day whose realized variance is compared with the median
+
+    Returns (pd.Series): max_five_minute_move (absolute log return),
+        taq_crsp_median_gap and taq_crsp_max_gap (TAQ's price at the NYSE close
+        against CRSP's, absolute share), anchor_rv_multiple (the anchor day's
+        realized variance over the median day's).
+    """
+    from clean_taq import session_closes
+
+    r = five_minute_returns(clean)
+    rv = r.groupby(level=0).apply(lambda x: (x**2).sum())
+    closes = session_closes(pd.DatetimeIndex(clean["date"].unique()))
+    at_close = clean[clean["timestamp"].isin(closes.values)].set_index("date")["close"]
+    crsp_close = crsp.set_index("date")["prc"].abs()
+    gap = (at_close / crsp_close.reindex(at_close.index) - 1).abs().dropna()
+    return pd.Series(
+        {
+            "max_five_minute_move": r.abs().max(),
+            "taq_crsp_median_gap": gap.median(),
+            "taq_crsp_max_gap": gap.max(),
+            "anchor_rv_multiple": rv.loc[anchor_day] / rv.median(),
+        }
+    )
+
+
 def latex_macros(summary: pd.Series) -> str:
     """
     One LaTeX command per statistic, \\Update<Name>, for the report.
@@ -640,6 +691,7 @@ def build_update_exhibits(
     Returns (pd.Series): the summary written to update_summary.csv.
     """
     from jump_risk_premia import load_jump_risk_premia
+    from pull_crsp_spy import load_crsp_spy
     from pull_fred import load_vix
     from realized_measures import load_p_panel
     from risk_neutral_measures import (
@@ -749,6 +801,10 @@ def build_update_exhibits(
                     ].mean(),
                     "mean_erp_replication": rep_premia["erp"].mean(),
                 }
+            ),
+            spy_data_checks(
+                pd.read_parquet(Path(data_dir) / "taq" / "spy_bars_5min_update.parquet"),
+                load_crsp_spy(data_dir),
             ),
         ]
     )

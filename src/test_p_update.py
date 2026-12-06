@@ -46,18 +46,6 @@ ANCHOR_DAY = "2020-03-16"
 ANCHOR_RV_MULTIPLE = 5
 
 
-def five_minute_returns(clean: pd.DataFrame) -> pd.Series:
-    """
-    Log 5-minute returns within each day of a clean bar grid.
-
-    Inputs:
-        clean (pd.DataFrame): clean bars (date, timestamp, close, n_trades)
-
-    Returns (pd.Series): returns indexed by (date, position), first bar of each day dropped.
-    """
-    return clean.groupby("date")["close"].apply(lambda p: np.log(p).diff().dropna())
-
-
 @pytest.fixture(scope="module")
 def raw_bars() -> pd.DataFrame:
     """
@@ -149,6 +137,22 @@ def test_update_grid_has_full_and_early_close_bar_counts(clean: pd.DataFrame) ->
     assert counts.max() == FULL_DAY_BARS
 
 
+def spy_checks(clean: pd.DataFrame, anchor_day: str = ANCHOR_DAY) -> pd.Series:
+    """
+    The values the checks below test, as update_exhibits writes them for the README.
+
+    Inputs:
+        clean (pd.DataFrame): the cleaned update bars
+        anchor_day (str): the day of the realized-variance check
+
+    Returns (pd.Series): see update_exhibits.spy_data_checks.
+    """
+    from pull_crsp_spy import load_crsp_spy
+    from update_exhibits import spy_data_checks
+
+    return spy_data_checks(clean, load_crsp_spy(), anchor_day)
+
+
 def test_no_bad_prints_in_the_update(clean: pd.DataFrame) -> None:
     """
     No 5-minute move reaches MAX_ABS_5MIN_RETURN.
@@ -158,7 +162,7 @@ def test_no_bad_prints_in_the_update(clean: pd.DataFrame) -> None:
 
     Returns (None): asserts; fails the test otherwise.
     """
-    assert five_minute_returns(clean).abs().max() < MAX_ABS_5MIN_RETURN
+    assert spy_checks(clean)["max_five_minute_move"] < MAX_ABS_5MIN_RETURN
 
 
 def test_taq_close_matches_crsp_closing_price(clean: pd.DataFrame) -> None:
@@ -175,13 +179,13 @@ def test_taq_close_matches_crsp_closing_price(clean: pd.DataFrame) -> None:
     from clean_taq import session_closes
     from pull_crsp_spy import load_crsp_spy
 
-    crsp = load_crsp_spy().set_index("date")["prc"].abs()
+    crsp = load_crsp_spy().set_index("date")["prc"]
     closes = session_closes(pd.DatetimeIndex(clean["date"].unique()))
-    at_close = clean[clean["timestamp"].isin(closes.values)].set_index("date")["close"]
-    dev = (at_close / crsp.reindex(at_close.index) - 1).abs().dropna()
-    assert len(dev) >= MIN_CRSP_COVERAGE * len(at_close)
-    assert dev.median() < MEDIAN_TAQ_CRSP_DEVIATION
-    assert dev.max() < MAX_TAQ_CRSP_DEVIATION
+    at_close = clean[clean["timestamp"].isin(closes.values)]["date"]
+    assert crsp.reindex(at_close).notna().sum() >= MIN_CRSP_COVERAGE * len(at_close)
+    checks = spy_checks(clean)
+    assert checks["taq_crsp_median_gap"] < MEDIAN_TAQ_CRSP_DEVIATION
+    assert checks["taq_crsp_max_gap"] < MAX_TAQ_CRSP_DEVIATION
 
 
 def test_realized_variance_spikes_in_the_covid_crash(clean: pd.DataFrame) -> None:
@@ -193,9 +197,7 @@ def test_realized_variance_spikes_in_the_covid_crash(clean: pd.DataFrame) -> Non
 
     Returns (None): asserts; fails the test otherwise.
     """
-    r = five_minute_returns(clean)
-    rv = r.groupby(level=0).apply(lambda x: (x**2).sum())
-    assert rv.loc[ANCHOR_DAY] > ANCHOR_RV_MULTIPLE * rv.median()
+    assert spy_checks(clean, ANCHOR_DAY)["anchor_rv_multiple"] > ANCHOR_RV_MULTIPLE
 
 
 def test_update_panel_has_every_day_and_its_overnight_return(panel) -> None:

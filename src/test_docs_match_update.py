@@ -271,3 +271,36 @@ def test_dates_name_the_current_update_end(path: Path) -> None:
     assert not stale, f"{path.name} has ranges ending {stale}, not {end:%b %Y}"
     if path == README:
         assert f"{end:%B} {end.day}, {end:%Y}" in path.read_text()
+
+
+def update_data_check_numbers() -> list[str]:
+    """
+    The update bars' data-test values, formatted as the README's P section writes them.
+
+    Inputs:
+        None
+
+    Returns (list[str]): the strings the README must contain.
+    """
+    s = pd.read_csv(SUMMARY_PATH, index_col="statistic")["value"]
+    return [
+        f"the largest 5-minute move is {100 * s['max_five_minute_move']:.1f}%",
+        (
+            f"TAQ's close is within {100 * s['taq_crsp_median_gap']:.2f}% (median) and "
+            f"{100 * s['taq_crsp_max_gap']:.2f}% (max) of CRSP's"
+        ),
+        f"is {s['anchor_rv_multiple']:.0f} times the median day",
+    ]
+
+
+def test_readme_states_the_current_update_data_checks() -> None:
+    """
+    The README's "Update data" line states what test_p_update.py's checks measure.
+
+    Inputs:
+        None
+
+    Returns (None): fails on a stale or missing phrase; warns on rounding-level noise.
+    """
+    require(SUMMARY_PATH)
+    check_phrases(" ".join(README.read_text().split()), update_data_check_numbers())
