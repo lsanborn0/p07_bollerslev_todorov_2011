@@ -579,7 +579,9 @@ standard errors next to the paper's, the gap in the paper's standard errors, and
 how well the fitted tails reproduce the average option prices. The notes under
 the table are computed by `src/table_pages.py`. The replication test
 (`src/test_table7_replication.py`) passes each estimate within a tolerance fixed
-before the first run.
+before the first run. The last column is the update: the same estimation on
+January 1996 - `UPDATE_END_DATE` (`doit update`), its gaps from the paper in
+the notes.
 """
 
 

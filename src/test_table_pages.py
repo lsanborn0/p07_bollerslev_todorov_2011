@@ -130,3 +130,27 @@ def test_table_page_with_a_figure_opens_on_the_table(tmp_path):
     assert '<div class="view" id="view-figure" hidden>' in page
     assert ">Fit</button>" in page and "showView" in page
     assert "showView" not in table_page("T", "<table></table>", ["a note"])
+
+
+def test_table7_page_with_the_update_shows_its_estimates_and_gaps():
+    """
+    With the update's Table 7, the page adds its estimates and a computed note.
+
+    Inputs:
+        None
+
+    Returns (None): asserts on the page's text.
+    """
+    update = comparison()
+    update["estimate"] = update["paper_estimate"] + 3 * update["paper_std_error"]
+    page = table7_page(
+        comparison(), means(), "1996-01-04", "2007-06-30",
+        update=update, update_end="2025-08-29",
+    )  # fmt: skip
+    for value in update["estimate"]:
+        assert f"{value:.4f}" in page
+    assert "Update" in page
+    assert "January 1996 &ndash; August 2025" in page
+    assert "0.310 on the left and 0.110 on the right" in page  # xi, update
+    assert "+3.0 and +3.0 paper standard errors" in page
+    assert "Update" not in table7_page(comparison(), means(), "1996-01-04", "2007-06-30")

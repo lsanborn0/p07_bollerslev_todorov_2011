@@ -294,8 +294,10 @@ def task_table_pages():
             "./src/table_pages.py",
             "./src/chart_text.py",  # page layout
             "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            "./src/settings.py",  # ESTIMATION_END_DATE, UPDATE_END_DATE
             OUTPUT_DIR / "table5.csv",
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table7_q_tail_parameters_update.csv",  # the update column
             OUTPUT_DIR / "table7_tail_means.csv",
             OUTPUT_DIR / "table7_tail_fit.png",
             DATA_DIR / "q_tail_measures.parquet",  # the start of Table 7's sample
