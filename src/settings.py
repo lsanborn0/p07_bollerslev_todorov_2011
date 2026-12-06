@@ -173,6 +173,17 @@ defaults["ESTIMATION_END_DATE"] = datetime.strptime("2007-06-30", "%Y-%m-%d")
 # See "Deviations from the paper" in the README.
 defaults["P_ESTIMATION_START_DATE"] = defaults["SPY_START_DATE"]
 defaults["P_ESTIMATION_END_DATE"] = defaults["END_DATE"]
+# Live monitor (CME Globex E-mini data from Databento; coverage starts 2010-06-06).
+# LIVE_START_DATE to LIVE_END_DATE is the window OptionMetrics also covers (its SPX
+# data end 2025-08-29), where the E-mini measures are validated against it.
+# ``doit fill_history`` builds the monitor's history from LIVE_START_DATE through
+# LIVE_BACKFILL_END_DATE (the last session included), a fixed date so that everyone
+# who builds this commit gets the same history, excluded days and validation table.
+# The nightly job (``update_monitor.py``) extends the history from where it ends,
+# on the ``monitor_history`` branch, past this date.
+defaults["LIVE_START_DATE"] = datetime.strptime("2025-08-01", "%Y-%m-%d")
+defaults["LIVE_END_DATE"] = datetime.strptime("2025-08-29", "%Y-%m-%d")
+defaults["LIVE_BACKFILL_END_DATE"] = datetime.strptime("2026-12-04", "%Y-%m-%d")
 
 
 ## File paths

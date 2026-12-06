@@ -56,4 +56,7 @@ chartbook==0.6.0
 wrds==3.5.0  # wrds requires pandas<2.3, which does not support Python 3.14
 jaydebeapi
 
+# Databento: CME Globex (GLBX.MDP3) E-mini S&P 500 options and futures, for the live monitor
+databento==0.92.0
+
 

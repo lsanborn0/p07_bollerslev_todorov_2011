@@ -16,6 +16,10 @@ paper version linked from the course site.
 - **A WRDS account with OptionMetrics and TAQ access.** The first time you connect,
   the `wrds` package asks for your password and offers to save it to
   `~/.pgpass`; say yes so `doit` can run unattended afterwards.
+- **A Databento API key** (for the live Investor Fears monitor; free under the
+  course's CME Globex subscription, every query is checked to cost $0.00 before
+  it is downloaded). Create one at [databento.com](https://databento.com)
+  under Account > API keys. Only the monitor's tasks need it.
 - **LaTeX** (only for compiling the report): TeX Live
   ([windows](https://tug.org/texlive/windows.html#install)) or
   [MacTeX](https://tug.org/mactex/mactex-download.html).
@@ -40,7 +44,8 @@ pip install -r requirements.txt
 ```bash
 cp .env.example .env
 ```
-Then edit `.env` and set `WRDS_USERNAME` to your WRDS username. `.env` is
+Then edit `.env` and set `WRDS_USERNAME` to your WRDS username and
+`DATABENTO_API_KEY` to your Databento key. `.env` is
 git-ignored; never commit it. Sample dates are *not* in `.env`: they are
 committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
 `ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE`) so everyone builds
@@ -110,6 +115,15 @@ from WRDS; the replication's files are not touched:
 ```bash
 doit update
 ```
+
+Plain `doit` also builds the live monitor's history (`doit fill_history`), which
+pulls CME E-mini data from Databento and therefore needs `DATABENTO_API_KEY`. It
+backfills from `LIVE_START_DATE` through the fixed `LIVE_BACKFILL_END_DATE` in
+`src/settings.py`, so everyone building a commit gets the same history; the first run
+takes a while (about 5 seconds a session, cached so an interrupted run resumes). To
+build everything else without a key, name the tasks, e.g. `doit figure2`. The nightly
+update, `doit update_monitor`, extends the history past that date and is not part of
+plain `doit`; run it by name.
 
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
@@ -796,9 +810,9 @@ loaded by importing `config`.
  - **`pull_` vs `load_`**: Files or functions that pull data from an external
  data source are prepended with "pull_", as in "pull_fred.py". Functions that
  load data that has been cached in the "_data" folder are prepended with "load_".
- For example, inside of the `pull_CRSP_Compustat.py` file there is both a
- `pull_compustat` function and a `load_compustat` function. The first pulls from
- the web, whereas the other loads cached data from the "_data" directory.
+ For example, inside of the `pull_optionmetrics.py` file there is both a
+ `pull_spx_options_year` function and a `load_spx_options` function. The first
+ pulls from the web, whereas the other loads cached data from the "_data" directory.
 
 
 ### Dependencies and Virtual Environments

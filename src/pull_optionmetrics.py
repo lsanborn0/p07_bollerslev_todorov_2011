@@ -78,6 +78,16 @@ OPTION_COLUMNS = [
     "suffix",
 ]
 
+# The live monitor's validation window (LIVE_START_DATE to LIVE_END_DATE in the
+# settings): the last month OptionMetrics has SPX data, which the E-mini option
+# measures are compared with. Cached apart from the paper-window pull above.
+LIVE_START_DATE = config("LIVE_START_DATE")
+LIVE_END_DATE = config("LIVE_END_DATE")
+LIVE_DIR = DATA_DIR / "optionmetrics_live"
+LIVE_FILES = ["spx_options.parquet", "spx_forward_prices.parquet", "zero_curve.parquet"]
+# The zero curve is read on the last day with a quote at or before an option's date.
+ZERO_CURVE_LOOKBACK_DAYS = 10
+
 
 def option_years(start_date=START_DATE, end_date=END_DATE):
     """Return the calendar years of OptionMetrics data to pull.
@@ -318,7 +328,47 @@ def load_zero_curve(
     return pd.read_parquet(options_dir(data_dir, sample) / "zero_curve.parquet")
 
 
+def pull_live_window(db=None, wrds_username=WRDS_USERNAME):
+    """Pull SPX options, forwards, and the zero curve for the live validation window.
+
+    Returns (options, forwards, zero_curve): the same tables as the paper-window pull,
+    over LIVE_START_DATE to LIVE_END_DATE (the zero curve starts a few days earlier).
+    """
+    own_connection = db is None
+    if own_connection:
+        db = wrds.Connection(wrds_username=wrds_username)
+    start, end = pd.Timestamp(LIVE_START_DATE), pd.Timestamp(LIVE_END_DATE)
+    options = pd.concat(
+        [
+            pull_spx_options_year(year, start, end, db=db)
+            for year in option_years(start, end)
+        ],
+        ignore_index=True,
+    )
+    forwards = pull_spx_forward_prices(start, end, db=db)
+    lookback = start - pd.Timedelta(days=ZERO_CURVE_LOOKBACK_DAYS)
+    zero_curve = pull_zero_curve(lookback, end, db=db)
+    if own_connection:
+        db.close()
+    return options, forwards, zero_curve
+
+
+def load_live_window(data_dir=DATA_DIR):
+    """Load the cached live validation window: (options, forwards, zero_curve)."""
+    folder = Path(data_dir) / "optionmetrics_live"
+    return tuple(pd.read_parquet(folder / name) for name in LIVE_FILES)
+
+
 if __name__ == "__main__":
+    import sys
+
+    if "live" in sys.argv[1:]:
+        LIVE_DIR.mkdir(parents=True, exist_ok=True)
+        for name, table in zip(LIVE_FILES, pull_live_window()):
+            table.to_parquet(LIVE_DIR / name)
+            print(f"{name}: {len(table):,} rows")
+        sys.exit()
+
     sample = sample_from_argv()
     # The replication keeps its committed START_DATE/END_DATE; the update its own span.
     start, end = (

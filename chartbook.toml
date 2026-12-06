@@ -31,7 +31,6 @@ path = "_output/01_walkthrough.ipynb"
 
 
 
-
 [dataframes]
 
 [dataframes.risk_neutral_measures]
@@ -212,6 +211,35 @@ Cells with fewer than 10 moves in a tail are left empty. Windows after 2008 use
 the update panel (README deviations 21-22).
 """
 
+[dataframes.monitor_history]
+name = "Live monitor: Investor Fears Index history"
+description = "Daily Investor Fears Index (left-tail minus right-tail jump risk premium) from E-mini options, from LIVE_START_DATE; the nightly job extends it"
+sources = ["Databento CME Globex MDP 3.0 (E-mini S&P 500 options and futures)", "FRED (1- and 3-month Treasury yields)"]
+providers = ["Databento", "Federal Reserve Bank of St. Louis (FRED)"]
+provider_links = ["https://databento.com/", "https://fred.stlouisfed.org/"]
+access_types = ["Course subscription", "Public"]
+license = "Derived values only; no Databento quotes or prices are published"
+restrictions = "The Databento data are not redistributed; the history carries computed measures"
+pull_method = "src/pull_databento.py, src/pull_databento_futures.py, src/pull_fred.py, src/monitor_measures.py (nightly: src/update_monitor.py)"
+tags = ["Live monitor", "Investor Fears Index", "Q side", "P side"]
+date_col = "date"
+path = "./_output/monitor_history.csv"
+docs = """
+One row per NYSE session with a usable index value. The nightly workflow appends
+new sessions to the `monitor_history` branch; this file is the build from `doit
+fill_history`, through LIVE_BACKFILL_END_DATE.
+
+- `fi`: the Investor Fears Index of eq. 32, VRP^- - VRP^+ = (P left - Q left) - (P right - Q right).
+- `fi_ma22`: its 22-day moving average.
+- `LT`, `RT`, `QV`: risk-neutral left and right tail measures and variance (E-mini options).
+- `exdate`, `bus_days_to_settlement`: the option expiry used and its business-time horizon.
+- `vrp_q_left`, `vrp_p_left`, `vrp_q_right`, `vrp_p_right`: the Q and P parts of each tail's premium.
+- `expected_cv_avg`, `cv`, `rjv`, `ljv`, `r_on_sq`: the VAR forecast and the day's E-mini realized measures.
+- The P parameters are fixed 2003-2008 estimates (`data_manual/monitor_parameters.json`).
+
+Sessions that could not be scored are listed in `monitor_excluded_days.csv`.
+"""
+
 
 [dataframes.table1_jump_intensities]
 name = "Table 1: mean jump intensities"
@@ -388,6 +416,24 @@ Model A is empty: its variance is constant, so every day's estimate is the same.
 """
 
 [charts]
+
+[charts.monitor_validation]
+name = "Live monitor: data validation"
+description = "E-mini against the validated sources: put-call-parity forward, continuous variation against SPY, overnight returns, roll timing"
+dataframe = "monitor_history"
+tags = ["Live monitor", "Validation"]
+units = "Per panel; see the figure"
+frequency = "Daily"
+observation_period = "LIVE_START_DATE to LIVE_BACKFILL_END_DATE"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable"
+series = ["E-mini measures", "OptionMetrics / SPY comparison"]
+path = "./_output/monitor_checks.png"
+docs = """
+The three-panel figure behind `_output/monitor_checks.csv`, written by `doit
+validate_monitor`. Every row of the table has a tolerance written in
+`src/monitor_tolerances.py`; the table says whether each is met.
+"""
 
 [charts.figure1_implied_measures]
 name = "Figure 1: implied measures"
