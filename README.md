@@ -93,8 +93,10 @@ doit figure2
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
 `UPDATE_END_DATE` (Aug 29, 2025: about 17 years of SPY bars, one WRDS query per month), and
 BPQ's realized measures (a public download): the P sensitivity figures need the
-first, the BPQ check the second. To build without them, name the tasks, e.g.
-`doit figure2`.
+first, the BPQ check the second. It also builds the update below (SPX options
+through `UPDATE_END_DATE`), which the walkthrough notebook and the ChartBook site
+show, so `doit run_notebooks` and `doit build_chartbook_site` build it too. To
+build without any of these, name the tasks, e.g. `doit figure2`.
 
 The update (every exhibit recomputed on January 2009 through `UPDATE_END_DATE`;
 see "Update" below). On the first run it pulls about 17 years of SPX options
@@ -676,9 +678,9 @@ Tolerances were fixed before each first run.
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
 - **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
-  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
-  3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's;
-  realized variance on 2020-03-16 is 85 times the median day; and Figure 6's
+  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; no 5-minute move exceeds
+  8%; TAQ's close is within 0.1% (median) and 2% (max) of CRSP's; realized
+  variance on 2020-03-16 is more than 5 times the median day; and Figure 6's
   shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
   first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 

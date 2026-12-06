@@ -27,7 +27,7 @@
 # This notebook walks through our replication: the two data panels, the
 # option-implied tail measures (Figure 1), the tail estimates (Table 7), and
 # Figure 2, where we match the paper everywhere except one episode, fall 2008,
-# and show why. Section 6 brings every exhibit up to August 2025 and asks
+# and show why. Section 6 brings every exhibit up to `UPDATE_END_DATE` and asks
 # whether the results held up. Every table, figure and computed statement below comes from the
 # pipeline's outputs (`doit`); the paper's values are quoted for comparison.
 # Exhibit numbers follow the January 2011 working paper.
@@ -42,6 +42,7 @@ from jump_risk_premia import load_jump_risk_premia, load_q_tail_parameters, q_ra
 from plot_figure6 import PAPER_CURVE_PATH, figure6_data, figure6_summary
 from realized_measures import load_p_panel
 from risk_neutral_measures import load_risk_neutral_measures
+from samples import UPDATE
 from settings import config
 
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
@@ -288,8 +289,8 @@ display(
 # ## 6. The update: did the results hold up after 2008?
 #
 # `doit update` reruns the same code on the data after the paper: options and
-# SPY trades from January 2009 to `UPDATE_END_DATE` (August 2025, the last
-# OptionMetrics date on WRDS). Every step writes its own `*_update` files, so
+# SPY trades from January 2009 to `UPDATE_END_DATE` in `src/settings.py` (the
+# last OptionMetrics date on WRDS). Every step writes its own `*_update` files, so
 # nothing above changes. The tests of what "held up" means were committed
 # before any update exhibit was computed (`src/test_update_held_up.py`).
 #
@@ -301,7 +302,8 @@ show("figure1_update.png")
 upd = pd.read_csv(OUTPUT_DIR / "update_summary.csv", index_col="statistic")["value"]
 display(
     Markdown(
-        f"Over **{int(upd['n_option_days']):,} option days**, puts 10% out of the money "
+        f"From {UPDATE.data_start:%b %Y} to {UPDATE.data_end:%b %Y}, over "
+        f"**{int(upd['n_option_days']):,} option days**, puts 10% out of the money "
         f"cost more than calls on **{100 * upd['share_lt_above_rt']:.0f}%** of days. "
         f"LT<sup>Q</sup>'s highest day in each episode, over the update's 90th "
         f"percentile: {upd['lt_peak_ratio_volatility_spike']:.1f}x (Feb 2018), "
@@ -358,16 +360,17 @@ display(
 
 # %%
 show("figure6_update.png", width=720)
-f6u = figure6_summary(
-    figure6_data(load_p_panel(update=True).tod, pd.read_csv(PAPER_CURVE_PATH))
-)
+tod_update = load_p_panel(update=True).tod
+f6u = figure6_summary(figure6_data(tod_update, pd.read_csv(PAPER_CURVE_PATH)))
+late = tod_update.tail(2)
 display(
     Markdown(
         f"Update: first increment {float(f6u['open_tod']):.2f}, midday low "
         f"{float(f6u['midday_min']):.2f}, correlation with the paper's curve "
-        f"{float(f6u['correlation']):.2f}. The last two bars (16:10 and 16:15) are "
-        "near zero: since 2009 TAQ flags almost every trade after 16:05 as "
-        "out-of-hours, and we drop those (README deviation 29)."
+        f"{float(f6u['correlation']):.2f}. The last two bars "
+        f"({' and '.join(late['time_et'])}) average {late['tod'].mean():.3f}: since "
+        "2009 TAQ flags almost every trade after 16:05 as out-of-hours, and we drop "
+        "those (README deviation 29)."
     )
 )
 
@@ -378,8 +381,8 @@ display(
 # **Verdict.** Mostly yes: the crash tail stays fatter than the melt-up tail,
 # crashes are priced far above their physical frequency, and the jump risk
 # premium stays positive and spikes in every episode after the paper. What
-# did not hold is the tail *shape* in Table 7: both ξ are higher through 2025
-# than in the paper.
+# did not hold is the tail *shape* in Table 7: re-estimated through the update,
+# both ξ are higher than in the paper.
 
 # %% [markdown]
 # ## 7. Running and modifying this yourself
@@ -410,6 +413,6 @@ display(
 #   paper's own tail shapes the melt-up part cancels the crash part.
 # - The P part of the premia is tiny next to the Q part, as in the paper, so the
 #   premia are set by option prices.
-# - Through August 2025 the results mostly hold up: the jump risk premium stays
+# - Through `UPDATE_END_DATE` the results mostly hold up: the jump risk premium stays
 #   positive and spikes in every stress episode, but the risk-neutral tails are
 #   fatter than the paper's Table 7.
