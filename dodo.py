@@ -849,43 +849,62 @@ def task_run_notebooks():
 ###############################################################
 
 
+def report_inputs(tex_path="./reports/report.tex"):
+    """The generated files a LaTeX document reads: every ``\\PathToOutput/<file>`` in it.
+
+    Read from the document itself, so adding a table or figure to the report adds
+    it as a dependency without editing this file.
+    """
+    import re
+
+    text = Path(tex_path).read_text(encoding="utf-8")
+    names = re.findall(r"\\PathToOutput/([\w.\-]+)", text)
+    return [OUTPUT_DIR / name for name in sorted(set(names))]
+
+
+def task_report_macros():
+    """LaTeX macros and the Table 5 comparison for the report, from the exhibits' CSV files"""
+    return {
+        "actions": ["python ./src/report_macros.py"],
+        "file_dep": [
+            "./src/report_macros.py",
+            "./src/table_pages.py",  # table5_bias, table7_gaps
+            "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            OUTPUT_DIR / "table7_q_tail_parameters.csv",
+            OUTPUT_DIR / "table5.csv",
+            OUTPUT_DIR / "table1_jump_intensities.csv",
+            OUTPUT_DIR / "optionmetrics_filter_counts.csv",
+            OUTPUT_DIR / "validation_vix_summary.csv",
+            OUTPUT_DIR / "q_tail_checks.csv",
+            OUTPUT_DIR / "tail_extrapolation_check.csv",
+            OUTPUT_DIR / "p_panel_summary.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "report_macros.tex",
+            OUTPUT_DIR / "table5_comparison.tex",
+        ],
+        "clean": True,
+    }
+
+
 def task_compile_latex_docs():
-    """Compile the LaTeX documents to PDFs"""
+    """Compile the project report (reports/report.tex) to a PDF"""
     file_dep = [
-        "./reports/report_example.tex",
+        "./reports/report.tex",
         "./reports/my_article_header.sty",
-        "./reports/slides_example.tex",
-        "./reports/my_beamer_header.sty",
         "./reports/my_common_header.sty",
-        "./reports/report_simple_example.tex",
-        "./reports/slides_simple_example.tex",
-        # Generated inputs. The reports typeset a placeholder for a missing one
-        # instead of failing, so list them here to have doit build them first.
-        OUTPUT_DIR / "example_plot.png",
-        OUTPUT_DIR / "example_table.tex",
-        OUTPUT_DIR / "pandas_to_latex_simple_table1.tex",
-    ]
-    targets = [
-        "./reports/report_example.pdf",
-        "./reports/slides_example.pdf",
-        "./reports/report_simple_example.pdf",
-        "./reports/slides_simple_example.pdf",
+        # Every table, figure and macro file the report reads. The report typesets
+        # a placeholder for a missing table or figure instead of failing, so
+        # listing them here makes doit build them first.
+        *report_inputs("./reports/report.tex"),
     ]
 
     return {
         "actions": [
-            # My custom LaTeX templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_example.tex",  # Clean
-            # Simple templates based on small adjustments to Overleaf templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_simple_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_simple_example.tex",  # Clean
+            "latexmk -xelatex -halt-on-error -interaction=nonstopmode -cd ./reports/report.tex",  # Compile
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/report.tex",  # Clean
         ],
-        "targets": targets,
+        "targets": ["./reports/report.pdf"],
         "file_dep": file_dep,
         "clean": True,
     }
