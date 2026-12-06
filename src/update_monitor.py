@@ -31,6 +31,7 @@ import pandas as pd
 from jump_risk_premia import MA_DAYS
 from monitor_measures import (
     EXCLUDED_PATH,
+    HISTORY_COLUMNS,
     HISTORY_PATH,
     OUTPUT_DIR,
     P_DAILY_COLUMNS,
@@ -64,7 +65,7 @@ def load_state(state_dir=OUTPUT_DIR):
     return {
         "history": pd.read_csv(
             state_dir / STATE_FILES["history"], parse_dates=["date", "exdate"]
-        ),
+        )[HISTORY_COLUMNS],  # drops any column the published file no longer carries
         "excluded": pd.read_csv(
             state_dir / STATE_FILES["excluded"], parse_dates=["date"]
         ),
@@ -100,7 +101,26 @@ def append_sessions(state, q_measures, p_new, params):
     ).drop_duplicates("date", keep="first")
     done = pd.concat([state["history"]["date"], state["excluded"]["date"]])
     q = q_measures[~q_measures["date"].isin(done)]
-    usable, excluded = screen_days(q)
+    if q.empty:
+        usable, excluded = q, pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"])
+    else:
+        usable, excluded = screen_days(q)
+    # a session with futures prices but no option quotes (an outage) is listed, not lost
+    absent = p_new.loc[~p_new["date"].isin(pd.concat([done, q["date"]])), "date"]
+    excluded = pd.concat(
+        [
+            excluded,
+            pd.DataFrame(
+                {
+                    "date": absent,
+                    "reason": "no option quotes",
+                    "n_puts": 0,
+                    "n_calls": 0,
+                }
+            ),
+        ],
+        ignore_index=True,
+    )
     if len(usable):
         new = compute_history(usable, p_daily, params, start=START_DATE)
         history = pd.concat([state["history"], new], ignore_index=True)

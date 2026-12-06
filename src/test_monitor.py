@@ -21,6 +21,7 @@ from monitor_measures import (
     HISTORY_COLUMNS,
     compute_history,
     investor_fears_index,
+    missing_sessions,
     p_daily_measures,
     screen_days,
 )
@@ -230,6 +231,16 @@ def test_screen_excludes_days_with_too_few_puts_or_calls():
     assert kept["date"].tolist() == [q["date"].iloc[0]]
     assert excluded["date"].tolist() == q["date"].iloc[1:].tolist()
     assert set(excluded["reason"]) == {"fewer than 10 puts or calls"}
+
+
+def test_sessions_with_no_option_quotes_are_listed_as_excluded():
+    # Sep 1, 2025 is Labor Day: not a session, so not missing; Sep 3 has no quotes
+    out = missing_sessions(
+        pd.to_datetime(["2025-09-02", "2025-09-04"]), "2025-09-01", "2025-09-04"
+    )
+    assert out["date"].tolist() == [pd.Timestamp("2025-09-03")]
+    assert out["reason"].tolist() == ["no option quotes"]
+    assert out[["n_puts", "n_calls"]].iloc[0].tolist() == [0, 0]
 
 
 def test_frozen_parameters_have_the_expected_shapes():

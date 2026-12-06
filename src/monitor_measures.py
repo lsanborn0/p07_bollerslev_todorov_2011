@@ -38,10 +38,11 @@ where the tail integrals would rest on a handful of strikes. The forward is the
 traded price of the underlying future at the close.
 
 Output ``_output/monitor_history.csv``: one row per session from LIVE_START_DATE
-with the Q measures, the expected CV, the P and Q parts of both tails, the index
+through LIVE_BACKFILL_END_DATE (the nightly update extends it) with the Q measures, the expected CV, the P and Q parts of both tails, the index
 ``fi`` and its 22-day moving average ``fi_ma22`` (as in the paper's plots, footnote
 32), and the day's P measures (cv, rjv, ljv, r_on_sq) the VAR needs.
-``_output/monitor_p_daily.csv`` keeps those P measures for every session (the 45-day
+The file is published, so it carries derived values only: the futures price (``forward``)
+is not in it. ``_output/monitor_p_daily.csv`` keeps those P measures for every session (the 45-day
 warm-up included) with ``cv_next``, so the nightly update (``update_monitor.py``)
 can continue the recursions without the old prices.
 """
@@ -69,9 +70,10 @@ P_DAILY_PATH = OUTPUT_DIR / "monitor_p_daily.csv"
 P_DAILY_COLUMNS = ["date", "cv", "rjv", "ljv", "r_on_sq", "cv_next"]
 MIN_QUOTES_PER_SIDE = 10  # valid out-of-the-money puts, and calls, on a usable day
 START_DATE = pd.Timestamp(config("LIVE_START_DATE"))
+BACKFILL_END_DATE = pd.Timestamp(config("LIVE_BACKFILL_END_DATE"))
 
 HISTORY_COLUMNS = [
-    "date", "exdate", "bus_days_to_settlement", "forward", "RT", "LT", "QV",
+    "date", "exdate", "bus_days_to_settlement", "RT", "LT", "QV",
     "expected_cv_avg", "vrp_q_left", "vrp_p_left", "vrp_q_right", "vrp_p_right",
     "fi", "fi_ma22", "cv", "rjv", "ljv", "r_on_sq",
 ]  # fmt: skip
@@ -143,6 +145,23 @@ def screen_days(q):
     ].reset_index(drop=True)
 
 
+def missing_sessions(q_dates, start, end):
+    """NYSE sessions from ``start`` to ``end`` with no option quotes, as excluded days.
+
+    A session that returned nothing (an outage; the pull does not cache it) would
+    otherwise vanish from the history without a trace.
+
+    Returns (pd.DataFrame): date, reason, n_puts, n_calls (0 and 0).
+    """
+    import pandas_market_calendars as mcal
+
+    sessions = mcal.get_calendar("NYSE").valid_days(start, end).tz_localize(None)
+    absent = sessions[~sessions.isin(pd.to_datetime(q_dates))]
+    return pd.DataFrame(
+        {"date": absent, "reason": "no option quotes", "n_puts": 0, "n_calls": 0}
+    )
+
+
 def investor_fears_index(premia):
     """FI and its 22-day average from ``jump_risk_premia``'s parts.
 
@@ -212,7 +231,14 @@ if __name__ == "__main__":
         params["alpha_bar"],
     )
     clean = load_clean_es_options()
-    q, excluded = screen_days(daily_measures(clean))
+    clean = clean[clean["date"] <= BACKFILL_END_DATE]  # a fixed build: see settings.py
+    p_daily = p_daily[p_daily["date"] <= BACKFILL_END_DATE]
+    measures = daily_measures(clean)
+    q, excluded = screen_days(measures)
+    excluded = pd.concat(
+        [excluded, missing_sessions(measures["date"], START_DATE, BACKFILL_END_DATE)],
+        ignore_index=True,
+    ).sort_values("date")
     history = compute_history(q, p_daily, params)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     history.to_csv(HISTORY_PATH, index=False)

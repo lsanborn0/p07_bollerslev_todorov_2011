@@ -119,14 +119,11 @@ def test_state_round_trips_through_csv_and_a_missing_state_is_refused(tmp_path):
     with pytest.raises(FileNotFoundError, match="fill_history"):
         load_state(tmp_path)
     p_daily, _ = synthetic_inputs(n_p=5, n_q=2)
+    history = pd.DataFrame({name: [0.5] for name in HISTORY_COLUMNS}).assign(
+        date=pd.Timestamp("2025-08-04"), exdate=pd.Timestamp("2025-09-19")
+    )
     state = {
-        "history": pd.DataFrame(
-            {
-                "date": [pd.Timestamp("2025-08-04")],
-                "exdate": [pd.Timestamp("2025-09-19")],
-                "fi": [0.03],
-            }
-        ),
+        "history": history,
         "excluded": pd.DataFrame(
             {
                 "date": [pd.Timestamp("2025-08-05")],
@@ -143,3 +140,46 @@ def test_state_round_trips_through_csv_and_a_missing_state_is_refused(tmp_path):
         loaded["p_daily"], state["p_daily"], check_exact=False
     )
     assert loaded["history"]["exdate"].iloc[0] == pd.Timestamp("2025-09-19")
+
+
+def test_a_history_file_with_the_old_forward_column_is_read_without_it(tmp_path):
+    """The published file no longer carries the futures price; an older copy still loads."""
+    p_daily, _ = synthetic_inputs(n_p=5, n_q=2)
+    history = pd.DataFrame({name: [0.5] for name in HISTORY_COLUMNS}).assign(
+        date=pd.Timestamp("2025-08-04"),
+        exdate=pd.Timestamp("2025-09-19"),
+        forward=6263.5,
+    )
+    state = {
+        "history": history,
+        "excluded": pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"]),
+        "p_daily": p_daily[P_DAILY_COLUMNS],
+    }
+    save_state(state, tmp_path)
+    assert "forward" not in load_state(tmp_path)["history"].columns
+    assert "forward" not in HISTORY_COLUMNS
+
+
+def test_a_session_with_prices_but_no_option_quotes_is_listed_as_excluded():
+    params = load_monitor_parameters(PARAMETERS_PATH)
+    p_daily, q = synthetic_inputs()
+    split = q["date"].iloc[14]
+    state = {
+        "history": compute_history(
+            q[q["date"] <= split],
+            p_daily[p_daily["date"] <= split],
+            params,
+            start=q["date"].iloc[0],
+        ),
+        "excluded": pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"]),
+        "p_daily": p_daily.loc[p_daily["date"] <= split, P_DAILY_COLUMNS],
+    }
+    after = q[q["date"] > split]
+    missing = after["date"].iloc[2]
+    counts, new = append_sessions(
+        state, after[after["date"] != missing], p_daily[p_daily["date"] > split], params
+    )
+    assert counts["excluded"] == 1
+    row = new["excluded"].iloc[0]
+    assert row["date"] == missing and row["reason"] == "no option quotes"
+    assert missing not in set(new["history"]["date"])

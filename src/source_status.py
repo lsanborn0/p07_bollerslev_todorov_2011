@@ -2,10 +2,11 @@
 
 The pull scripts retry server and network errors with backoff. If a source is
 still down after the last retry, the script records an outage in a marker file
-(``_output/SOURCE_UNAVAILABLE``) and fails. The daily workflow reads the marker:
-an outage ends the run with a warning and leaves yesterday's page up (the next
-run's pull window reaches back a few days and fills the gap); any other failure
-is a bug and fails the run.
+(``_output/SOURCE_UNAVAILABLE``) and fails. The marker tells an outage from a bug
+for whoever reads the failed run's log; no workflow reads it. The nightly update
+(``update_monitor.py``) saves nothing when a pull fails, so the failed run leaves
+the history on the ``monitor_history`` branch as it was, and the next run starts
+from the last saved session and fills the gap.
 
 Adapted from the SVIX monitor repository's ``source_status.py``.
 """
