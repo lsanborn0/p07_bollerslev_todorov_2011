@@ -1,47 +1,25 @@
-"""Load project configurations from .env files or from the command line.
+"""The project's configuration: secrets and machine facts, and the analysis's
+committed constants.
 
-Provides easy access to paths and credentials used in the project.
-Meant to be used as an imported module.
+Every script reads its settings through ``config(NAME)``. Two kinds of settings:
 
-If `settings.py` is run on its own, it will create the appropriate
-directories.
+- **Secrets and machine facts** (``WRDS_USERNAME``, ``DATABENTO_API_KEY``,
+  ``DATA_DIR``, ``OUTPUT_DIR``) come from, in order: a ``--NAME=value`` command-line
+  flag, an environment variable or the ``.env`` file (see ``.env.example``), and
+  the defaults below.
+- **Sample dates** (every ``*_DATE``, e.g. ``START_DATE``, ``END_DATE``,
+  ``UPDATE_END_DATE``) are committed constants in this file. ``config`` never
+  reads them from ``.env``, the environment or the command line (it warns if one
+  of those tries to set them), so two people with different ``.env`` files who
+  build the same commit get the same results. To change the sample, edit the
+  date here and commit it; ``doit`` reruns what depends on this file.
 
-For information about the rationale behind decouple and this module,
-see https://pypi.org/project/python-decouple/
-
-Note that decouple mentions that it will help to ensure that
-the project has "only one configuration module to rule all your instances."
-This is achieved by putting all the configuration into the `.env` file.
-You can have different sets of variables for difference instances,
-such as `.env.development` or `.env.production`. You would only
-need to copy over the settings from one into `.env` to switch
-over to the other configuration, for example.
-
-
-Example
--------
-Create a file called `myexample.py` with the following content:
-```
-from settings import config
-DATA_DIR = config("DATA_DIR")
-
-print(f"Using DATA_DIR: {DATA_DIR}")
-```
-and run
-```
->>> python myexample.py --DATA_DIR=/path/to/data
-/path/to/data
-```
-and compare to
-```
->>> export DATA_DIR=/path/to/other
->>> python myexample.py
-/path/to/other
-```
-
+Run on its own (``python src/settings.py``, the ``config`` task in ``dodo.py``), it
+creates the data and output folders.
 """
 
 import sys
+import warnings
 from datetime import datetime
 from pathlib import Path
 from platform import system
@@ -50,33 +28,10 @@ from decouple import config as _config
 
 
 def find_all_caps_cli_vars(argv=sys.argv):
-    """Find all command line arguments that are all caps.
+    """Return the all-caps ``--NAME=value`` (or ``--NAME value``) command-line options.
 
-    Find all command line arguments that are all caps and defined
-    with a long option, for example, --DATA_DIR or --MANUAL_DATA_DIR.
-    When that option is found, the value of the option is returned.
-
-    For example, if the command line is:
-    ```
-    python settings.py --DATA_DIR=/path/to/data --MANUAL_DATA_DIR=/path/to/manual_data
-    ```
-    Then the function will return:
-    ```
-    {'DATA_DIR': '/path/to/data', 'MANUAL_DATA_DIR': '/path/to/manual_data'}
-    ```
-
-    For example:
-    ```
-    >>> argv = [
-        '/opt/homebrew/Caskroom/mambaforge/base/envs/ftsf/lib/python3.12/site-packages/ipykernel_launcher.py',
-        '--f=/Users/jbejarano/Library/Jupyter/runtime/kernel-v37ea18e94713e364855d5610175b766ee99909eab.json',
-        '--DATA_DIR=/path/to/data',
-        '--MANUAL_DATA_DIR=/path/to/manual_data'
-    ]
-    >>> cli_vars = find_all_caps_cli_vars(argv)
-    >>> cli_vars
-    {'DATA_DIR': '/path/to/data', 'MANUAL_DATA_DIR': '/path/to/manual_data'}
-    ```
+    >>> find_all_caps_cli_vars(["script.py", "--DATA_DIR=/tmp/data", "--verbose"])
+    {'DATA_DIR': '/tmp/data'}
     """
     result = {}
     i = 0
@@ -131,22 +86,6 @@ else:
     defaults["OS_TYPE"] = get_os()
 
 
-## Stata executable
-def get_stata_exe():
-    """Get the name of the Stata executable based on the OS type."""
-    if defaults["OS_TYPE"] == "windows":
-        return "StataMP-64.exe"
-    elif defaults["OS_TYPE"] == "nix":
-        return "stata-mp"
-    else:
-        raise ValueError("Unknown OS type")
-
-
-if "STATA_EXE" in cli_vars:
-    defaults["STATA_EXE"] = cli_vars["STATA_EXE"]
-else:
-    defaults["STATA_EXE"] = get_stata_exe()
-
 ## Dates
 # Committed constants (never read from .env) so every machine pulls the same sample.
 # Paper's sample: 5-minute S&P futures from Jan 1990; OptionMetrics options from
@@ -190,22 +129,14 @@ defaults["LIVE_BACKFILL_END_DATE"] = datetime.strptime("2026-12-04", "%Y-%m-%d")
 # the monitor's validation reads it; the update itself still ends at UPDATE_END_DATE.
 defaults["LIVE_SPY_END_DATE"] = datetime.strptime("2025-12-31", "%Y-%m-%d")
 
+# The sample dates above are committed constants: `config` returns them as written
+# here and ignores any value from the command line, the environment or `.env`.
+COMMITTED_SETTINGS = frozenset(name for name in defaults if name.endswith("_DATE"))
+
 
 ## File paths
 def if_relative_make_abs(path):
-    """If a relative path is given, make it absolute, assuming
-    that it is relative to the project root directory (BASE_DIR)
-
-    Example
-    -------
-    ```
-    >>> if_relative_make_abs(Path('_data'))
-    WindowsPath('C:/Users/jdoe/GitRepositories/cookiecutter_chartbook/_data')
-
-    >>> if_relative_make_abs(Path("C:/Users/jdoe/GitRepositories/cookiecutter_chartbook/_output"))
-    WindowsPath('C:/Users/jdoe/GitRepositories/cookiecutter_chartbook/_output')
-    ```
-    """
+    """Return ``path`` as an absolute path; a relative path is taken from the project root (BASE_DIR)."""
     path = Path(path)
     if path.is_absolute():
         abs_path = path.resolve()
@@ -230,14 +161,27 @@ def config(
     cli_vars=cli_vars,
     convert_dir_vars_to_abs_path=True,
 ):
-    """Config defines a variable that can be used in the project. The definition of variables follows
-    an order of precedence:
+    """Return the setting ``var_name``.
+
+    The sample dates (``COMMITTED_SETTINGS``) always come from this file. Every
+    other setting follows this order of precedence:
     1. Command line arguments
-    2. Environment variables
+    2. Environment variables (including the `.env` file)
     3. Settings.py file
     4. Defaults defined in-line in the local file
     5. Error
     """
+
+    # 0. Committed constants: never from the command line, the environment or .env
+    if var_name in COMMITTED_SETTINGS:
+        not_set = object()
+        if var_name in cli_vars or _config(var_name, default=not_set) is not not_set:
+            warnings.warn(
+                f"{var_name} is a committed constant in src/settings.py; the value "
+                "from the command line, the environment or .env is ignored.",
+                stacklevel=2,
+            )
+        return defaults[var_name]
 
     # 1. Command line arguments (highest priority)
     if var_name in cli_vars and cli_vars[var_name] is not None:
@@ -287,6 +231,7 @@ def config(
 
 
 def create_directories():
+    """Create the data and output folders if they do not exist."""
     config("DATA_DIR").mkdir(parents=True, exist_ok=True)
     config("OUTPUT_DIR").mkdir(parents=True, exist_ok=True)
 

@@ -49,8 +49,10 @@ Then edit `.env` and set `WRDS_USERNAME` to your WRDS username and
 `DATABENTO_API_KEY` to your Databento key. `.env` is
 git-ignored; never commit it. Sample dates are *not* in `.env`: they are
 committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
-`ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE`) so everyone builds
-the same sample.
+`ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE` and the other
+`*_DATE` settings), so everyone builds the same sample. `settings.py` ignores a
+date set in `.env`, in an environment variable or on the command line, and warns
+(`src/test_settings.py`).
 
 ### 4. Run
 
