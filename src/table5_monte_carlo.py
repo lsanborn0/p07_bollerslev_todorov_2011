@@ -116,6 +116,7 @@ class NormalJumps:
     sd: float
 
     def density(self, x):
+        """The jump intensity nu(x) at log jump size ``x`` (a normal density times the intensity)."""
         return self.intensity * stats.norm.pdf(x, self.mean, self.sd)
 
     def psi(self, u):
@@ -142,6 +143,7 @@ class TemperedStableJumps:
     alpha: float
 
     def density(self, x):
+        """The jump intensity nu(x) at log jump size ``x``, with separate rates for falls and rises."""
         x = np.asarray(x, dtype=float)
         # exp(-rate * |x|) with the sign folded in avoids overflow in the unused branch.
         side = np.where(
@@ -160,6 +162,7 @@ class TemperedStableJumps:
         return c * gamma * ((rate - s) ** self.alpha - rate**self.alpha)
 
     def psi(self, u):
+        """int (e^{iux} - 1) nu(x) dx, for complex u: the rise and fall halves added."""
         u = np.asarray(u, dtype=complex)
         return self._half(self.c_plus, self.n, 1j * u) + self._half(
             self.c_minus, self.m, -1j * u
@@ -167,11 +170,19 @@ class TemperedStableJumps:
 
     @property
     def kbar(self):
+        """int (e^x - 1) nu(x) dx, the compensator of the jump part of the price."""
         return float(self.psi(-1j).real)
 
 
 @dataclass(frozen=True)
 class Model:
+    """One of the paper's four simulation models (A-D) and its parameters.
+
+    ``jumps`` is the risk-neutral jump measure (per unit of variance for B-D);
+    ``sigma`` is Model A's constant volatility; ``kappa``, ``theta`` and ``eta`` are the
+    square-root variance parameters under P (``_p``) and Q (``_q``) for B-D.
+    """
+
     name: str
     jumps: object
     stochastic_vol: bool
@@ -189,6 +200,7 @@ class Model:
 
 
 def _make_models():
+    """The four models with the paper's parameters (Eqs. 34-36), keyed by letter."""
     theta_p, theta_q = 0.13**2, 0.14**2
     sv = {
         "kappa_p": 5.04,
@@ -402,6 +414,11 @@ def mad(x):
 
 
 def table5(n_days=N_DAYS, seed=SEED):
+    """Table V: for each model, the true LT and RT and the median and MAD of the estimates.
+
+    The MAD is left missing for Model A, whose estimates do not vary from day to day.
+    Returns (pd.DataFrame): one row per model, indexed by ``model``.
+    """
     rows = {}
     for name, model in MODELS.items():
         est = simulate_model(model, n_days, seed)
@@ -424,6 +441,8 @@ MODEL_A_NOTE = (
 
 
 def to_latex(table):
+    """The ``table5`` output as a LaTeX tabular (four decimals, a footnote on Model A's MAD)."""
+
     def fmt(x):
         return "--" if pd.isna(x) else f"{x:.4f}"
 
