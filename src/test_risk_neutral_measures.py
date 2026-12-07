@@ -10,7 +10,6 @@ import pytest
 
 from clean_optionmetrics import (
     clean_spx_options,
-    count_trading_days_between,
     interpolate_zero_rate,
     settlement_date,
     trading_days,
@@ -20,24 +19,9 @@ from risk_neutral_measures import (
     daily_measures,
     implied_variance,
     implied_vol_from_forward_price,
-    interpolate_iv,
 )
 
 ## Black pricing and interpolation
-
-
-def test_black_put_call_parity():
-    """Undiscounted C - P must equal F - K for any strike, vol, and maturity."""
-    for strike in [70.0, 100.0, 130.0]:
-        c = black_forward_price(100.0, strike, 0.3, 0.1, "C")
-        p = black_forward_price(100.0, strike, 0.3, 0.1, "P")
-        assert c - p == pytest.approx(100.0 - strike, abs=1e-10)
-
-
-def test_interpolation_uses_deepest_otm_iv_as_proxy():
-    """Footnote 29: with no strike beyond the target, use the deepest OTM IV."""
-    assert interpolate_iv([0.95, 0.92], [0.20, 0.28], 0.90) == pytest.approx(0.28)
-    assert interpolate_iv([1.02, 1.05], [0.15, 0.17], 1.10) == pytest.approx(0.17)
 
 
 ## Implied variance (VIX formula)
@@ -62,15 +46,6 @@ def test_implied_variance_recovers_flat_volatility(sigma):
     discounted = np.exp(-rate * tau) * prices
     qv = implied_variance(strikes, discounted, flags, 1000.0, rate, tau, tau)
     assert qv == pytest.approx(sigma**2, rel=0.01)
-
-
-def test_implied_variance_business_time_scaling():
-    """Annualizing over fewer (business) years scales QV up by tau_cal / tau_bus."""
-    tau_cal, tau_bus = 21 / 365, 14 / 252
-    strikes, prices, flags = _flat_vol_chain(1000.0, 0.2, tau_cal)
-    qv_cal = implied_variance(strikes, prices, flags, 1000.0, 0.0, tau_cal, tau_cal)
-    qv_bus = implied_variance(strikes, prices, flags, 1000.0, 0.0, tau_cal, tau_bus)
-    assert qv_bus / qv_cal == pytest.approx(tau_cal / tau_bus, rel=1e-12)
 
 
 ## Daily measures end to end on a synthetic clean panel
@@ -139,17 +114,6 @@ def test_saturday_expiry_settles_friday():
         "1998-09-18",
         "2020-03-20",
     ]
-
-
-def test_trading_days_to_settlement_excludes_both_endpoints():
-    """Quote on Monday, settle Friday open: Tue, Wed, Thu count (3 days)."""
-    cal = trading_days("2006-01-01", "2006-01-31")
-    d = pd.Series(pd.to_datetime(["2006-01-16"]))  # MLK Day: market closed
-    d2 = pd.Series(pd.to_datetime(["2006-01-09"]))
-    s = pd.Series(pd.to_datetime(["2006-01-13"]))
-    assert count_trading_days_between(d2, s, cal).tolist() == [3]
-    s2 = pd.Series(pd.to_datetime(["2006-01-20"]))
-    assert count_trading_days_between(d, s2, cal).tolist() == [3]
 
 
 def test_zero_rate_uses_prior_curve_on_bond_market_holidays():

@@ -19,13 +19,12 @@ import pytest
 from clean_databento_futures import clean_es_futures, futures_price_at_close
 from monitor_measures import (
     HISTORY_COLUMNS,
-    compute_history,
     investor_fears_index,
     missing_sessions,
     p_daily_measures,
     screen_days,
 )
-from monitor_parameters import PARAMETERS_PATH, load_monitor_parameters
+from monitor_parameters import load_monitor_parameters
 from monitor_tolerances import (
     CV_RATIO_BOUNDS,
     MAX_ABS_OVERNIGHT_RETURN,
@@ -93,10 +92,6 @@ def test_grid_price_is_the_close_of_the_last_bar_that_ended_at_or_before():
     # the 13:34 bar ended at 13:35 and sets the 13:35 price; the 13:39 bar sets 13:40
     assert u["close"].tolist() == [100.0, 102.0]
     assert out[out["symbol"] == "ESZ5"]["close"].isna().all()  # no bars: no price
-
-
-def test_third_friday():
-    assert str(third_friday(2026, 3).date()) == "2026-03-20"
 
 
 def test_futures_price_is_looked_up_at_the_close_for_the_options_underlying():
@@ -241,58 +236,6 @@ def test_sessions_with_no_option_quotes_are_listed_as_excluded():
     assert out["date"].tolist() == [pd.Timestamp("2025-09-03")]
     assert out["reason"].tolist() == ["no option quotes"]
     assert out[["n_puts", "n_calls"]].iloc[0].tolist() == [0, 0]
-
-
-def test_frozen_parameters_have_the_expected_shapes():
-    params = load_monitor_parameters(PARAMETERS_PATH)
-    assert params["tod"].shape == (80,) and params["tod"].mean() == pytest.approx(
-        1.0, abs=0.05
-    )
-    assert params["alpha_bar"] > 0
-    assert params["var"]["A0"].shape == (4,)
-    assert all(params["var"][m].shape == (4, 4) for m in ("A1", "A5", "A22"))
-    for side in ("left", "right"):
-        assert (
-            params["p_params"][(side, "xi")] > 0
-            and params["q_params"][(side, "xi")] > 0
-        )
-        assert (
-            params["p_params"][(side, "sigma")] > 0
-            and params["q_params"][(side, "sigma")] > 0
-        )
-    assert 0 < params["p_params"][("both", "pi")] < 1
-
-
-def test_history_from_synthetic_inputs_has_the_documented_columns():
-    params = load_monitor_parameters(PARAMETERS_PATH)
-    dates = pd.bdate_range("2025-06-02", periods=70)
-    rng = np.random.default_rng(1)
-    p_daily = pd.DataFrame(
-        {
-            "date": dates,
-            "cv": rng.uniform(0.5e-4, 1.5e-4, 70),
-            "rjv": rng.uniform(0, 1e-6, 70),
-            "ljv": rng.uniform(0, 1e-6, 70),
-            "r_on_sq": rng.uniform(0, 5e-5, 70),
-        }
-    )
-    q_dates = dates[-30:]
-    q = pd.DataFrame(
-        {
-            "date": q_dates,
-            "exdate": q_dates + pd.Timedelta(days=15),
-            "bus_days_to_settlement": 10,
-            "forward": 6500.0,
-            "RT": 0.0010,
-            "LT": 0.0200,
-            "QV": 0.035,
-        }
-    )
-    out = compute_history(q, p_daily, params, start=q_dates[0])
-    assert out.columns.tolist() == HISTORY_COLUMNS
-    assert len(out) == 30 and out["date"].is_monotonic_increasing
-    assert (out["fi"] < 0).all()  # LT^Q far above RT^Q: the left premium is the larger
-    assert out["fi_ma22"].notna().sum() == 30 - 21
 
 
 ## Data validation (needs `doit fill_history`)

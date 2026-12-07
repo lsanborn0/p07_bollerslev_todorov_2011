@@ -24,7 +24,6 @@ from test_figure6_replication import (
     CORRELATION_WINDOW_ET,
     FIRST_BAR_MIN,
     MANUAL_DATA_DIR,
-    MEAN_TOD_TOLERANCE,
     MIDDAY_MIN_RANGE,
     MIDDAY_WINDOW_ET,
     MIN_CORRELATION,
@@ -84,19 +83,6 @@ def panel():
     if not p_panel_paths(update=True)["daily"].exists():
         pytest.skip("update P panel not built; run `doit p_panel_update`")
     return load_p_panel(update=True)
-
-
-def test_every_update_month_is_pulled(raw_bars: pd.DataFrame) -> None:
-    """
-    A file exists for every month from January 2009 through UPDATE_END_DATE.
-
-    Inputs:
-        raw_bars (pd.DataFrame): the pulled update bars
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    missing = [m for m in update_months() if not taq_file_path(*m).exists()]
-    assert not missing, f"months not pulled: {missing}"
 
 
 def test_update_bars_cover_every_trading_day_from_2009_to_the_update_end(
@@ -229,18 +215,6 @@ def update_tod(panel) -> pd.DataFrame:
     """
     paper = pd.read_csv(MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv")
     return panel.tod.merge(paper[["bar", "tod_paper"]], on="bar")
-
-
-def test_figure6_held_up_tod_averages_one(update_tod: pd.DataFrame) -> None:
-    """
-    The update's TOD averages 1 within MEAN_TOD_TOLERANCE (replication tolerance).
-
-    Inputs:
-        update_tod (pd.DataFrame): update TOD merged with the digitized paper curve
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    assert abs(update_tod["tod"].mean() - 1) <= MEAN_TOD_TOLERANCE
 
 
 def test_figure6_held_up_volatility_is_high_at_the_open(

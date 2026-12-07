@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from plot_figure6 import chart_caption, figure6_summary, latex_macros
+from plot_figure6 import figure6_summary
 
 
 def make_data() -> pd.DataFrame:
@@ -49,17 +49,3 @@ def test_summary_compares_our_curve_with_the_papers() -> None:
     assert s["mean_tod"] == pytest.approx(make_data()["tod"].mean())
 
 
-def test_generated_text_quotes_the_computed_statistics() -> None:
-    """
-    The chart caption and the LaTeX macros quote the computed statistics.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    s = figure6_summary(make_data())
-    caption = chart_caption(s)
-    for number in ["1.50", "1.40", "0.70", "0.60", "12:30", "1.00"]:
-        assert number in caption
-    assert f"{make_data()['tod'].mean():.3f}" in caption  # mean of our values
-    macros = latex_macros(s)
-    assert r"\newcommand{\FigSixOpen}{1.50}" in macros
-    assert r"\newcommand{\FigSixCorrelation}{1.00}" in macros

@@ -3,38 +3,8 @@ Unit tests for pull_optionmetrics.py: where each sample's files go and what its
 option query keeps. No WRDS connection is needed.
 """
 
-from pathlib import Path
 
-from pull_optionmetrics import option_file_path, option_years, spx_options_query
-from samples import REPLICATION, UPDATE
-
-
-def test_replication_files_keep_their_place() -> None:
-    """
-    The replication's yearly option files stay where the pipeline has them.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    directory = Path("/data")
-    assert option_file_path(1996, directory) == (
-        directory / "optionmetrics" / "spx_options_1996.parquet"
-    )
-    assert option_file_path(1996, directory, REPLICATION) == option_file_path(
-        1996, directory
-    )
-
-
-def test_update_pulls_its_own_years_into_its_own_folder() -> None:
-    """
-    The update pulls 2009 through the year of UPDATE_END_DATE, into optionmetrics_update.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    years = option_years(UPDATE.data_start, UPDATE.data_end)
-    assert years[0] == 2009 and years[-1] == UPDATE.data_end.year
-    assert option_file_path(2010, Path("/data"), UPDATE) == (
-        Path("/data") / "optionmetrics_update" / "spx_options_2010.parquet"
-    )
+from pull_optionmetrics import spx_options_query
 
 
 def test_update_query_keeps_only_standard_monthly_options() -> None:

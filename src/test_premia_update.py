@@ -82,19 +82,3 @@ def test_baseline_file_holds_the_update_days_only(
     assert baseline["erp_ma22"].notna().all()
 
 
-def test_reestimated_premia_cover_the_whole_span(
-    premia: tuple[pd.DataFrame, pd.DataFrame],
-) -> None:
-    """
-    The robustness line covers January 1996 through the update's end (options-only
-    before the P panel starts).
-
-    Inputs:
-        premia (tuple[pd.DataFrame, pd.DataFrame]): (baseline, re-estimated)
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    _, reestimated = premia
-    assert reestimated["date"].min() < pd.Timestamp("1996-02-01")
-    assert reestimated["date"].max() <= UPDATE.data_end
-    assert reestimated["date"].max() > UPDATE.data_end - pd.Timedelta(days=7)

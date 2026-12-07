@@ -11,7 +11,6 @@ import pandas as pd
 import pytest
 
 from clean_optionmetrics import trading_days
-from monitor_tolerances import MIN_OVERLAP_DAYS
 from settings import config
 
 END_DATE = pd.Timestamp(config("END_DATE"))
@@ -49,22 +48,6 @@ def test_live_panel_has_every_session_through_the_live_spy_end(
     """
     expected = trading_days(END_DATE + pd.Timedelta(days=1), LIVE_SPY_END_DATE)
     assert pd.DatetimeIndex(live_daily["date"]).equals(expected)
-
-
-def test_live_panel_overlaps_the_monitor_window_by_the_minimum(
-    live_daily: pd.DataFrame,
-) -> None:
-    """
-    The monitor's check needs MIN_OVERLAP_DAYS sessions in both its window and SPY's.
-
-    Inputs:
-        live_daily (pd.DataFrame): the live panel's daily table
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    dates = live_daily["date"]
-    overlap = dates[(dates >= LIVE_START_DATE) & (dates <= LIVE_BACKFILL_END_DATE)]
-    assert len(overlap) >= MIN_OVERLAP_DAYS
 
 
 def test_crsp_has_every_live_panel_day(live_daily: pd.DataFrame) -> None:

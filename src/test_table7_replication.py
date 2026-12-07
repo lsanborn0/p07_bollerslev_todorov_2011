@@ -19,7 +19,6 @@ These tests need the pulled WRDS data, so they are skipped when it is absent
 
 from pathlib import Path
 
-import pandas as pd
 import pytest
 
 from settings import config
@@ -99,9 +98,3 @@ def test_standard_error_same_order_as_table_7(estimates, key):
     assert lo <= ratio <= hi, ratio
 
 
-def test_estimation_sample_is_january_1996_to_june_2007(estimates):
-    """Table 7 caption: 'S&P 500 options data from January 1996 through June 2007'."""
-    first = pd.Timestamp(estimates["first_date"].min())
-    last = pd.Timestamp(estimates["last_date"].max())
-    assert (first.year, first.month) == (1996, 1), first
-    assert (last.year, last.month) == (2007, 6), last

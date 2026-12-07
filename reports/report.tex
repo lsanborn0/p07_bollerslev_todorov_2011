@@ -567,6 +567,11 @@ several weeks. The table gives two answers. Under $\Q$, the answer is the one
 built into option prices, read off Table~7's fitted tails. Under $\Prob$, it is
 what 5-minute returns show actually happens, read off the $\Prob$ tail fit
 (Section~\ref{sec:p-tails}).
+Each $\Prob$ number is the yearly rate of moves beyond the 0.6\% cutoff, times the
+fitted tail's chance that such a move is larger than the size in question. That
+rate is 252 times the average day's count of 5-minute moves beyond the cutoff,
+divided by one minus the overnight share of variance so that it covers the whole
+day, not just trading hours.
 
 \paragraph{Under $\Q$, we match the paper.} Our numbers are
 \TabOneQMin--\TabOneQMax\% of the paper's, the same small upward shift as in
@@ -605,17 +610,10 @@ moves, and it is the source of the jump risk premia in Figure~\ref{fig:figure2}.
 \caption{Table 1: mean jump intensities under $\Q$ and $\Prob$}
 \label{tab:table1}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table1_jump_intensities.tex}}
-
 \caption*{Expected number of jumps per year larger than each size, the paper's and
 ours, with standard errors in parentheses. $\Q$: from option prices, through
 Table~7's fitted tails. $\Prob$: from 5-minute returns, through the $\Prob$ tail
 fit.}
-
-Under $\Prob$, the number per year is $252\,(a + b\,\overline{CV}/(1-\pi))$, the
-expected number of moves beyond the 0.6\% cutoff a year at average volatility
-($\pi$ is the overnight share of variance), times the fitted tail's chance that
-such a move is larger than the size in question.
-
 \end{table}
 
 \begin{figure}[!htbp]

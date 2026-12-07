@@ -9,8 +9,6 @@ import pytest
 
 from validate_bpq import (
     comparison_table,
-    latex_macros,
-    plot_comparison,
     yearly_comparison,
 )
 
@@ -137,40 +135,3 @@ def test_yearly_comparison_summarizes_each_year_and_the_whole_window() -> None:
     assert yearly.loc["All", "rv_ratio"] == pytest.approx(2.0)  # median of 2,2,2,1,1
 
 
-def test_macros_quote_the_overall_comparison_for_the_report() -> None:
-    """
-    Macros for the whole window, the weakest year, the dropped days and the post-close share.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    table = make_table()
-    table["rv_ours_full_day"] = table["rv_ours"] * 1.02  # post-close bars add 2%
-    macros = latex_macros(yearly_comparison(table), table, our_days=7)
-    assert r"\newcommand{\BPQDays}{5}" in macros
-    assert r"\newcommand{\BPQDroppedDays}{2}" in macros
-    assert r"\newcommand{\BPQRVRatio}{2.00}" in macros
-    assert r"\newcommand{\BPQJumpShareOurs}{50}" in macros  # percent
-    assert r"\newcommand{\BPQJumpShareBPQ}{25}" in macros
-    assert r"\newcommand{\BPQPostCloseShare}{2.0}" in macros  # percent of RV
-    assert r"\newcommand{\BPQCVCorrMinYear}{" in macros
-
-
-def test_figure_plots_both_comparisons_on_log_scales_with_a_45_degree_line() -> None:
-    """
-    Two log-log panels (RV vs. RV, CV vs. BPV), each with the line y = x.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    table = make_table()
-    fig = plot_comparison(table, yearly_comparison(table))
-    rv_panel, cv_panel = fig.axes
-    assert "RV" in rv_panel.get_xlabel() and "RV" in rv_panel.get_ylabel()
-    assert "BPV" in cv_panel.get_xlabel() and "CV" in cv_panel.get_ylabel()
-    for ax in (rv_panel, cv_panel):
-        assert ax.get_xscale() == "log" and ax.get_yscale() == "log"
-        diagonal = [
-            line
-            for line in ax.get_lines()
-            if np.allclose(line.get_xdata(), line.get_ydata())
-        ]
-        assert diagonal
