@@ -1,0 +1,890 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Investor Fears Index monitor &#8212; Tails, Fears, and Risk Premia</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b9472d72"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'monitor';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Replicating Bollerslev and Todorov (2011), “Tails, Fears, and Risk Premia”" href="cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.html" />
+    <link rel="prev" title="Plain-Language Explainer: Tails, Fears, and Risk Premia" href="project_overview/plain_language_explainer.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.png" class="logo__image only-light" alt="Tails, Fears, and Risk Premia - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="Tails, Fears, and Risk Premia - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Tails, Fears, and Risk Premia
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/methodology.html">Methodology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/plain_language_explainer.html">Plain-Language Explainer: Tails, Fears, and Risk Premia</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Investor Fears Index monitor</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.html">Walkthrough: replicating Bollerslev and Todorov (2011)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:monitor_history</span></code> - Live monitor: Investor Fears Index history</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></code> - P tail estimates by window and cutoff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></code> - P panel: time-of-day factor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></code> - Update: time-of-day factor (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></code> - Q side: daily option-implied measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></code> - Update: daily risk-neutral measures (2009 onward)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></code> - Table 1: mean jump intensities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></code> - Update: Table 1 re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></code> - Table 5: Monte Carlo check of the tail measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></code> - Table 7: risk-neutral tail parameters</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="cb/charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="cb/charts/index/category/figure-1.html">Figure 1 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/figure-2.html">Figure 2 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/figure-6.html">Figure 6 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/intraday-pattern.html">Intraday Pattern (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jump-intensities.html">Jump Intensities (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jump-risk-premia.html">Jump Risk Premia (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/jumps.html">Jumps (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/live-monitor.html">Live Monitor (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/options.html">Options (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/p-side.html">P Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/q-side.html">Q Side (4)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/replication.html">Replication (7)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/requested-by-the-course-staff.html">Requested By The Course Staff (3)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/risk-premia.html">Risk Premia (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/sensitivity.html">Sensitivity (3)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/simulation.html">Simulation (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-1.html">Table 1 (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-5.html">Table 5 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/table-7.html">Table 7 (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/update.html">Update (6)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/validation.html">Validation (1)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="cb/charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/crsp-spy-dividends.html">CRSP (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/crsp-daily-stock-file-spy-dividends.html">CRSP daily stock file (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/databento-cme-globex-mdp-30-e-mini-sp-500-options-and-futures.html">Databento CME Globex MDP 3.0 (E-mini S&P 500 options and futures)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/fred-1-and-3-month-treasury-yields.html">FRED (1- and 3-month Treasury yields)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-spx-options.html">OptionMetrics IvyDB US (SPX options)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-zero-coupon-curve.html">OptionMetrics IvyDB US (zero-coupon curve)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/simulation-no-market-data.html">Simulation (no market data)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="cb/charts/index/tag/wrds-daily-taq-spy-trades.html">WRDS Daily TAQ (SPY trades)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/forwards.html">forwards</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/zero-curve.html">zero curve)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/monitor.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Investor Fears Index monitor</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="investor-fears-index-monitor">
+<h1>Investor Fears Index monitor<a class="headerlink" href="#investor-fears-index-monitor" title="Link to this heading">#</a></h1>
+<p>The daily Investor Fears Index of Bollerslev and Todorov (2011), computed from
+E-mini S&amp;P 500 options and futures. The index (eq. 32) is the left-tail variance risk
+premium less the right-tail one, each the physical less the risk-neutral expectation
+of jump variation beyond a 10% move. It moves down when investors pay more to insure
+against crashes than against rallies.</p>
+<style>
+  .fi-monitor { --ink: #1f2933; --muted: #6b7785; --grid: #e3e7eb; --surface: #ffffff;
+    --blue: #2a78d6; --blue-soft: #9ec2ee; --orange: #eb6834; font-family: inherit; }
+  @media (prefers-color-scheme: dark) {
+    .fi-monitor { --ink: #e8ecf0; --muted: #98a4b0; --grid: #38424d; --surface: #1b2127;
+      --blue: #5b9ae6; --blue-soft: #35597f; --orange: #f08a5d; }
+  }
+  .fi-monitor .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+  .fi-monitor .tile { flex: 1 1 160px; border: 1px solid var(--grid); border-radius: 6px;
+    padding: 10px 14px; }
+  .fi-monitor .tile .label { font-size: 0.8em; color: var(--muted); }
+  .fi-monitor .tile .value { font-size: 1.7em; font-weight: 600; color: var(--ink); }
+  .fi-monitor .tile .note { font-size: 0.8em; color: var(--muted); }
+  .fi-monitor figure { margin: 24px 0; position: relative; }
+  .fi-monitor figcaption { font-size: 0.9em; color: var(--muted); margin-top: 4px; }
+  .fi-monitor h3 { margin: 0 0 4px; font-size: 1.05em; }
+  .fi-monitor svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .fi-monitor svg text { fill: var(--muted); font-size: 11px; }
+  .fi-monitor svg .tick { stroke: var(--grid); stroke-width: 1; }
+  .fi-monitor .legend { display: flex; gap: 16px; font-size: 0.85em; color: var(--ink);
+    margin: 4px 0; flex-wrap: wrap; }
+  .fi-monitor .legend i { display: inline-block; width: 18px; height: 0; margin-right: 6px;
+    vertical-align: middle; border-top: 2px solid; }
+  .fi-monitor .tip { position: absolute; pointer-events: none; display: none; z-index: 5;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--grid);
+    border-radius: 4px; padding: 6px 9px; font-size: 0.8em; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .fi-monitor table { border-collapse: collapse; font-size: 0.85em; margin-top: 8px; }
+  .fi-monitor th, .fi-monitor td { border-bottom: 1px solid var(--grid); padding: 3px 12px;
+    text-align: right; }
+  .fi-monitor th:first-child, .fi-monitor td:first-child { text-align: left; }
+  .fi-monitor #fi-status { color: var(--muted); }
+</style>
+
+<div class="fi-monitor">
+  <div id="fi-status">Loading the latest values...</div>
+  <div class="tiles" id="fi-tiles" hidden>
+    <div class="tile"><div class="label">Investor Fears Index</div>
+      <div class="value" id="tile-fi"></div><div class="note" id="tile-date"></div></div>
+    <div class="tile"><div class="label">22-day average</div>
+      <div class="value" id="tile-ma"></div><div class="note">of the daily index</div></div>
+    <div class="tile"><div class="label">Left-tail premium</div>
+      <div class="value" id="tile-left"></div><div class="note">physical less risk-neutral</div></div>
+    <div class="tile"><div class="label">Right-tail premium</div>
+      <div class="value" id="tile-right"></div><div class="note">physical less risk-neutral</div></div>
+  </div>
+
+  <figure id="fig-fi" hidden>
+    <h3>Investor Fears Index</h3>
+    <div class="legend">
+      <span><i style="border-color: var(--blue-soft)"></i>daily</span>
+      <span><i style="border-color: var(--blue)"></i>22-day average</span>
+    </div>
+    <svg role="img" aria-label="Daily Investor Fears Index and its 22-day average"></svg>
+    <div class="tip"></div>
+    <figcaption>Difference of the left-tail and right-tail variance risk premia, one
+      value for each trading day with enough option quotes.</figcaption>
+  </figure>
+
+  <figure id="fig-tails" hidden>
+    <h3>The two tail premia</h3>
+    <div class="legend">
+      <span><i style="border-color: var(--blue)"></i>left tail (crashes)</span>
+      <span><i style="border-color: var(--orange); border-top-style: dashed"></i>right tail (rallies)</span>
+    </div>
+    <svg role="img" aria-label="Left-tail and right-tail variance risk premia by day"></svg>
+    <div class="tip"></div>
+    <figcaption>Each premium is the physical less the risk-neutral expectation of
+      jump variation in that tail; the index is the left one minus the right one.</figcaption>
+  </figure>
+
+  <details id="fi-table" hidden>
+    <summary>Table of the latest values</summary>
+    <table><thead><tr><th>Date</th><th>Index</th><th>22-day average</th>
+      <th>Left tail</th><th>Right tail</th></tr></thead><tbody></tbody></table>
+  </details>
+</div>
+
+<script>
+(function () {
+  // The nightly job (.github/workflows/update_monitor.yml) commits the derived
+  // values to this branch; no option quotes or prices are published.
+  var CSV_URL = "https://raw.githubusercontent.com/lsanborn0/p07_bollerslev_todorov_2011/monitor_history/monitor_history.csv";
+  var root = document.querySelector(".fi-monitor");
+  var status = root.querySelector("#fi-status");
+
+  function parse(text) {
+    var lines = text.trim().split(/\r?\n/);
+    var head = lines[0].split(",");
+    return lines.slice(1).map(function (line) {
+      var cells = line.split(","), row = {};
+      head.forEach(function (name, i) { row[name] = cells[i]; });
+      var d = row.date.split("-");
+      return {
+        date: new Date(Date.UTC(+d[0], +d[1] - 1, +d[2])),
+        label: row.date,
+        fi: parseFloat(row.fi),
+        ma: row.fi_ma22 === "" ? NaN : parseFloat(row.fi_ma22),
+        left: parseFloat(row.vrp_p_left) - parseFloat(row.vrp_q_left),
+        right: parseFloat(row.vrp_p_right) - parseFloat(row.vrp_q_right)
+      };
+    }).filter(function (r) { return isFinite(r.fi); });
+  }
+
+  function fmt(x) { return isFinite(x) ? x.toFixed(4) : "n/a"; }
+
+  var W = 720, H = 280, M = { l: 56, r: 16, t: 10, b: 28 };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo, step = Math.pow(10, Math.floor(Math.log10(span / n)));
+    [1, 2, 5, 10].some(function (m) { if (span / (step * m) <= n) { step *= m; return true; } });
+    var out = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) out.push(v);
+    return out;
+  }
+
+  function lineChart(fig, rows, series) {
+    var svg = fig.querySelector("svg"), tip = fig.querySelector(".tip");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = "";
+    var t0 = rows[0].date.getTime(), t1 = rows[rows.length - 1].date.getTime();
+    if (t1 === t0) t1 = t0 + 864e5;
+    var vals = [];
+    series.forEach(function (s) { rows.forEach(function (r) { if (isFinite(r[s.key])) vals.push(r[s.key]); }); });
+    var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0]));
+    var pad = (hi - lo) * 0.06 || 0.01; lo -= pad; hi += pad;
+    function x(t) { return M.l + (t - t0) / (t1 - t0) * (W - M.l - M.r); }
+    function y(v) { return H - M.b - (v - lo) / (hi - lo) * (H - M.t - M.b); }
+
+    niceTicks(lo, hi, 5).forEach(function (v) {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), "class": "tick",
+        "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+      el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v.toFixed(3);
+    });
+    var months = [], d = new Date(t0);
+    d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+    var every = Math.ceil(((t1 - t0) / 2.6e9) / 6) || 1, k = 0;
+    for (; d.getTime() <= t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), k++) {
+      if (k % every) continue;
+      el("text", { x: x(d.getTime()), y: H - 8, "text-anchor": "middle" }, svg).textContent =
+        d.toISOString().slice(0, 7);
+    }
+    series.forEach(function (s) {
+      var path = "", pen = false;
+      rows.forEach(function (r) {
+        if (!isFinite(r[s.key])) { pen = false; return; }
+        path += (pen ? "L" : "M") + x(r.date.getTime()).toFixed(1) + " " + y(r[s.key]).toFixed(1);
+        pen = true;
+      });
+      el("path", { d: path, fill: "none", stroke: s.color, "stroke-width": s.width,
+        "stroke-linejoin": "round", "stroke-dasharray": s.dash || "" }, svg);
+    });
+    var cross = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--muted)", "stroke-width": 1,
+      visibility: "hidden" }, svg);
+    var dots = series.map(function (s) {
+      return el("circle", { r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2,
+        visibility: "hidden" }, svg);
+    });
+    var hit = el("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b,
+      fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", function (ev) {
+      var box = svg.getBoundingClientRect(), scale = W / box.width;
+      var t = t0 + ((ev.clientX - box.left) * scale - M.l) / (W - M.l - M.r) * (t1 - t0);
+      var best = 0;
+      rows.forEach(function (r, i) {
+        if (Math.abs(r.date.getTime() - t) < Math.abs(rows[best].date.getTime() - t)) best = i;
+      });
+      var r = rows[best], px = x(r.date.getTime());
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px);
+      cross.setAttribute("visibility", "visible");
+      var text = r.label;
+      series.forEach(function (s, i) {
+        var on = isFinite(r[s.key]);
+        dots[i].setAttribute("visibility", on ? "visible" : "hidden");
+        if (on) { dots[i].setAttribute("cx", px); dots[i].setAttribute("cy", y(r[s.key])); }
+        text += "<br>" + s.name + ": " + fmt(r[s.key]);
+      });
+      tip.innerHTML = text;
+      tip.style.display = "block";
+      var figBox = fig.getBoundingClientRect();
+      var left = ev.clientX - figBox.left + 14;
+      if (left + tip.offsetWidth > figBox.width) left = ev.clientX - figBox.left - tip.offsetWidth - 14;
+      tip.style.left = left + "px";
+      tip.style.top = (ev.clientY - figBox.top - 10) + "px";
+    });
+    hit.addEventListener("mouseleave", function () {
+      cross.setAttribute("visibility", "hidden");
+      dots.forEach(function (c) { c.setAttribute("visibility", "hidden"); });
+      tip.style.display = "none";
+    });
+  }
+
+  function show(rows) {
+    var last = rows[rows.length - 1];
+    root.querySelector("#tile-fi").textContent = fmt(last.fi);
+    root.querySelector("#tile-date").textContent = "on " + last.label;
+    root.querySelector("#tile-ma").textContent = fmt(last.ma);
+    root.querySelector("#tile-left").textContent = fmt(last.left);
+    root.querySelector("#tile-right").textContent = fmt(last.right);
+    root.querySelector("#fi-tiles").hidden = false;
+    var figFi = root.querySelector("#fig-fi"), figTails = root.querySelector("#fig-tails");
+    figFi.hidden = false; figTails.hidden = false;
+    lineChart(figFi, rows, [
+      { key: "fi", name: "daily", color: "var(--blue-soft)", width: 1.2 },
+      { key: "ma", name: "22-day average", color: "var(--blue)", width: 2.2 }
+    ]);
+    lineChart(figTails, rows, [
+      { key: "left", name: "left tail", color: "var(--blue)", width: 1.8 },
+      { key: "right", name: "right tail", color: "var(--orange)", width: 1.8, dash: "5 3" }
+    ]);
+    var body = root.querySelector("#fi-table tbody");
+    rows.slice(-15).reverse().forEach(function (r) {
+      var tr = document.createElement("tr");
+      [r.label, fmt(r.fi), fmt(r.ma), fmt(r.left), fmt(r.right)].forEach(function (c) {
+        var td = document.createElement("td"); td.textContent = c; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    root.querySelector("#fi-table").hidden = false;
+    status.textContent = rows.length + " trading days, " + rows[0].label + " to " + last.label + ".";
+  }
+
+  fetch(CSV_URL).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.text();
+  }).then(function (text) {
+    var rows = parse(text);
+    if (!rows.length) throw new Error("the history is empty");
+    show(rows);
+  }).catch(function (err) {
+    status.textContent = "The monitor's data could not be loaded (" + err.message + ").";
+  });
+})();
+</script></section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="project_overview/plain_language_explainer.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Plain-Language Explainer: Tails, Fears, and Risk Premia</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cb/notebooks/lsanborn0--p07_bollerslev_todorov_2011/01_walkthrough.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Replicating Bollerslev and Todorov (2011), “Tails, Fears, and Risk Premia”</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

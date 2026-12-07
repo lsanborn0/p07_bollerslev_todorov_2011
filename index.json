@@ -1,6 +1,6 @@
 {
   "schema": "chartbook/index/v1",
-  "generated_at": "2026-12-06T22:26:16Z",
+  "generated_at": "2026-12-07T00:03:38Z",
   "generator": {
     "name": "chartbook",
     "version": "0.6.0"
@@ -37,6 +37,7 @@
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia",
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update",
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated",
+        "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
         "lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized",
         "lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update",
         "lsanborn0/p07_bollerslev_todorov_2011:p_increments",
@@ -56,6 +57,7 @@
         "lsanborn0/p07_bollerslev_todorov_2011:chart/figure2_update",
         "lsanborn0/p07_bollerslev_todorov_2011:chart/figure6_time_of_day",
         "lsanborn0/p07_bollerslev_todorov_2011:chart/figure6_update",
+        "lsanborn0/p07_bollerslev_todorov_2011:chart/monitor_validation",
         "lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_by_window",
         "lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_sensitivity",
         "lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_sensitivity_full",
@@ -67,20 +69,21 @@
       ],
       "docs": {
         "path": "./README.md",
-        "content_hash": "sha256:a06655f8ef40f0dcfd82c4755714a3a5cece7e2c76ae6c503ce3283b7e8d3dc9"
+        "content_hash": "sha256:ea89b636db36c3e32e5f593164586cec3046ae5dbe112b0e4c85002503ea1dd4"
       },
       "site_dir": {
         "path": "docs_src/site"
       },
       "site_pages": [
         "index_toc.md",
+        "monitor.md",
         "project_overview.md",
         "project_overview/data_sources.md",
         "project_overview/goals.md",
         "project_overview/methodology.md",
         "project_overview/plain_language_explainer.md"
       ],
-      "code_changed_at": "2026-12-06T19:09:30Z"
+      "code_changed_at": "2026-12-06T23:08:48Z"
     },
     {
       "kind": "Dataframe",
@@ -98,11 +101,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/jump_risk_premia.parquet",
-        "modified_at": "2026-12-06T22:23:41Z"
+        "modified_at": "2026-12-06T22:42:35Z"
       },
-      "content_hash": "sha256:bf250ba08dc4616477f87b26c8f65d7611a22ca2a132befaeafc30668fb8f998",
+      "content_hash": "sha256:9b799712542cf958ccf5d357bece7e17a990b0f658e18cd4deaf1c3a505a2afd",
       "size_bytes": 491823,
-      "glimpse": "Rows: 3272\nColumns: 24\n$ date                  <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ RT                             <f64> 3.64162993972043e-06, 6.93134928559954e-06, 1.33467050615043e-07, 3.0800857911260875e-05, 8.83310241812831e-06\n$ LT                             <f64> 0.00840764600606429, 0.00869863692701435, 0.005384421655398933, 0.016211252847442976, 0.014374520295678615\n$ expected_cv_avg                <f64> null, null, null, null, null\n$ erp_q_left                     <f64> -0.02400516983234035, -0.0248359953062051, -0.01537338229910654, -0.04628571154365796, -0.0410415472662979\n$ erp_p_left                     <f64> null, null, null, null, null\n$ erp_left                       <f64> null, null, null, null, null\n$ erp_q_right                    <f64> 1.6398838951843e-05, 3.121296851547884e-05, 6.010233616932525e-07, 0.000138701163167651, 3.97768654140463e-05\n$ erp_p_right                    <f64> null, null, null, null, null\n$ erp_right                      <f64> null, null, null, null, null\n$ erp                            <f64> null, null, null, null, null\n$ erp_options_only               <f64> 0.0239887709933885, 0.024804782337689613, 0.015372781275744846, 0.0461470103804903, 0.041001770400883854\n$ erp_ma22                       <f64> null, null, null, null, null\n$ erp_options_only_ma22          <f64> null, null, null, null, null\n$ vrp_q_left                     <f64> 0.00556369016200079, 0.00575625099566977, 0.003563096468452572, 0.010727662405858917, 0.00951221984070962\n$ vrp_p_left                     <f64> null, null, null, null, null\n$ vrp_left                       <f64> null, null, null, null, null\n$ vrp_q_right                    <f64> 1.9473505691265e-06, 3.706518015161927e-06, 7.1371100654668e-08, 1.6470665382238978e-05, 4.723474736813966e-06\n$ vrp_p_right                    <f64> null, null, null, null, null\n$ vrp_right                      <f64> null, null, null, null, null\n$ vrp                            <f64> null, null, null, null, null\n$ vrp_options_only               <f64> -0.0055656375125699145, -0.00575995751368493, -0.0035631678395532263, -0.010744133071241155, -0.00951694331544644\n$ vrp_ma22                       <f64> null, null, null, null, null\n$ vrp_options_only_ma22          <f64> null, null, null, null, null\n\n",
+      "glimpse": "Rows: 3272\nColumns: 24\n$ date                  <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ RT                             <f64> 3.6416299397181686e-06, 6.931349285599696e-06, 1.334670506149272e-07, 3.080085791124695e-05, 8.83310241812977e-06\n$ LT                             <f64> 0.00840764600606422, 0.0086986369270146, 0.0053844216553988, 0.016211252847443083, 0.014374520295677868\n$ expected_cv_avg                <f64> null, null, null, null, null\n$ erp_q_left                     <f64> -0.0240051698323398, -0.024835995306205436, -0.015373382299105938, -0.04628571154365762, -0.0410415472662952\n$ erp_p_left                     <f64> null, null, null, null, null\n$ erp_left                       <f64> null, null, null, null, null\n$ erp_q_right                    <f64> 1.639883895183298e-05, 3.121296851547986e-05, 6.01023361692737e-07, 0.00013870116316758968, 3.977686541405328e-05\n$ erp_p_right                    <f64> null, null, null, null, null\n$ erp_right                      <f64> null, null, null, null, null\n$ erp                            <f64> null, null, null, null, null\n$ erp_options_only               <f64> 0.023988770993387972, 0.024804782337689957, 0.015372781275744245, 0.04614701038049003, 0.04100177040088114\n$ erp_ma22                       <f64> null, null, null, null, null\n$ erp_options_only_ma22          <f64> null, null, null, null, null\n$ vrp_q_left                     <f64> 0.00556369016200093, 0.005756250995670127, 0.003563096468452605, 0.010727662405859355, 0.00951221984070946\n$ vrp_p_left                     <f64> null, null, null, null, null\n$ vrp_left                       <f64> null, null, null, null, null\n$ vrp_q_right                    <f64> 1.9473505691253e-06, 3.70651801516203e-06, 7.13711006546064e-08, 1.647066538223162e-05, 4.72347473681477e-06\n$ vrp_p_right                    <f64> null, null, null, null, null\n$ vrp_right                      <f64> null, null, null, null, null\n$ vrp                            <f64> null, null, null, null, null\n$ vrp_options_only               <f64> -0.005565637512570057, -0.00575995751368529, -0.00356316783955326, -0.010744133071241587, -0.00951694331544627\n$ vrp_ma22                       <f64> null, null, null, null, null\n$ vrp_options_only_ma22          <f64> null, null, null, null, null\n\n",
       "last_dates": {
         "min": "2008-12-31 00:00:00",
         "max": "2008-12-31 00:00:00"
@@ -606,11 +609,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/jump_risk_premia_update.parquet",
-        "modified_at": "2026-12-06T22:23:46Z"
+        "modified_at": "2026-12-06T22:43:50Z"
       },
-      "content_hash": "sha256:26983700f244a95df060473186d5ed6cc59dec5507f8b940f806060195ba1e20",
+      "content_hash": "sha256:24dd2fc09f174c98904577aa82525ee2382272f862d329eda6a69550ac5d99c7",
       "size_bytes": 944833,
-      "glimpse": "Rows: 4191\nColumns: 24\n$ date                  <datetime[ns]> 2009-01-02 00:00:00, 2009-01-05 00:00:00, 2009-01-06 00:00:00, 2009-01-07 00:00:00, 2009-01-08 00:00:00\n$ RT                             <f64> 0.03431062230500836, 0.03856054627580364, 0.03114630403661107, 0.04648500088127133, 0.03546602455177075\n$ LT                             <f64> 0.11874718952294422, 0.11971830752061138, 0.10865140526947344, 0.15952612687650478, 0.1395903012784756\n$ expected_cv_avg                <f64> 0.5774070738560394, 0.6313110427724395, 0.7895198068140125, 0.49511246540680337, 0.5217633410510716\n$ erp_q_left                     <f64> -0.3390421587154517, -0.34181485543037377, -0.31021708503603773, -0.455472526507878, -0.3985525659287302\n$ erp_p_left                     <f64> -2.7153013536907476e-07, -3.5138883062493076e-07, -5.857750127258496e-07, -1.4961072591816782e-07, -1.890939810320561e-07\n$ erp_left                       <f64> 0.3390418871853163, 0.341814504041543, 0.310216499261025, 0.455472376897152, 0.39855237683474914\n$ erp_q_right                    <f64> 0.1545061905879815, 0.173644274332976, 0.14025676202583456, 0.2093293540932308, 0.159709150713773\n$ erp_p_right                    <f64> 4.4561865502129055e-05, 5.748863482753602e-05, 9.542885034663716e-05, 2.4826706078194667e-05, 3.12178815092258e-05\n$ erp_right                      <f64> -0.15446162872247937, -0.1735867856981485, -0.14016133317548793, -0.2093045273871526, -0.15967793283226384\n$ erp                            <f64> 0.184580258462837, 0.16822771834339462, 0.17005516608553709, 0.24616784950999937, 0.2388744440024853\n$ erp_options_only               <f64> 0.18453596812747017, 0.16817058109739771, 0.16996032301020317, 0.2461431724146471, 0.2388434152149571\n$ erp_ma22                       <f64> 0.0802050971453511, 0.0939848365366315, 0.10158901569084028, 0.11736492952674742, 0.12468817387270766\n$ erp_options_only_ma22          <f64> 0.0797900010433149, 0.0935934622539657, 0.10122908040519409, 0.1170431328922328, 0.12441018592331453\n$ vrp_q_left                     <f64> 0.07857996990328994, 0.0792225992011773, 0.0718991682272675, 0.10556509420647846, 0.0923727266078526\n$ vrp_p_left                     <f64> 3.5231193660877325e-08, 4.559290601460853e-08, 7.60046500437084e-08, 1.94120790732966e-08, 2.45350544859095e-08\n$ vrp_left                       <f64> -0.0785799346720963, -0.0792225536082713, -0.07189909222261744, -0.10556507479439939, -0.09237270207279814\n$ vrp_q_right                    <f64> 0.018347501250462535, 0.020620135208406075, 0.016655391650404187, 0.02485771328234934, 0.0189653490988289\n$ vrp_p_right                    <f64> 5.21427891683587e-06, 6.7268677637514e-06, 1.116633329447534e-05, 2.9050258246443136e-06, 3.6528708919077743e-06\n$ vrp_right                      <f64> -0.0183422869715457, -0.020613408340642323, -0.016644225317109712, -0.0248548082565247, -0.018961696227936985\n$ vrp                            <f64> -0.096922221643642, -0.0998359619489136, -0.08854331753972715, -0.13041988305092408, -0.11133439830073513\n$ vrp_options_only               <f64> -0.0969274711537525, -0.0998427344095834, -0.08855455987767166, -0.13042280748882779, -0.11133807570668153\n$ vrp_ma22                       <f64> -0.25972004532723475, -0.24339487409005026, -0.2292367214763831, -0.21317829070934832, -0.20153038966963333\n$ vrp_options_only_ma22          <f64> -0.2597692523977258, -0.243441269032465, -0.22927938944976445, -0.21321643749613914, -0.201563343109679\n\n",
+      "glimpse": "Rows: 4191\nColumns: 24\n$ date                  <datetime[ns]> 2009-01-02 00:00:00, 2009-01-05 00:00:00, 2009-01-06 00:00:00, 2009-01-07 00:00:00, 2009-01-08 00:00:00\n$ RT                             <f64> 0.034310622305007074, 0.03856054627580316, 0.03114630403661025, 0.046485000881269355, 0.03546602455177252\n$ LT                             <f64> 0.11874718952294379, 0.11971830752061573, 0.10865140526947344, 0.15952612687650478, 0.13959030127847244\n$ expected_cv_avg                <f64> 0.5774070738560435, 0.631311042772443, 0.7895198068140156, 0.495112465406807, 0.521763341051075\n$ erp_q_left                     <f64> -0.3390421587154457, -0.34181485543038137, -0.31021708503603335, -0.4554725265078715, -0.3985525659287155\n$ erp_p_left                     <f64> -2.715301353690808e-07, -3.513888306249362e-07, -5.85775012725854e-07, -1.4961072591817338e-07, -1.8909398103206154e-07\n$ erp_left                       <f64> 0.3390418871853103, 0.3418145040415507, 0.31021649926102063, 0.4554723768971456, 0.3985523768347345\n$ erp_q_right                    <f64> 0.15450619058797727, 0.1736442743329756, 0.14025676202583223, 0.209329354093224, 0.1597091507137826\n$ erp_p_right                    <f64> 4.456183410982718e-05, 5.748859432876926e-05, 9.54287831202922e-05, 2.4826688588634337e-05, 3.121785951730197e-05\n$ erp_right                      <f64> -0.15446162875386743, -0.17358678573864683, -0.140161333242712, -0.20930452740463532, -0.15967793285426532\n$ erp                            <f64> 0.18458025843144288, 0.1682277183029039, 0.1700551660183087, 0.24616784949251028, 0.23887444398046917\n$ erp_options_only               <f64> 0.18453596812746842, 0.16817058109740576, 0.16996032301020111, 0.24614317241464756, 0.2388434152149329\n$ erp_ma22                       <f64> 0.080205096851095, 0.0939848362591922, 0.10158901543568775, 0.11736492929863047, 0.12468817367564448\n$ erp_options_only_ma22          <f64> 0.07979000104329484, 0.09359346225394725, 0.10122908040517715, 0.117043132892217, 0.124410185923299\n$ vrp_q_left                     <f64> 0.07857996990329236, 0.0792225992011829, 0.07189916822726995, 0.1055650942064821, 0.0923727266078537\n$ vrp_p_left                     <f64> 3.52311936608781e-08, 4.559290601460924e-08, 7.600465004370895e-08, 1.9412079073297322e-08, 2.453505448591021e-08\n$ vrp_left                       <f64> -0.0785799346720987, -0.0792225536082769, -0.0718990922226199, -0.105565074794403, -0.0923727020727992\n$ vrp_q_right                    <f64> 0.01834750125046194, 0.020620135208405926, 0.016655391650403834, 0.024857713282348412, 0.01896534909882994\n$ vrp_p_right                    <f64> 5.2142750710233875e-06, 6.72686280232285e-06, 1.116632505870093e-05, 2.905023682030822e-06, 3.652868197718112e-06\n$ vrp_right                      <f64> -0.018342286975390917, -0.0206134083456036, -0.01664422532534513, -0.024854808258666383, -0.018961696230632222\n$ vrp                            <f64> -0.0969222216474896, -0.0998359619538805, -0.08854331754796504, -0.1304198830530694, -0.11133439830343145\n$ vrp_options_only               <f64> -0.0969274711537543, -0.09984273440958885, -0.0885545598776738, -0.1304228074888305, -0.11133807570668365\n$ vrp_ma22                       <f64> -0.2597200453632875, -0.24339487412404284, -0.22923672150764515, -0.213178290737298, -0.2015303896937784\n$ vrp_options_only_ma22          <f64> -0.25976925239773235, -0.24344126903247132, -0.22927938944977033, -0.2132164374961447, -0.20156334310968418\n\n",
       "last_dates": {
         "min": "2025-08-29 00:00:00",
         "max": "2025-08-29 00:00:00"
@@ -1109,11 +1112,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/jump_risk_premia_update_reestimated.parquet",
-        "modified_at": "2026-12-06T22:23:46Z"
+        "modified_at": "2026-12-06T22:43:50Z"
       },
-      "content_hash": "sha256:debbd420a42d9e53f8185eb4dbea1a1e02db9b02bf9fa4724161b0e2cd1c7444",
+      "content_hash": "sha256:735e51b581a6bdd7a3836b726feb9ac8461747b2ccb895bc893946c4aacbbe73",
       "size_bytes": 1375635,
-      "glimpse": "Rows: 7463\nColumns: 24\n$ date                  <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ RT                             <f64> 3.64162993972043e-06, 6.93134928559954e-06, 1.33467050615043e-07, 3.0800857911260875e-05, 8.83310241812831e-06\n$ LT                             <f64> 0.00840764600606429, 0.00869863692701435, 0.005384421655398933, 0.016211252847442976, 0.014374520295678615\n$ expected_cv_avg                <f64> null, null, null, null, null\n$ erp_q_left                     <f64> -0.022389452507087466, -0.0231643575637354, -0.0143386451861477, -0.04317035653575488, -0.03827916152037387\n$ erp_p_left                     <f64> null, null, null, null, null\n$ erp_left                       <f64> null, null, null, null, null\n$ erp_q_right                    <f64> 1.3793609354768026e-05, 2.625426688862031e-05, 5.055407574055395e-07, 0.00011666616565994762, 3.3457645659534655e-05\n$ erp_p_right                    <f64> null, null, null, null, null\n$ erp_right                      <f64> null, null, null, null, null\n$ erp                            <f64> null, null, null, null, null\n$ erp_options_only               <f64> 0.0223756588977327, 0.023138103296846787, 0.0143381396453903, 0.04305369037009493, 0.038245703874714335\n$ erp_ma22                       <f64> null, null, null, null, null\n$ erp_options_only_ma22          <f64> null, null, null, null, null\n$ vrp_q_left                     <f64> 0.005993495175207935, 0.0062009316775875, 0.00383835204165848, 0.011556393508378449, 0.010247055831791346\n$ vrp_p_left                     <f64> null, null, null, null, null\n$ vrp_left                       <f64> null, null, null, null, null\n$ vrp_q_right                    <f64> 1.7654759515554512e-06, 3.3603443178239276e-06, 6.4705330329084e-08, 1.4932372270034162e-05, 4.282321420618878e-06\n$ vrp_p_right                    <f64> null, null, null, null, null\n$ vrp_right                      <f64> null, null, null, null, null\n$ vrp                            <f64> null, null, null, null, null\n$ vrp_options_only               <f64> -0.00599526065115949, -0.006204292021905326, -0.003838416746988808, -0.011571325880648483, -0.010251338153211964\n$ vrp_ma22                       <f64> null, null, null, null, null\n$ vrp_options_only_ma22          <f64> null, null, null, null, null\n\n",
+      "glimpse": "Rows: 7463\nColumns: 24\n$ date                  <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ RT                             <f64> 3.6416299397181686e-06, 6.931349285599696e-06, 1.334670506149272e-07, 3.080085791124695e-05, 8.83310241812977e-06\n$ LT                             <f64> 0.00840764600606422, 0.0086986369270146, 0.0053844216553988, 0.016211252847443083, 0.014374520295677868\n$ expected_cv_avg                <f64> null, null, null, null, null\n$ erp_q_left                     <f64> -0.022389452507087185, -0.023164357563735964, -0.014338645186147286, -0.043170356535755, -0.03827916152037173\n$ erp_p_left                     <f64> null, null, null, null, null\n$ erp_left                       <f64> null, null, null, null, null\n$ erp_q_right                    <f64> 1.3793609354759461e-05, 2.625426688862091e-05, 5.055407574051007e-07, 0.00011666616565989488, 3.34576456595402e-05\n$ erp_p_right                    <f64> null, null, null, null, null\n$ erp_right                      <f64> null, null, null, null, null\n$ erp                            <f64> null, null, null, null, null\n$ erp_options_only               <f64> 0.022375658897732426, 0.023138103296847342, 0.01433813964538988, 0.0430536903700951, 0.0382457038747122\n$ erp_ma22                       <f64> null, null, null, null, null\n$ erp_options_only_ma22          <f64> null, null, null, null, null\n$ vrp_q_left                     <f64> 0.00599349517520797, 0.006200931677587767, 0.00383835204165844, 0.0115563935083787, 0.010247055831790966\n$ vrp_p_left                     <f64> null, null, null, null, null\n$ vrp_left                       <f64> null, null, null, null, null\n$ vrp_q_right                    <f64> 1.7654759515543534e-06, 3.3603443178240017e-06, 6.47053303290278e-08, 1.49323722700274e-05, 4.282321420619582e-06\n$ vrp_p_right                    <f64> null, null, null, null, null\n$ vrp_right                      <f64> null, null, null, null, null\n$ vrp                            <f64> null, null, null, null, null\n$ vrp_options_only               <f64> -0.005995260651159526, -0.00620429202190559, -0.003838416746988769, -0.011571325880648726, -0.010251338153211585\n$ vrp_ma22                       <f64> null, null, null, null, null\n$ vrp_options_only_ma22          <f64> null, null, null, null, null\n\n",
       "last_dates": {
         "min": "2025-08-29 00:00:00",
         "max": "2025-08-29 00:00:00"
@@ -1600,6 +1603,377 @@
     {
       "kind": "Dataframe",
       "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history"
+      },
+      "pipeline": "lsanborn0/p07_bollerslev_todorov_2011",
+      "name": "Live monitor: Investor Fears Index history",
+      "description": "Daily Investor Fears Index (left-tail minus right-tail jump risk premium) from E-mini options, from LIVE_START_DATE; the nightly job extends it",
+      "location": {
+        "kind": "file",
+        "path": "./_output/monitor_history.csv",
+        "modified_at": "2026-12-06T22:49:58Z"
+      },
+      "content_hash": "sha256:ac7614633a35a73c7903735a7dfb583d07dcdeda725ee0845c1db62cbde89e51",
+      "size_bytes": 103783,
+      "glimpse": "Rows: 339\nColumns: 17\n$ date                   <str> '2025-08-01', '2025-08-04', '2025-08-05', '2025-08-06', '2025-08-07'\n$ exdate                 <str> '2025-08-29', '2025-08-29', '2025-08-29', '2025-08-29', '2025-08-29'\n$ bus_days_to_settlement <i64> 20, 19, 18, 17, 16\n$ RT                     <f64> 0.000473723711188187, 0.00032819224608565635, 0.000370090015200163, 0.000291544816045919, 0.00041008750604510535\n$ LT                     <f64> 0.03442329746635904, 0.020867017625525817, 0.02051691239869127, 0.0172425196297001, 0.0164588141804998\n$ QV                     <f64> 0.04166041402371656, 0.028305164414605427, 0.029449057167725223, 0.02567507923553341, 0.02613667644070993\n$ expected_cv_avg        <f64> 0.7057073243590416, 0.681575728729767, 0.679289689289008, 0.6800285205244245, 0.723216477536219\n$ vrp_q_left             <f64> 0.022779332207738815, 0.01380857621618404, 0.013576896979831863, 0.0114100946641513, 0.010891484069167035\n$ vrp_p_left             <f64> 5.989383699528085e-08, 5.52551253620077e-08, 5.48156899466759e-08, 5.495771226046743e-08, 6.325954532967726e-08\n$ vrp_q_right            <f64> 0.0002533223182644026, 0.00017549980854091767, 0.00019790451354411993, 0.00015590270643932823, 0.0002192930505041687\n$ vrp_p_right            <f64> 8.81448093219958e-06, 8.13732939365276e-06, 8.07318133033072e-06, 8.09391351544912e-06, 9.30580153091683e-06\n$ fi                     <f64> -0.02253476447656962, -0.013641158481911414, -0.013387010831928127, -0.011262230913515164, -0.010681433560648454\n$ fi_ma22                <f64> null, null, null, null, null\n$ cv                     <f64> 3.2338539798730855e-05, 1.4991347022999386e-05, 1.849980087090667e-05, 1.9787197684317638e-05, 2.768350797738796e-05\n$ rjv                    <f64> 8.582531035615134e-06, 0.0, 1.801863452578342e-06, 5.050867280098876e-06, 6.877457761416282e-06\n$ ljv                    <f64> 1.2062157729097613e-05, 0.0, 3.56138765210391e-06, 3.14383056140237e-06, 8.92985241894285e-06\n$ r_on_sq                <f64> 0.00014421211363582222, 5.6996531701817924e-05, 8.170862249431087e-07, 2.2495272339691817e-06, 4.26771493083404e-05\n\n",
+      "last_dates": {
+        "min": "2026-12-04 00:00:00",
+        "max": "2026-12-04 00:00:00"
+      },
+      "row_count": 339,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "string"
+        },
+        {
+          "name": "exdate",
+          "dtype": "string"
+        },
+        {
+          "name": "bus_days_to_settlement",
+          "dtype": "int64"
+        },
+        {
+          "name": "RT",
+          "dtype": "float64"
+        },
+        {
+          "name": "LT",
+          "dtype": "float64"
+        },
+        {
+          "name": "QV",
+          "dtype": "float64"
+        },
+        {
+          "name": "expected_cv_avg",
+          "dtype": "float64"
+        },
+        {
+          "name": "vrp_q_left",
+          "dtype": "float64"
+        },
+        {
+          "name": "vrp_p_left",
+          "dtype": "float64"
+        },
+        {
+          "name": "vrp_q_right",
+          "dtype": "float64"
+        },
+        {
+          "name": "vrp_p_right",
+          "dtype": "float64"
+        },
+        {
+          "name": "fi",
+          "dtype": "float64"
+        },
+        {
+          "name": "fi_ma22",
+          "dtype": "float64"
+        },
+        {
+          "name": "cv",
+          "dtype": "float64"
+        },
+        {
+          "name": "rjv",
+          "dtype": "float64"
+        },
+        {
+          "name": "ljv",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_on_sq",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-08-01T00:00:00",
+        "last": "2026-12-04T00:00:00"
+      },
+      "access_types": [
+        "Course subscription",
+        "Public"
+      ],
+      "date_col": "date",
+      "license": "Derived values only; no Databento quotes or prices are published",
+      "provider_links": [
+        "https://databento.com/",
+        "https://fred.stlouisfed.org/"
+      ],
+      "providers": [
+        "Databento",
+        "Federal Reserve Bank of St. Louis (FRED)"
+      ],
+      "pull_method": "src/pull_databento.py, src/pull_databento_futures.py, src/pull_fred.py, src/monitor_measures.py (nightly: src/update_monitor.py)",
+      "restrictions": "The Databento data are not redistributed; the history carries computed measures",
+      "sources": [
+        "Databento CME Globex MDP 3.0 (E-mini S&P 500 options and futures)",
+        "FRED (1- and 3-month Treasury yields)"
+      ],
+      "tags": [
+        "Live Monitor",
+        "Investor Fears Index",
+        "Q Side",
+        "P Side"
+      ],
+      "docs": {
+        "text": "One row per NYSE session with a usable index value. The nightly workflow appends\nnew sessions to the `monitor_history` branch; this file is the build from `doit\nfill_history`, through LIVE_BACKFILL_END_DATE.\n\n- `fi`: the Investor Fears Index of eq. 32, VRP^- - VRP^+ = (P left - Q left) - (P right - Q right).\n- `fi_ma22`: its 22-day moving average.\n- `LT`, `RT`, `QV`: risk-neutral left and right tail measures and variance (E-mini options).\n- `exdate`, `bus_days_to_settlement`: the option expiry used and its business-time horizon.\n- `vrp_q_left`, `vrp_p_left`, `vrp_q_right`, `vrp_p_right`: the Q and P parts of each tail's premium.\n- `expected_cv_avg`, `cv`, `rjv`, `ljv`, `r_on_sq`: the VAR forecast and the day's E-mini realized measures.\n- The P parameters are fixed 2003-2008 estimates (`data_manual/monitor_parameters.json`).\n\nSessions that could not be scored are listed in `monitor_excluded_days.csv`.\n",
+        "content_hash": "sha256:336d3e0b8e1483c1584f83c62b8a82f7c26df5fd785eaa9097d7c8c70c1505d7"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#exdate",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "exdate"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "exdate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#bus_days_to_settlement",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "bus_days_to_settlement"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "bus_days_to_settlement",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#RT",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "RT"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "RT",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#LT",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "LT"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "LT",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#QV",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "QV"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "QV",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#expected_cv_avg",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "expected_cv_avg"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "expected_cv_avg",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#vrp_q_left",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "vrp_q_left"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "vrp_q_left",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#vrp_p_left",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "vrp_p_left"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "vrp_p_left",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#vrp_q_right",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "vrp_q_right"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "vrp_q_right",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#vrp_p_right",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "vrp_p_right"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "vrp_p_right",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#fi",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "fi"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "fi",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#fi_ma22",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "fi_ma22"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "fi_ma22",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#cv",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "cv"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "cv",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#rjv",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "rjv"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "rjv",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#ljv",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "ljv"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "ljv",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history#r_on_sq",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "dataframe",
+        "name": "monitor_history",
+        "part": "r_on_sq"
+      },
+      "dataframe": "lsanborn0/p07_bollerslev_todorov_2011:monitor_history",
+      "column": "r_on_sq",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
       "id": "lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized",
       "ref": {
         "scope": "lsanborn0",
@@ -1613,9 +1987,9 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_panel/daily_realized.parquet",
-        "modified_at": "2026-12-06T22:22:45Z"
+        "modified_at": "2026-12-06T22:41:23Z"
       },
-      "content_hash": "sha256:8493b5b63bdd5d6e67d87b75d9ec5ca710299f2d0668e162077660edc5734a89",
+      "content_hash": "sha256:72b6fbcf122dbd46e7a3294671a1699551a9dabfef8c8009cb0f03a69e90d2e2",
       "size_bytes": 90411,
       "glimpse": "Rows: 1338\nColumns: 13\n$ date          <datetime[ns]> 2003-09-10 00:00:00, 2003-09-11 00:00:00, 2003-09-12 00:00:00, 2003-09-15 00:00:00, 2003-09-16 00:00:00\n$ rv                     <f64> 5.890174280864247e-05, 4.030231294189624e-05, 5.113576650105728e-05, 3.32598501872947e-05, 2.5217736047479184e-05\n$ cv                     <f64> 5.890174280864247e-05, 4.030231294189624e-05, 4.603368720819637e-05, 3.32598501872947e-05, 2.5217736047479184e-05\n$ rjv                    <f64> 0.0, 0.0, 5.1020792928609045e-06, 0.0, 0.0\n$ ljv                    <f64> 0.0, 0.0, 0.0, 0.0, 0.0\n$ n_increments           <i64> 80, 80, 80, 80, 80\n$ early_close           <bool> False, False, False, False, False\n$ r_on                   <f64> null, 0.0029377224417865833, -0.0034275115570201464, 0.00048782868424446235, 0.00342348845152074\n$ r_on_sq                <f64> null, 8.63021314497653e-06, 1.1747835473506668e-05, 2.3797682517168335e-07, 1.1720273177695872e-05\n$ n_jump_pos             <i64> 0, 0, 1, 0, 0\n$ n_jump_neg             <i64> 0, 0, 0, 0, 0\n$ n_trades               <i64> 25295, 21951, 25421, 15291, 18580\n$ n_filled_bars          <i64> 0, 0, 0, 0, 0\n\n",
       "last_dates": {
@@ -1908,9 +2282,9 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_panel_update/daily_realized.parquet",
-        "modified_at": "2026-12-06T22:22:42Z"
+        "modified_at": "2026-12-06T22:41:55Z"
       },
-      "content_hash": "sha256:1dd57cf0bcf5c5c93d404ddf4272cc72fa099826e6f386431c25af789c07b67a",
+      "content_hash": "sha256:e15e50242e1c54da806eafecb7d8004fd68e56770b5b74c684512bbb5eb07cb1",
       "size_bytes": 274982,
       "glimpse": "Rows: 4191\nColumns: 13\n$ date          <datetime[ns]> 2009-01-02 00:00:00, 2009-01-05 00:00:00, 2009-01-06 00:00:00, 2009-01-07 00:00:00, 2009-01-08 00:00:00\n$ rv                     <f64> 0.00014138704736397, 0.000164942670386696, 0.00021471279413520973, 0.000155355508904249, 0.0001856062610549121\n$ cv                     <f64> 0.00012079664547647354, 0.00015389695949853425, 0.00021471279413520973, 0.000155355508904249, 0.0001856062610549121\n$ rjv                    <f64> 2.05904018874965e-05, 1.1045710888161729e-05, 0.0, 0.0, 0.0\n$ ljv                    <f64> 0.0, 0.0, 0.0, 0.0, 0.0\n$ n_increments           <i64> 80, 80, 80, 80, 80\n$ early_close           <bool> False, False, False, False, False\n$ r_on                   <f64> 0.001439088088067919, -0.00647530861730594, 0.00898386170761611, -0.016285072756050845, -0.006194710075284604\n$ r_on_sq                <f64> 2.0709745252189787e-06, 4.192962168935658e-05, 8.07097711815711e-05, 0.00026520359466986943, 3.83744329168326e-05\n$ n_jump_pos             <i64> 1, 1, 0, 0, 0\n$ n_jump_neg             <i64> 0, 0, 0, 0, 0\n$ n_trades               <i64> 566660, 630474, 854845, 675488, 642357\n$ n_filled_bars          <i64> 2, 2, 2, 2, 2\n\n",
       "last_dates": {
@@ -2202,11 +2576,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_panel/increments.parquet",
-        "modified_at": "2026-12-06T22:22:45Z"
+        "modified_at": "2026-12-06T22:41:23Z"
       },
-      "content_hash": "sha256:59b0475561510d8829ce2d2ead59cc08f0c2dd7c997f0513ac604003fe7402a1",
-      "size_bytes": 3061723,
-      "glimpse": "Rows: 106571\nColumns: 8\n$ date        <datetime[ns]> 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00\n$ timestamp   <datetime[ns]> 2003-09-10 09:40:00, 2003-09-10 09:45:00, 2003-09-10 09:50:00, 2003-09-10 09:55:00, 2003-09-10 10:00:00\n$ bar                  <i64> 1, 2, 3, 4, 5\n$ r                    <f64> 0.0006820285742046295, -0.00136452262887321, -0.000195083886690206, 0.001842024993451652, 0.0004964735875825355\n$ n_trades             <i64> 354, 541, 520, 519, 449\n$ alpha                <f64> 0.004296255360255605, 0.00434588589508774, 0.004170678974930995, 0.004143392273845825, 0.00394444146851357\n$ jump                  <i8> 0, 0, 0, 0, 0\n$ early_close         <bool> False, False, False, False, False\n\n",
+      "content_hash": "sha256:a272133b53261f0259033658079ea68a0e0138d134b087adb3288da665dce61a",
+      "size_bytes": 3062838,
+      "glimpse": "Rows: 106571\nColumns: 8\n$ date        <datetime[ns]> 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00\n$ timestamp   <datetime[ns]> 2003-09-10 09:40:00, 2003-09-10 09:45:00, 2003-09-10 09:50:00, 2003-09-10 09:55:00, 2003-09-10 10:00:00\n$ bar                  <i64> 1, 2, 3, 4, 5\n$ r                    <f64> 0.0006820285742046295, -0.00136452262887321, -0.000195083886690206, 0.001842024993451652, 0.0004964735875825355\n$ n_trades             <i64> 354, 541, 520, 519, 449\n$ alpha                <f64> 0.004296255360255605, 0.00434588589508774, 0.004170678974931, 0.004143392273845825, 0.00394444146851357\n$ jump                  <i8> 0, 0, 0, 0, 0\n$ early_close         <bool> False, False, False, False, False\n\n",
       "last_dates": {
         "min": "2008-12-31 00:00:00",
         "max": "2008-12-31 00:00:00"
@@ -2398,11 +2772,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_tail_sensitivity.parquet",
-        "modified_at": "2026-12-06T22:25:03Z"
+        "modified_at": "2026-12-06T22:42:28Z"
       },
-      "content_hash": "sha256:07264806e897f106be406ce7e78450a2704920b022b087e2947c66562609b9e2",
-      "size_bytes": 26873,
-      "glimpse": "Rows: 132\nColumns: 22\n$ window                      <str> 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008'\n$ start              <datetime[ns]> 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00\n$ end                <datetime[ns]> 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00\n$ move                        <f64> 0.004, 0.004, 0.005, 0.005, 0.006\n$ method                      <str> 'paper', 'jump_conditioned', 'paper', 'jump_conditioned', 'paper'\n$ n_left                      <i64> 751, 111, 457, 65, 267\n$ n_right                     <i64> 731, 145, 457, 97, 295\n$ mean_cv                     <f64> 0.8916908752025153, 0.8916908752025153, 0.8916908752025153, 0.8916908752025153, 0.8916908752025153\n$ xi_left                     <f64> 0.10745368247339976, 0.506029912445634, 0.13804013268418291, 0.0888668301413554, 0.11763042592612842\n$ se_xi_left                  <f64> 0.05911559700924324, 0.2147761821761498, 0.06598310755560015, 0.1699917015141282, 0.0760659765105323\n$ sigma_left                  <f64> 0.0019120088373281955, 0.0018414560673640481, 0.0019153251274673692, 0.0039157409587823435, 0.002160489494637741\n$ a_left                      <f64> -0.40948930656844984, 0.0799624285492391, -0.349504781287467, 0.03065054312941335, -0.22229270128447\n$ b_left                      <f64> 0.956723066261232, 0.02929241195875329, 0.6622479618744634, 0.030061011458671155, 0.4013567091209196\n$ rate_left                   <f64> 198.91529218876985, 29.400262893413384, 121.04432560621547, 17.216370162809643, 70.7195512841565\n$ intensity_left_10           <f64> 2.6477337492819366e-06, 0.0344387086450989, 1.977685816642711e-05, 1.7538896808958228e-05, 6.52909198225256e-06\n$ xi_right                    <f64> 0.16668715847112173, 0.308228808713633, 0.16789905060121177, 0.14013556576279074, 0.19660065390962833\n$ se_xi_right                 <f64> 0.06515724640921555, 0.16016454671846614, 0.05859902213323454, 0.1826137721209423, 0.06851547412194295\n$ sigma_right                 <f64> 0.00202179154776817, 0.002798622266007153, 0.00217287424299407, 0.003994320875507087, 0.0022403974083648414\n$ a_right                     <f64> -0.3714720506749778, 0.0812272022696481, -0.3025966261423122, 0.0306464225452325, -0.2427820109431525\n$ b_right                     <f64> 0.909607801879736, 0.056801994865356135, 0.624813212585599, 0.05690564328020072, 0.4411942454298476\n$ rate_right                  <f64> 193.61794752329, 38.4057488247292, 121.04432560621544, 25.692121627577464, 78.13583381582836\n$ intensity_right_10          <f64> 0.00038653205864592186, 0.013624305865587345, 0.0003950031623938502, 0.0007346123321391894, 0.000953441461232549\n\n",
+      "content_hash": "sha256:01b103d26b871c97e86a0b41ff090ac1af1271c3ffb1824a003f30b6e545a236",
+      "size_bytes": 26888,
+      "glimpse": "Rows: 132\nColumns: 22\n$ window                      <str> 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008', 'Sep 2003–Dec 2008'\n$ start              <datetime[ns]> 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00, 2003-09-10 00:00:00\n$ end                <datetime[ns]> 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00, 2008-12-31 00:00:00\n$ move                        <f64> 0.004, 0.004, 0.005, 0.005, 0.006\n$ method                      <str> 'paper', 'jump_conditioned', 'paper', 'jump_conditioned', 'paper'\n$ n_left                      <i64> 751, 111, 457, 65, 267\n$ n_right                     <i64> 731, 145, 457, 97, 295\n$ mean_cv                     <f64> 0.8916908752025153, 0.8916908752025153, 0.8916908752025153, 0.8916908752025153, 0.8916908752025153\n$ xi_left                     <f64> 0.10745368247339976, 0.506029912445634, 0.13804013268418291, 0.0888668301413554, 0.11763042592612842\n$ se_xi_left                  <f64> 0.05911559700924324, 0.2147761821761499, 0.06598310756037006, 0.16999170151412818, 0.0760659765100633\n$ sigma_left                  <f64> 0.0019120088373281955, 0.0018414560673640481, 0.0019153251274673692, 0.0039157409587823435, 0.002160489494637741\n$ a_left                      <f64> -0.4094893065684494, 0.0799624285492391, -0.34950478128746665, 0.03065054312941335, -0.22229270128446982\n$ b_left                      <f64> 0.9567230662612316, 0.029292411958753282, 0.662247961874463, 0.030061011458671155, 0.4013567091209194\n$ rate_left                   <f64> 198.91529218876985, 29.400262893413387, 121.04432560621544, 17.216370162809643, 70.7195512841565\n$ intensity_left_10           <f64> 2.6477337492819366e-06, 0.0344387086450989, 1.97768581664271e-05, 1.7538896808958228e-05, 6.529091982252562e-06\n$ xi_right                    <f64> 0.1666871598113481, 0.308228808713633, 0.16789905060121177, 0.14013556620839426, 0.19660063243452366\n$ se_xi_right                 <f64> 0.06515724840743006, 0.16016454678245978, 0.05859902214559957, 0.18261377337717907, 0.0685154689292238\n$ sigma_right                 <f64> 0.0020217915895760345, 0.002798622266007153, 0.00217287424299407, 0.00399432088172005, 0.0022403974384941636\n$ a_right                     <f64> -0.3714720506749776, 0.0812272022696481, -0.3025966261423117, 0.030646422545232515, -0.24278201094315227\n$ b_right                     <f64> 0.909607801879736, 0.05680199486535613, 0.6248132125855985, 0.0569056432802007, 0.4411942454298474\n$ rate_right                  <f64> 193.61794752329, 38.4057488247292, 121.04432560621545, 25.692121627577464, 78.13583381582836\n$ intensity_right_10          <f64> 0.0003865321254532825, 0.013624305865587345, 0.00039500316239385027, 0.000734612350028718, 0.00095344081354803\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -2870,11 +3244,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_panel/tod_factor.parquet",
-        "modified_at": "2026-12-06T22:22:45Z"
+        "modified_at": "2026-12-06T22:41:23Z"
       },
-      "content_hash": "sha256:d3677dd8b6c2452a4146a923bf6a3e81657a0389476bb3e0f0016bc7cebedd7c",
+      "content_hash": "sha256:d4ed2e132b9954652815288bc0aa50a5156f98596b152dfeda34b2e782208860",
       "size_bytes": 4689,
-      "glimpse": "Rows: 80\nColumns: 4\n$ bar      <i64> 1, 2, 3, 4, 5\n$ time_et  <str> '09:40', '09:45', '09:50', '09:55', '10:00'\n$ time_cst <str> '08:40', '08:45', '08:50', '08:55', '09:00'\n$ tod      <f64> 1.4419974936613682, 1.47550596744472, 1.3589324111015488, 1.3412089267200231, 1.2155011202962123\n\n",
+      "glimpse": "Rows: 80\nColumns: 4\n$ bar      <i64> 1, 2, 3, 4, 5\n$ time_et  <str> '09:40', '09:45', '09:50', '09:55', '10:00'\n$ time_cst <str> '08:40', '08:45', '08:50', '08:55', '09:00'\n$ tod      <f64> 1.441997493661368, 1.47550596744472, 1.358932411101551, 1.341208926720024, 1.215501120296212\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -2998,11 +3372,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/p_panel_update/tod_factor.parquet",
-        "modified_at": "2026-12-06T22:22:42Z"
+        "modified_at": "2026-12-06T22:41:55Z"
       },
-      "content_hash": "sha256:ce5c07c59abb2836ace8387aaefc20440e51dac26b3edec146215ffbc8704fa7",
+      "content_hash": "sha256:9c124f7683a25d3a9f7cceeed160c1825980c99376f0443c0cbd56a0007f6907",
       "size_bytes": 4689,
-      "glimpse": "Rows: 80\nColumns: 4\n$ bar      <i64> 1, 2, 3, 4, 5\n$ time_et  <str> '09:40', '09:45', '09:50', '09:55', '10:00'\n$ time_cst <str> '08:40', '08:45', '08:50', '08:55', '09:00'\n$ tod      <f64> 1.8707672648024634, 1.7367274929419911, 1.73371957290082, 1.6183443647521047, 1.36603129903918\n\n",
+      "glimpse": "Rows: 80\nColumns: 4\n$ bar      <i64> 1, 2, 3, 4, 5\n$ time_et  <str> '09:40', '09:45', '09:50', '09:55', '10:00'\n$ time_cst <str> '08:40', '08:45', '08:50', '08:55', '09:00'\n$ tod      <f64> 1.870767264802463, 1.7367274929419916, 1.7337195729008188, 1.618344364752106, 1.3660312990391776\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -3127,11 +3501,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/risk_neutral_measures.parquet",
-        "modified_at": "2026-12-06T21:58:24Z"
+        "modified_at": "2026-12-06T18:10:33Z"
       },
-      "content_hash": "sha256:65167efa9f106c2ab9eb1aef49fa334c4b70a95125e851d2b3f80a571c7d5b91",
+      "content_hash": "sha256:c49f01a6178e1db1dedf69e3bf78c4f98366a0fa6235af2cd5b7d7ccdfdc043c",
       "size_bytes": 169636,
-      "glimpse": "Rows: 3272\nColumns: 10\n$ date                   <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ exdate                 <datetime[ns]> 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00\n$ bus_days_to_settlement          <i64> 10, 9, 8, 7, 6\n$ cal_days_to_expiry              <i64> 16, 15, 12, 11, 10\n$ forward                         <f64> 618.473789, 617.420695, 618.983149, 609.942425, 598.898303\n$ RT                              <f64> 3.64162993972043e-06, 6.93134928559954e-06, 1.33467050615043e-07, 3.0800857911260875e-05, 8.83310241812831e-06\n$ LT                              <f64> 0.00840764600606429, 0.00869863692701435, 0.005384421655398933, 0.016211252847442976, 0.014374520295678615\n$ QV                              <f64> 0.02060769205332058, 0.0188281137596529, 0.01569968098942241, 0.03365780972265127, 0.0342932874580652\n$ n_puts                          <i64> 16, 19, 14, 15, 14\n$ n_calls                         <i64> 7, 7, 6, 8, 7\n\n",
+      "glimpse": "Rows: 3272\nColumns: 10\n$ date                   <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00\n$ exdate                 <datetime[ns]> 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00, 1996-01-20 00:00:00\n$ bus_days_to_settlement          <i64> 10, 9, 8, 7, 6\n$ cal_days_to_expiry              <i64> 16, 15, 12, 11, 10\n$ forward                         <f64> 618.473789, 617.420695, 618.983149, 609.942425, 598.898303\n$ RT                              <f64> 3.6416299397181686e-06, 6.931349285599696e-06, 1.334670506149272e-07, 3.080085791124695e-05, 8.83310241812977e-06\n$ LT                              <f64> 0.00840764600606422, 0.0086986369270146, 0.0053844216553988, 0.016211252847443083, 0.014374520295677868\n$ QV                              <f64> 0.02060769205332058, 0.0188281137596529, 0.01569968098942241, 0.03365780972265127, 0.0342932874580652\n$ n_puts                          <i64> 16, 19, 14, 15, 14\n$ n_calls                         <i64> 7, 7, 6, 8, 7\n\n",
       "last_dates": {
         "min": "2008-12-31 00:00:00",
         "max": "2008-12-31 00:00:00"
@@ -3365,11 +3739,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/risk_neutral_measures_update.parquet",
-        "modified_at": "2026-12-06T22:15:54Z"
+        "modified_at": "2026-12-06T22:43:37Z"
       },
-      "content_hash": "sha256:29e0436aa1be6d447a724c78a7882c62370f68b864c2f72b4674c39541465bc4",
+      "content_hash": "sha256:287f7bf2781edaa9267941437835511f808451eb4fef992ee2c43b4bc810f313",
       "size_bytes": 220983,
-      "glimpse": "Rows: 4191\nColumns: 10\n$ date                   <datetime[ns]> 2009-01-02 00:00:00, 2009-01-05 00:00:00, 2009-01-06 00:00:00, 2009-01-07 00:00:00, 2009-01-08 00:00:00\n$ exdate                 <datetime[ns]> 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00\n$ bus_days_to_settlement          <i64> 9, 8, 7, 6, 5\n$ cal_days_to_expiry              <i64> 15, 12, 11, 10, 9\n$ forward                         <f64> 931.300331, 926.982691, 934.270802, 906.250554, 909.367292\n$ RT                              <f64> 0.03431062230500836, 0.03856054627580364, 0.03114630403661107, 0.04648500088127133, 0.03546602455177075\n$ LT                              <f64> 0.11874718952294422, 0.11971830752061138, 0.10865140526947344, 0.15952612687650478, 0.1395903012784756\n$ QV                              <f64> 0.14754984752189124, 0.155590918505959, 0.14685764626526432, 0.20326226243364767, 0.189193028082708\n$ n_puts                          <i64> 62, 62, 57, 63, 59\n$ n_calls                         <i64> 33, 31, 33, 35, 34\n\n",
+      "glimpse": "Rows: 4191\nColumns: 10\n$ date                   <datetime[ns]> 2009-01-02 00:00:00, 2009-01-05 00:00:00, 2009-01-06 00:00:00, 2009-01-07 00:00:00, 2009-01-08 00:00:00\n$ exdate                 <datetime[ns]> 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00, 2009-01-17 00:00:00\n$ bus_days_to_settlement          <i64> 9, 8, 7, 6, 5\n$ cal_days_to_expiry              <i64> 15, 12, 11, 10, 9\n$ forward                         <f64> 931.300331, 926.982691, 934.270802, 906.250554, 909.367292\n$ RT                              <f64> 0.034310622305007074, 0.03856054627580316, 0.03114630403661025, 0.046485000881269355, 0.03546602455177252\n$ LT                              <f64> 0.11874718952294379, 0.11971830752061573, 0.10865140526947344, 0.15952612687650478, 0.13959030127847244\n$ QV                              <f64> 0.14754984752189124, 0.155590918505959, 0.14685764626526432, 0.20326226243364767, 0.189193028082708\n$ n_puts                          <i64> 62, 62, 57, 63, 59\n$ n_calls                         <i64> 33, 31, 33, 35, 34\n\n",
       "last_dates": {
         "min": "2025-08-29 00:00:00",
         "max": "2025-08-29 00:00:00"
@@ -3598,11 +3972,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/table1_jump_intensities.parquet",
-        "modified_at": "2026-12-06T22:23:33Z"
+        "modified_at": "2026-12-06T22:41:27Z"
       },
-      "content_hash": "sha256:486ea995a872c79074e7df4245f3c6cdf1409d0f497915b876f01be65ec70f2e",
+      "content_hash": "sha256:47b2275f95292a77a2294dddabf209170ee798e209a9fe1bd8241200e26c4492",
       "size_bytes": 5474,
-      "glimpse": "Rows: 12\nColumns: 8\n$ measure         <str> 'Q', 'Q', 'Q', 'Q', 'Q'\n$ side            <str> 'right', 'right', 'right', 'left', 'left'\n$ move            <f64> 0.075, 0.1, 0.2, 0.075, 0.1\n$ jump_size       <str> '> 7.5%', '> 10%', '> 20%', '< -7.5%', '< -10%'\n$ intensity       <f64> 0.588068163211729, 0.21440529181753865, 0.007885171458782175, 1.0446041281796594, 0.590114773225258\n$ std_error       <f64> 0.079435356639025, 0.036150926695060655, 0.001996396747305035, 0.088489060203218, 0.05885667043598332\n$ paper           <f64> 0.5551, 0.2026, 0.0069, 0.9888, 0.564\n$ paper_std_error <f64> 0.0443, 0.0206, 0.0014, 0.0525, 0.0346\n\n",
+      "glimpse": "Rows: 12\nColumns: 8\n$ measure         <str> 'Q', 'Q', 'Q', 'Q', 'Q'\n$ side            <str> 'right', 'right', 'right', 'left', 'left'\n$ move            <f64> 0.075, 0.1, 0.2, 0.075, 0.1\n$ jump_size       <str> '> 7.5%', '> 10%', '> 20%', '< -7.5%', '< -10%'\n$ intensity       <f64> 0.5880681632117254, 0.21440529181754045, 0.00788517145878179, 1.0446041281796765, 0.590114773225247\n$ std_error       <f64> 0.0794353566515818, 0.036150926705653674, 0.0019963967577357813, 0.0884890603957926, 0.05885667030635404\n$ paper           <f64> 0.5551, 0.2026, 0.0069, 0.9888, 0.564\n$ paper_std_error <f64> 0.0443, 0.0206, 0.0014, 0.0525, 0.0346\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -3807,11 +4181,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/table1_jump_intensities_update.parquet",
-        "modified_at": "2026-12-06T22:23:52Z"
+        "modified_at": "2026-12-06T22:43:43Z"
       },
-      "content_hash": "sha256:4a32b3aad6713ffd2c076d7bc83020904b200b00664a217499a77d9bdcee4bb7",
+      "content_hash": "sha256:3b67bd95fed32f7452966356dd5bb7925d8f29895db485fd7dec320d8e7a8774",
       "size_bytes": 5474,
-      "glimpse": "Rows: 12\nColumns: 8\n$ measure         <str> 'Q', 'Q', 'Q', 'Q', 'Q'\n$ side            <str> 'right', 'right', 'right', 'left', 'left'\n$ move            <f64> 0.075, 0.1, 0.2, 0.075, 0.1\n$ jump_size       <str> '> 7.5%', '> 10%', '> 20%', '< -7.5%', '< -10%'\n$ intensity       <f64> 0.5445160896332654, 0.22009391694552327, 0.015439425856761916, 1.0456915673624094, 0.588567774377686\n$ std_error       <f64> 0.06999840420066906, 0.03874256236096484, 0.005898499593709727, 0.0686461268995583, 0.0458679006329537\n$ paper           <f64> 0.5551, 0.2026, 0.0069, 0.9888, 0.564\n$ paper_std_error <f64> 0.0443, 0.0206, 0.0014, 0.0525, 0.0346\n\n",
+      "glimpse": "Rows: 12\nColumns: 8\n$ measure         <str> 'Q', 'Q', 'Q', 'Q', 'Q'\n$ side            <str> 'right', 'right', 'right', 'left', 'left'\n$ move            <f64> 0.075, 0.1, 0.2, 0.075, 0.1\n$ jump_size       <str> '> 7.5%', '> 10%', '> 20%', '< -7.5%', '< -10%'\n$ intensity       <f64> 0.544516089633264, 0.2200939169455236, 0.015439425856761885, 1.0456915673624179, 0.5885677743776834\n$ std_error       <f64> 0.06999840403717614, 0.03874256243006077, 0.005898499580897593, 0.0686461271162995, 0.0458679005488142\n$ paper           <f64> 0.5551, 0.2026, 0.0069, 0.9888, 0.564\n$ paper_std_error <f64> 0.0443, 0.0206, 0.0014, 0.0525, 0.0346\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -4016,7 +4390,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/table5_monte_carlo.parquet",
-        "modified_at": "2026-12-06T22:24:12Z"
+        "modified_at": "2026-12-06T22:41:22Z"
       },
       "content_hash": "sha256:37ff214c4ab3092ac2a5749380d99f4294a1a05a7323f99bd191a36d14184d1d",
       "size_bytes": 8419,
@@ -4316,11 +4690,11 @@
       "location": {
         "kind": "file",
         "path": "./_data/table7_q_tail_parameters.parquet",
-        "modified_at": "2026-12-06T22:24:12Z"
+        "modified_at": "2026-12-06T22:41:22Z"
       },
-      "content_hash": "sha256:32cb4accab425ceb93891579f93af6c9a4b1106f21470dcb1824e731164cde6d",
+      "content_hash": "sha256:08101b91f4d226f7a484126d8347ba5ef43e6d5922d6b8d6142d6759f15b596d",
       "size_bytes": 4219,
-      "glimpse": "Rows: 6\nColumns: 6\n$ side            <str> 'left', 'left', 'left', 'right', 'right'\n$ parameter       <str> 'xi', 'sigma', 'rate', 'xi', 'sigma'\n$ estimate        <f64> 0.2787331429398463, 0.048510779541047, 1.0446041281796594, 0.0913735709994595, 0.0236530048943013\n$ std_error       <f64> 0.0246269785469889, 0.0024140688814743, 0.0884890602032179, 0.0193071611923605, 0.0012783632298531\n$ paper_estimate  <f64> 0.2581, 0.0497, 0.9888, 0.0793, 0.0238\n$ paper_std_error <f64> 0.02816, 0.0021, 0.0525, 0.0147, 0.001\n\n",
+      "glimpse": "Rows: 6\nColumns: 6\n$ side            <str> 'left', 'left', 'left', 'right', 'right'\n$ parameter       <str> 'xi', 'sigma', 'rate', 'xi', 'sigma'\n$ estimate        <f64> 0.2787331429399048, 0.048510779541043, 1.0446041281796763, 0.0913735709994442, 0.0236530048943018\n$ std_error       <f64> 0.024626977272414, 0.0024140687922578, 0.0884890603957925, 0.019307162775848, 0.0012783632581606\n$ paper_estimate  <f64> 0.2581, 0.0497, 0.9888, 0.0793, 0.0238\n$ paper_std_error <f64> 0.02816, 0.0021, 0.0525, 0.0147, 0.001\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -4483,10 +4857,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure1_implied_measures.html",
-        "modified_at": "2026-12-06T21:58:32Z"
+        "modified_at": "2026-12-06T22:37:34Z"
       },
-      "content_hash": "sha256:8c1a91f65a7777893b69605be16be14bd68e06227b4cd5aa25265a2f2afc50a4",
-      "size_bytes": 5512388,
+      "content_hash": "sha256:271f31abd76c1953d2bf3ed4f0f28fde913af6daeded88a1703ba090da0bb66e",
+      "size_bytes": 5490835,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures"
       ],
@@ -4526,10 +4900,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure1_update.html",
-        "modified_at": "2026-12-06T22:24:04Z"
+        "modified_at": "2026-12-06T22:56:12Z"
       },
-      "content_hash": "sha256:109304fadb9eefadcb33ac0c487300baa3a1a595c464da885694f82ed5a94843",
-      "size_bytes": 5822324,
+      "content_hash": "sha256:e31e0eae0fc1fe253e5a013034ec7ea91ec336d31da06a97e0bd014fb19f211c",
+      "size_bytes": 5822719,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update"
       ],
@@ -4569,10 +4943,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure2_jump_risk_premia.html",
-        "modified_at": "2026-12-06T22:25:25Z"
+        "modified_at": "2026-12-06T22:42:37Z"
       },
-      "content_hash": "sha256:36d7ea23a3ab9e50a1c5d5a2f8c328ca4729aed6faa83907179caf742a9723df",
-      "size_bytes": 5094187,
+      "content_hash": "sha256:12beac91215052ba84f104e5936a5555797ef8f32cce6bcccce971a9f36e77f0",
+      "size_bytes": 5080730,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia"
       ],
@@ -4610,10 +4984,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure2_paper_window.html",
-        "modified_at": "2026-12-06T22:25:26Z"
+        "modified_at": "2026-12-06T22:42:37Z"
       },
-      "content_hash": "sha256:cc2b73c7bf80720135973fc28537722dd16b910de06f1735f93ac9c72fe77c4c",
-      "size_bytes": 5430826,
+      "content_hash": "sha256:428d89c45cf7e843cd8340af0801dbaa9696e35495f4e85b0d447eb470310159",
+      "size_bytes": 5418614,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia"
       ],
@@ -4652,10 +5026,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure2_update.html",
-        "modified_at": "2026-12-06T22:24:06Z"
+        "modified_at": "2026-12-06T22:56:13Z"
       },
-      "content_hash": "sha256:194e9607cf93717deefdaf921db13fd246b8bcb5e9ba084fa6735103ce901fca",
-      "size_bytes": 5806231,
+      "content_hash": "sha256:1e07fb222294133614586acfb830f63c256c88e6e788f8eaca77405fb48663c8",
+      "size_bytes": 5806176,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update"
       ],
@@ -4694,10 +5068,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure6_time_of_day.html",
-        "modified_at": "2026-12-06T22:25:36Z"
+        "modified_at": "2026-12-06T22:42:00Z"
       },
-      "content_hash": "sha256:0f5651203da98f02bfaf2a62ea73c3acdfea66784a38a7bc52241d33306e7a4d",
-      "size_bytes": 4830496,
+      "content_hash": "sha256:fd04646cc0807b30b6d3c7a6d3f60d14c9c7708d2ff434266c8c1aff02d2b062",
+      "size_bytes": 4830506,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor"
       ],
@@ -4736,10 +5110,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/figure6_update.html",
-        "modified_at": "2026-12-06T22:24:07Z"
+        "modified_at": "2026-12-06T22:56:13Z"
       },
-      "content_hash": "sha256:f9ba84bbe747f9dcd481bc77961a42774433681714883854f6a7f59d1a3074cc",
-      "size_bytes": 4833076,
+      "content_hash": "sha256:875de56957ab4aa16a1f96cc53ad862c0c172d0e8161c4e06249480d0129b7cd",
+      "size_bytes": 4833101,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update"
       ],
@@ -4766,6 +5140,47 @@
     {
       "kind": "Chart",
       "version": "chartbook/v1",
+      "id": "lsanborn0/p07_bollerslev_todorov_2011:chart/monitor_validation",
+      "ref": {
+        "scope": "lsanborn0",
+        "pipeline": "p07_bollerslev_todorov_2011",
+        "kind": "chart",
+        "name": "monitor_validation"
+      },
+      "pipeline": "lsanborn0/p07_bollerslev_todorov_2011",
+      "name": "Live monitor: data validation",
+      "description": "E-mini against the validated sources: put-call-parity forward, continuous variation against SPY, overnight returns, roll timing",
+      "location": {
+        "kind": "file",
+        "path": "./_output/monitor_checks.png",
+        "modified_at": "2026-12-06T22:50:00Z"
+      },
+      "content_hash": "sha256:2b961c5ed5df66eb856531de72a63ea3ee6b1efe4a845c6c1e9eaa170d65b7ff",
+      "size_bytes": 190680,
+      "inputs": [
+        "lsanborn0/p07_bollerslev_todorov_2011:monitor_history"
+      ],
+      "frequency": "Daily",
+      "observation_period": "LIVE_START_DATE to LIVE_BACKFILL_END_DATE",
+      "release_lag": "None: rebuilt from the pulled data by doit",
+      "release_timing": "Not applicable",
+      "series": [
+        "E-mini measures",
+        "OptionMetrics / SPY comparison"
+      ],
+      "tags": [
+        "Live Monitor",
+        "Validation"
+      ],
+      "units": "Per panel; see the figure",
+      "docs": {
+        "text": "The three-panel figure behind `_output/monitor_checks.csv`, written by `doit\nvalidate_monitor`. Every row of the table has a tolerance written in\n`src/monitor_tolerances.py`; the table says whether each is met.\n",
+        "content_hash": "sha256:2abf057d49a8ed64576b726db430a2c7d7a16b8dad4c09d8eb0a96b85b54a3c6"
+      }
+    },
+    {
+      "kind": "Chart",
+      "version": "chartbook/v1",
       "id": "lsanborn0/p07_bollerslev_todorov_2011:chart/p_tail_by_window",
       "ref": {
         "scope": "lsanborn0",
@@ -4779,10 +5194,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/p_tail_by_window.html",
-        "modified_at": "2026-12-06T22:25:17Z"
+        "modified_at": "2026-12-06T22:42:31Z"
       },
-      "content_hash": "sha256:17ba7ca7ce1196d641d1c3bffff949f339ecaa5453058342ca620db9afe0c419",
-      "size_bytes": 4836796,
+      "content_hash": "sha256:abe0c3448ccc46482f08d04c866f4c1744d71ee7dd7bdfba0e4f3708462220d8",
+      "size_bytes": 4836788,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity"
       ],
@@ -4823,10 +5238,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/p_tail_sensitivity.html",
-        "modified_at": "2026-12-06T22:25:12Z"
+        "modified_at": "2026-12-06T22:42:29Z"
       },
-      "content_hash": "sha256:f188a9f2bd9b3782ae0100c9b3a4cea3eb161ace75eeccf03acd0c9283164a3c",
-      "size_bytes": 4843021,
+      "content_hash": "sha256:c9b8c8d91f16c14f95df959c3e13c1591848af525b1fbd4f6eb0e71c1e25a836",
+      "size_bytes": 4843051,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity"
       ],
@@ -4866,10 +5281,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/p_tail_sensitivity_full.html",
-        "modified_at": "2026-12-06T22:25:15Z"
+        "modified_at": "2026-12-06T22:42:30Z"
       },
-      "content_hash": "sha256:1304fda1b8613a206c188d101f48c2e6d2bb17ec278fff84856935e6edf7f33d",
-      "size_bytes": 4843259,
+      "content_hash": "sha256:2ab71ccebeb7cce05e94f906403eceb963b0ea3bb3fa14534a69446d5ed1d192",
+      "size_bytes": 4843229,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity"
       ],
@@ -4910,10 +5325,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/table1_jump_intensities.html",
-        "modified_at": "2026-12-06T22:23:35Z"
+        "modified_at": "2026-12-06T22:41:27Z"
       },
-      "content_hash": "sha256:aee69fd0be812a61fbb712ba072681a6cb65d2fe869b6098ea1043432fa89ec9",
-      "size_bytes": 4828338,
+      "content_hash": "sha256:744f272b405b1b3f0a50ca3614e8027299565296a7929955908bf3330e407fc9",
+      "size_bytes": 4828348,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities"
       ],
@@ -4948,10 +5363,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/table1_jump_intensities_update.html",
-        "modified_at": "2026-12-06T22:23:56Z"
+        "modified_at": "2026-12-06T22:43:44Z"
       },
-      "content_hash": "sha256:31e8e9a4c1a2865ab6aba73d599bef7ef5619fb2919f3851743cf748e88fbb90",
-      "size_bytes": 4828333,
+      "content_hash": "sha256:8abd091961930f951013635911f71ae9b5285713b641d65d31b90c834705fd74",
+      "size_bytes": 4828348,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update"
       ],
@@ -4986,7 +5401,7 @@
       "location": {
         "kind": "file",
         "path": "./_output/table5_monte_carlo.html",
-        "modified_at": "2026-12-06T22:24:12Z"
+        "modified_at": "2026-12-06T22:41:22Z"
       },
       "content_hash": "sha256:f9130c53a3f98b834d8972ee07a88bd7754e66a1b17b14a5a0da29da3fd055c8",
       "size_bytes": 4460,
@@ -5025,10 +5440,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/table7_q_tail_parameters.html",
-        "modified_at": "2026-12-06T22:24:12Z"
+        "modified_at": "2026-12-06T22:41:22Z"
       },
-      "content_hash": "sha256:3d195085049541d8cd30ecbc03447b71d4949226e2d90f8a0ee79eaf8e31314f",
-      "size_bytes": 198849,
+      "content_hash": "sha256:6df06a10151313caad43b237f4dc6fc6a964b2d924cad3e4f963f83985278064",
+      "size_bytes": 184941,
       "inputs": [
         "lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters"
       ],
@@ -5063,10 +5478,10 @@
       "location": {
         "kind": "file",
         "path": "_output/01_walkthrough.ipynb",
-        "modified_at": "2026-12-06T22:26:05Z"
+        "modified_at": "2026-12-07T00:03:35Z"
       },
-      "content_hash": "sha256:3a5d3d6b766b67768001e26cc683ecaa3abe9ed20358189de32ac198ba379d08",
-      "size_bytes": 2652419
+      "content_hash": "sha256:9a7873f584d315c30d6324155c221ca36f5618d4187fdc1731a9cb786ba8527d",
+      "size_bytes": 2472767
     }
   ]
 }

@@ -218,6 +218,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../project_overview/plain_language_explainer.html">Plain-Language Explainer: Tails, Fears, and Risk Premia</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../monitor.html">Investor Fears Index monitor</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
 <ul class="nav bd-sidenav">
@@ -232,6 +233,7 @@
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:monitor_history</span></code> - Live monitor: Investor Fears Index history</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
@@ -284,6 +286,10 @@
     </li>
       
     <li>
+      <a href="charts/index/category/live-monitor.html">Live Monitor (1)</a>
+    </li>
+      
+    <li>
       <a href="charts/index/category/options.html">Options (1)</a>
     </li>
       
@@ -330,6 +336,10 @@
     <li>
       <a href="charts/index/category/update.html">Update (6)</a>
     </li>
+      
+    <li>
+      <a href="charts/index/category/validation.html">Validation (1)</a>
+    </li>
      
   </ul>
 </div>
@@ -350,6 +360,14 @@
       
     <li class="ablog-cloud ablog-cloud-1">
       <a href="charts/index/tag/crsp-daily-stock-file-spy-dividends.html">CRSP daily stock file (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="charts/index/tag/databento-cme-globex-mdp-30-e-mini-sp-500-options-and-futures.html">Databento CME Globex MDP 3.0 (E-mini S&P 500 options and futures)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="charts/index/tag/fred-1-and-3-month-treasury-yields.html">FRED (1- and 3-month Treasury yields)</a>
     </li>
       
     <li class="ablog-cloud ablog-cloud-1">
@@ -538,26 +556,17 @@
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_implied_measures.html">Chart: Figure 1: implied measures</a></p>
 <p class="ablog-post-excerpt">Daily option-implied prices of jumps beyond -10% and +10% (LT^Q, RT^Q) and implied volatility (sqrt QV^Q), S&amp;P 500 options</p>
 </li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities.html">Chart: Table 1: mean jump intensities</a></p>
-<p class="ablog-post-excerpt">Yearly intensity of large jumps under Q and P against jump size, ours and the paper’s (log scale)</p>
-</li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities_update.html">Chart: Update: Table 1 re-estimated</a></p>
-<p class="ablog-post-excerpt">Yearly intensity of large jumps under Q and P, tails re-estimated through UPDATE_END_DATE, against the paper’s (log scale)</p>
-</li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_update.html">Chart: Update: Figure 1 through 2025</a></p>
-<p class="ablog-post-excerpt">RT^Q, LT^Q and sqrt(QV^Q) from January 1996 to UPDATE_END_DATE, the update shaded and the events after the paper marked</p>
-</li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_update.html">Chart: Update: Figure 2 through 2025</a></p>
-<p class="ablog-post-excerpt">22-day averages of ERP(k) and VRP(k), parameters fixed at the replication’s (solid) and re-estimated through UPDATE_END_DATE (dashed)</p>
-</li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_update.html">Chart: Update: Figure 6 with 2009-2025</a></p>
-<p class="ablog-post-excerpt">Time-of-day factor: the paper’s, ours on Sep 2003 - Dec 2008 and ours on Jan 2009 - UPDATE_END_DATE</p>
-</li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table5_monte_carlo.html">Chart: Table 5: Monte Carlo check of the tail measures</a></p>
 <p class="ablog-post-excerpt">How far the option-based tail measures LT^Q and RT^Q are from the true jump tails in four simulated models, ours next to the paper’s</p>
 </li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table7_q_tail_parameters.html">Chart: Table 7: risk-neutral tail parameters</a></p>
 <p class="ablog-post-excerpt">The generalized Pareto shape and scale of each risk-neutral tail and the rate of jumps beyond 7.5%, ours next to the paper’s, with the fitted tail measures across strikes</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities.html">Chart: Table 1: mean jump intensities</a></p>
+<p class="ablog-post-excerpt">Yearly intensity of large jumps under Q and P against jump size, ours and the paper’s (log scale)</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_time_of_day.html">Chart: Figure 6: time-of-day factor</a></p>
+<p class="ablog-post-excerpt">Our intraday volatility pattern for SPY against the paper’s (digitized from JF Figure A.1)</p>
 </li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_sensitivity.html">Chart: P tail estimates by cutoff, Sep 2003 - Dec 2008</a></p>
 <p class="ablog-post-excerpt">How the P tail index, the rate of 10% moves and the moves fitted change with the 0.6% cutoff, on our estimation window</p>
@@ -568,14 +577,26 @@
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.p_tail_by_window.html">Chart: P tail estimates by window, at the 0.6% cutoff</a></p>
 <p class="ablog-post-excerpt">The P tail index and the rate of 10% moves for each estimation window, before and after the paper’s sample</p>
 </li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_jump_risk_premia.html">Chart: Figure 2: equity and variance risk premia due to large jumps</a></p>
-<p class="ablog-post-excerpt">22-day averages of ERP(k) and VRP(k), P part minus Q part, on the window with TAQ data (Nov 2003 - Dec 2008)</p>
-</li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_paper_window.html">Chart: Figure 2 over the paper’s 1996-2008 window</a></p>
 <p class="ablog-post-excerpt">22-day averages of ERP(k) and VRP(k) from options alone (P part set to 0) over 1996-2008, with the full P-minus-Q premia where TAQ data exist</p>
 </li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_time_of_day.html">Chart: Figure 6: time-of-day factor</a></p>
-<p class="ablog-post-excerpt">Our intraday volatility pattern for SPY against the paper’s (digitized from JF Figure A.1)</p>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_jump_risk_premia.html">Chart: Figure 2: equity and variance risk premia due to large jumps</a></p>
+<p class="ablog-post-excerpt">22-day averages of ERP(k) and VRP(k), P part minus Q part, on the window with TAQ data (Nov 2003 - Dec 2008)</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.table1_jump_intensities_update.html">Chart: Update: Table 1 re-estimated</a></p>
+<p class="ablog-post-excerpt">Yearly intensity of large jumps under Q and P, tails re-estimated through UPDATE_END_DATE, against the paper’s (log scale)</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.monitor_validation.html">Chart: Live monitor: data validation</a></p>
+<p class="ablog-post-excerpt">E-mini against the validated sources: put-call-parity forward, continuous variation against SPY, overnight returns, roll timing</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure1_update.html">Chart: Update: Figure 1 through 2025</a></p>
+<p class="ablog-post-excerpt">RT^Q, LT^Q and sqrt(QV^Q) from January 1996 to UPDATE_END_DATE, the update shaded and the events after the paper marked</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure2_update.html">Chart: Update: Figure 2 through 2025</a></p>
+<p class="ablog-post-excerpt">22-day averages of ERP(k) and VRP(k), parameters fixed at the replication’s (solid) and re-estimated through UPDATE_END_DATE (dashed)</p>
+</li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="charts/lsanborn0--p07_bollerslev_todorov_2011.figure6_update.html">Chart: Update: Figure 6 with 2009-2025</a></p>
+<p class="ablog-post-excerpt">Time-of-day factor: the paper’s, ours on Sep 2003 - Dec 2008 and ours on Jan 2009 - UPDATE_END_DATE</p>
 </li>
 </ul>
 </section>

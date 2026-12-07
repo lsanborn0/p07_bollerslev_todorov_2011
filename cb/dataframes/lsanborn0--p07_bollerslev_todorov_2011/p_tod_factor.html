@@ -222,6 +222,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../project_overview/plain_language_explainer.html">Plain-Language Explainer: Tails, Fears, and Risk Premia</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../monitor.html">Investor Fears Index monitor</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
 <ul class="nav bd-sidenav">
@@ -236,6 +237,7 @@
 <li class="toctree-l1"><a class="reference internal" href="jump_risk_premia.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></code> - Figure 2: daily jump risk premia</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jump_risk_premia_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></code> - Update: ERP(k) and VRP(k), parameters fixed</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jump_risk_premia_update_reestimated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></code> - Update: ERP(k) and VRP(k), parameters re-estimated</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitor_history.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:monitor_history</span></code> - Live monitor: Investor Fears Index history</a></li>
 <li class="toctree-l1"><a class="reference internal" href="p_daily_realized.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></code> - P panel: daily realized measures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="p_daily_realized_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></code> - Update: P panel daily realized measures (2009 onward)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="p_increments.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></code> - P panel: 5-minute SPY increments</a></li>
@@ -288,6 +290,10 @@
     </li>
       
     <li>
+      <a href="../../charts/index/category/live-monitor.html">Live Monitor (1)</a>
+    </li>
+      
+    <li>
       <a href="../../charts/index/category/options.html">Options (1)</a>
     </li>
       
@@ -334,6 +340,10 @@
     <li>
       <a href="../../charts/index/category/update.html">Update (6)</a>
     </li>
+      
+    <li>
+      <a href="../../charts/index/category/validation.html">Validation (1)</a>
+    </li>
      
   </ul>
 </div>
@@ -354,6 +364,14 @@
       
     <li class="ablog-cloud ablog-cloud-1">
       <a href="../../charts/index/tag/crsp-daily-stock-file-spy-dividends.html">CRSP daily stock file (SPY dividends)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/databento-cme-globex-mdp-30-e-mini-sp-500-options-and-futures.html">Databento CME Globex MDP 3.0 (E-mini S&P 500 options and futures)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/fred-1-and-3-month-treasury-yields.html">FRED (1- and 3-month Treasury yields)</a>
     </li>
       
     <li class="ablog-cloud ablog-cloud-1">
@@ -551,7 +569,7 @@
                 <article class="bd-article">
                    <section class="tex2jax_ignore mathjax_ignore" id="dataframe-lsanborn0-p07-bollerslev-todorov-2011-p-tod-factor-p-panel-time-of-day-factor">
 <h1>Dataframe: <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></code> - P panel: time-of-day factor<a class="headerlink" href="#dataframe-lsanborn0-p07-bollerslev-todorov-2011-p-tod-factor-p-panel-time-of-day-factor" title="Link to this heading">#</a></h1>
-<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-06T22:22:45+00:00" title="2026-12-06 22:22 UTC">2026-12-06</time></p><p>TOD_i (eq. A10): the average truncated squared return in increment i relative to
+<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-06T22:41:23+00:00" title="2026-12-06 22:41 UTC">2026-12-06</time></p><p>TOD_i (eq. A10): the average truncated squared return in increment i relative to
 the average increment, so the 80 values average 1. Estimated on the full trading
 days of the P estimation window (<code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_START_DATE</span></code> to
 <code class="docutils literal notranslate"><span class="pre">P_ESTIMATION_END_DATE</span></code> in <a class="reference external" href="http://settings.py">settings.py</a>).</p>
@@ -569,7 +587,7 @@ Columns: 4
 $ bar      &lt;i64&gt; 1, 2, 3, 4, 5
 $ time_et  &lt;str&gt; '09:40', '09:45', '09:50', '09:55', '10:00'
 $ time_cst &lt;str&gt; '08:40', '08:45', '08:50', '08:55', '09:00'
-$ tod      &lt;f64&gt; 1.4419974936613682, 1.47550596744472, 1.3589324111015488, 1.3412089267200231, 1.2155011202962123
+$ tod      &lt;f64&gt; 1.441997493661368, 1.47550596744472, 1.358932411101551, 1.341208926720024, 1.215501120296212
 </pre></div>
 </div>
 </section>
@@ -590,7 +608,7 @@ $ tod      &lt;f64&gt; 1.4419974936613682, 1.47550596744472, 1.3589324111015488,
 <td><p><code class="docutils literal notranslate"><span class="pre">./_data/p_panel/tod_factor.parquet</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Content</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sha256:d3677dd8b6c2452a4146a923bf6a3e81657a0389476bb3e0f0016bc7cebedd7c</span></code> · 4,689 bytes · 80 rows · 4 columns</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256:d4ed2e132b9954652815288bc0aa50a5156f98596b152dfeda34b2e782208860</span></code> · 4,689 bytes · 80 rows · 4 columns</p></td>
 </tr>
 <tr class="row-odd"><td><p>Built by</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">doit</span></code> in <code class="docutils literal notranslate"><span class="pre">lsanborn0/p07_bollerslev_todorov_2011</span></code></p></td>
@@ -665,11 +683,14 @@ $ tod      &lt;f64&gt; 1.4419974936613682, 1.47550596744472, 1.3589324111015488,
 <tr class="row-odd"><td><p>Repository</p></td>
 <td><p><a class="github reference external" href="https://github.com/lsanborn0/p07_bollerslev_todorov_2011">lsanborn0/p07_bollerslev_todorov_2011</a></p></td>
 </tr>
-<tr class="row-even"><td><p>OS Compatibility</p></td>
+<tr class="row-even"><td><p>Pipeline Web Page</p></td>
+<td><p><a href="file:///Users/jamesrosenberger/Desktop/FINM32800/p07_bollerslev_todorov_2011/docs/index.html">Pipeline Web Page</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>OS Compatibility</p></td>
 <td><p>Windows, Linux, macOS</p></td>
 </tr>
-<tr class="row-odd"><td><p>Linked Dataframes</p></td>
-<td><p><a class="reference internal" href="jump_risk_premia.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></a><br>  <a class="reference internal" href="jump_risk_premia_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></a><br>  <a class="reference internal" href="jump_risk_premia_update_reestimated.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></a><br>  <a class="reference internal" href="p_daily_realized.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></a><br>  <a class="reference internal" href="p_daily_realized_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></a><br>  <a class="reference internal" href="p_increments.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></a><br>  <a class="reference internal" href="p_tail_sensitivity.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></a><br>  <a class="reference internal" href="#"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></a><br>  <a class="reference internal" href="p_tod_factor_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></a><br>  <a class="reference internal" href="risk_neutral_measures.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></a><br>  <a class="reference internal" href="risk_neutral_measures_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></a><br>  <a class="reference internal" href="table1_jump_intensities.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></a><br>  <a class="reference internal" href="table1_jump_intensities_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></a><br>  <a class="reference internal" href="table5_monte_carlo.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></a><br>  <a class="reference internal" href="table7_q_tail_parameters.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></a><br></p></td>
+<tr class="row-even"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="jump_risk_premia.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia</span></a><br>  <a class="reference internal" href="jump_risk_premia_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update</span></a><br>  <a class="reference internal" href="jump_risk_premia_update_reestimated.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated</span></a><br>  <a class="reference internal" href="monitor_history.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:monitor_history</span></a><br>  <a class="reference internal" href="p_daily_realized.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized</span></a><br>  <a class="reference internal" href="p_daily_realized_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update</span></a><br>  <a class="reference internal" href="p_increments.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_increments</span></a><br>  <a class="reference internal" href="p_tail_sensitivity.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity</span></a><br>  <a class="reference internal" href="#"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor</span></a><br>  <a class="reference internal" href="p_tod_factor_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update</span></a><br>  <a class="reference internal" href="risk_neutral_measures.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures</span></a><br>  <a class="reference internal" href="risk_neutral_measures_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update</span></a><br>  <a class="reference internal" href="table1_jump_intensities.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities</span></a><br>  <a class="reference internal" href="table1_jump_intensities_update.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update</span></a><br>  <a class="reference internal" href="table5_monte_carlo.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo</span></a><br>  <a class="reference internal" href="table7_q_tail_parameters.html"><span class="std std-doc">lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters</span></a><br></p></td>
 </tr>
 </tbody>
 </table>

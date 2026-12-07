@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-06T22:23:41+00:00" title="2026-12-06 22:23 UTC">2026-12-06</time></p>
+<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-06T22:42:35+00:00" title="2026-12-06 22:42 UTC">2026-12-06</time></p>
 ```
 
 
@@ -33,27 +33,27 @@ prices; the options-only series is what we compare with the paper over 1996-2007
 Rows: 3272
 Columns: 24
 $ date                  <datetime[ns]> 1996-01-04 00:00:00, 1996-01-05 00:00:00, 1996-01-08 00:00:00, 1996-01-09 00:00:00, 1996-01-10 00:00:00
-$ RT                             <f64> 3.64162993972043e-06, 6.93134928559954e-06, 1.33467050615043e-07, 3.0800857911260875e-05, 8.83310241812831e-06
-$ LT                             <f64> 0.00840764600606429, 0.00869863692701435, 0.005384421655398933, 0.016211252847442976, 0.014374520295678615
+$ RT                             <f64> 3.6416299397181686e-06, 6.931349285599696e-06, 1.334670506149272e-07, 3.080085791124695e-05, 8.83310241812977e-06
+$ LT                             <f64> 0.00840764600606422, 0.0086986369270146, 0.0053844216553988, 0.016211252847443083, 0.014374520295677868
 $ expected_cv_avg                <f64> null, null, null, null, null
-$ erp_q_left                     <f64> -0.02400516983234035, -0.0248359953062051, -0.01537338229910654, -0.04628571154365796, -0.0410415472662979
+$ erp_q_left                     <f64> -0.0240051698323398, -0.024835995306205436, -0.015373382299105938, -0.04628571154365762, -0.0410415472662952
 $ erp_p_left                     <f64> null, null, null, null, null
 $ erp_left                       <f64> null, null, null, null, null
-$ erp_q_right                    <f64> 1.6398838951843e-05, 3.121296851547884e-05, 6.010233616932525e-07, 0.000138701163167651, 3.97768654140463e-05
+$ erp_q_right                    <f64> 1.639883895183298e-05, 3.121296851547986e-05, 6.01023361692737e-07, 0.00013870116316758968, 3.977686541405328e-05
 $ erp_p_right                    <f64> null, null, null, null, null
 $ erp_right                      <f64> null, null, null, null, null
 $ erp                            <f64> null, null, null, null, null
-$ erp_options_only               <f64> 0.0239887709933885, 0.024804782337689613, 0.015372781275744846, 0.0461470103804903, 0.041001770400883854
+$ erp_options_only               <f64> 0.023988770993387972, 0.024804782337689957, 0.015372781275744245, 0.04614701038049003, 0.04100177040088114
 $ erp_ma22                       <f64> null, null, null, null, null
 $ erp_options_only_ma22          <f64> null, null, null, null, null
-$ vrp_q_left                     <f64> 0.00556369016200079, 0.00575625099566977, 0.003563096468452572, 0.010727662405858917, 0.00951221984070962
+$ vrp_q_left                     <f64> 0.00556369016200093, 0.005756250995670127, 0.003563096468452605, 0.010727662405859355, 0.00951221984070946
 $ vrp_p_left                     <f64> null, null, null, null, null
 $ vrp_left                       <f64> null, null, null, null, null
-$ vrp_q_right                    <f64> 1.9473505691265e-06, 3.706518015161927e-06, 7.1371100654668e-08, 1.6470665382238978e-05, 4.723474736813966e-06
+$ vrp_q_right                    <f64> 1.9473505691253e-06, 3.70651801516203e-06, 7.13711006546064e-08, 1.647066538223162e-05, 4.72347473681477e-06
 $ vrp_p_right                    <f64> null, null, null, null, null
 $ vrp_right                      <f64> null, null, null, null, null
 $ vrp                            <f64> null, null, null, null, null
-$ vrp_options_only               <f64> -0.0055656375125699145, -0.00575995751368493, -0.0035631678395532263, -0.010744133071241155, -0.00951694331544644
+$ vrp_options_only               <f64> -0.005565637512570057, -0.00575995751368529, -0.00356316783955326, -0.010744133071241587, -0.00951694331544627
 $ vrp_ma22                       <f64> null, null, null, null, null
 $ vrp_options_only_ma22          <f64> null, null, null, null, null
 
@@ -72,7 +72,7 @@ What this is, where it is, what made it and from what, as `index.json` records i
 |--------------------------------|--------------------------------------------------------------------------------------|
 | What                           | Dataframe `lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia`, of pipeline `lsanborn0/p07_bollerslev_todorov_2011`     |
 | Where                          | `./_data/jump_risk_premia.parquet`                                                                 |
-| Content                        | `sha256:bf250ba08dc4616477f87b26c8f65d7611a22ca2a132befaeafc30668fb8f998` · 491,823 bytes · 3,272 rows · 24 columns                                                               |
+| Content                        | `sha256:9b799712542cf958ccf5d357bece7e17a990b0f658e18cd4deaf1c3a505a2afd` · 491,823 bytes · 3,272 rows · 24 columns                                                               |
 | Built by                       | `doit` in `lsanborn0/p07_bollerslev_todorov_2011`                                 |
 | Series                         | 23 columns documented                                             |
 
@@ -115,8 +115,9 @@ What this is, where it is, what made it and from what, as `index.json` records i
 | Maintainer                      | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You               |
 | Contributors                    | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You |
 | Repository                     | https://github.com/lsanborn0/p07_bollerslev_todorov_2011                  |
+| Pipeline Web Page               | <a href="file:///Users/jamesrosenberger/Desktop/FINM32800/p07_bollerslev_todorov_2011/docs/index.html">Pipeline Web Page</a> |
 | OS Compatibility                | Windows, Linux, macOS |
-| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
+| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:monitor_history](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
 
 
 **Build Commands:**

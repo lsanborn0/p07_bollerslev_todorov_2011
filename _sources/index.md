@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-06T19:09:30+00:00" title="2026-12-06 19:09 UTC">2026-12-06</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-06T23:08:48+00:00" title="2026-12-06 23:08 UTC">2026-12-06</time></p>
 ```
 
 
@@ -15,6 +15,7 @@ Last updated: {sub-ref}`today`
 :caption: Project Notes
 
 project_overview
+monitor
 ```
 
 
@@ -46,6 +47,7 @@ cb/charts.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md
@@ -75,9 +77,10 @@ cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md
 | Maintainer                      | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You               |
 | Contributors                    | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You |
 | Repository                     | https://github.com/lsanborn0/p07_bollerslev_todorov_2011                  |
-| Date of Last Code Update        | 2026-12-06 19:09:30 UTC           |
+| Pipeline Web Page               | <a href="file:///Users/jamesrosenberger/Desktop/FINM32800/p07_bollerslev_todorov_2011/docs/index.html">Pipeline Web Page</a> |
+| Date of Last Code Update        | 2026-12-06 23:08:48 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
-| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
+| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:monitor_history](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
 
 
 **Build Commands:**
@@ -102,6 +105,11 @@ paper version linked from the course site.
 - **A WRDS account with OptionMetrics and TAQ access.** The first time you connect,
   the `wrds` package asks for your password and offers to save it to
   `~/.pgpass`; say yes so `doit` can run unattended afterwards.
+- **A Databento API key** (for the live Investor Fears monitor; free under the
+  course's CME Globex subscription, every query is checked to cost $0.00 before
+  it is downloaded). Create one at [databento.com](https://databento.com)
+  under Account > API keys. Only the monitor's tasks need it, but plain `doit`
+  runs them, so set it before your first `doit`.
 - **LaTeX** (only for compiling the report): TeX Live
   ([windows](https://tug.org/texlive/windows.html#install)) or
   [MacTeX](https://tug.org/mactex/mactex-download.html).
@@ -126,7 +134,8 @@ pip install -r requirements.txt
 ```bash
 cp .env.example .env
 ```
-Then edit `.env` and set `WRDS_USERNAME` to your WRDS username. `.env` is
+Then edit `.env` and set `WRDS_USERNAME` to your WRDS username and
+`DATABENTO_API_KEY` to your Databento key. `.env` is
 git-ignored; never commit it. Sample dates are *not* in `.env`: they are
 committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
 `ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE`) so everyone builds
@@ -176,6 +185,12 @@ first if you don't have them yet:
 ```bash
 doit figure2
 ```
+The report, `reports/report.pdf`: every table and figure the pipeline makes,
+with captions whose numbers are LaTeX macros written by the scripts (needs
+LaTeX; builds whatever exhibits it reads first):
+```bash
+doit compile_latex_docs
+```
 Plain `doit` also pulls the TAQ months after `END_DATE`, through
 `UPDATE_END_DATE` (Aug 29, 2025: about 17 years of SPY bars, one WRDS query per month), and
 BPQ's realized measures (a public download): the P sensitivity figures need the
@@ -190,6 +205,15 @@ from WRDS; the replication's files are not touched:
 ```bash
 doit update
 ```
+
+Plain `doit` also builds the live monitor's history (`doit fill_history`), which
+pulls CME E-mini data from Databento and therefore needs `DATABENTO_API_KEY`. It
+backfills from `LIVE_START_DATE` through the fixed `LIVE_BACKFILL_END_DATE` in
+`src/settings.py`, so everyone building a commit gets the same history; the first run
+takes a while (about 5 seconds a session, cached so an interrupted run resumes). To
+build everything else without a key, name the tasks, e.g. `doit figure2`. The nightly
+update, `doit update_monitor`, extends the history past that date and is not part of
+plain `doit`; run it by name.
 
 `doit` tracks file dependencies, so rerunning only redoes steps whose code or
 inputs changed. `doit list` shows all tasks.
@@ -729,6 +753,7 @@ the update data: `doit pull:taq_spy_update clean_taq_update p_panel_update`):
 | Monte Carlo of the tail estimator | `src/simulate_p_tails.py`, `src/p_tail_simulation_exhibit.py` | `_output/p_tail_simulation.{csv,png,pdf}`, `p_tail_simulation_macros.tex` |
 | Comparison with Bollerslev, Patton and Quaedvlieg (2016) | `src/pull_bpq.py`, `src/validate_bpq.py` | `_output/validation_bpq.{csv,png,pdf}`, `validation_bpq_macros.tex` |
 | Update bars and P panel, Jan 2009 - Aug 2025 | `src/clean_taq.py update`, `src/realized_measures.py update` | `_data/taq/spy_bars_5min_update.parquet`, `_data/p_panel_update/` |
+| The live monitor's SPY panel: the update's, built to `LIVE_SPY_END_DATE` (2025-12-31), read only by the monitor's E-mini vs SPY check | `src/clean_taq.py live`, `src/realized_measures.py live` | `_data/taq/spy_bars_5min_live.parquet`, `_data/p_panel_live/` |
 
 Tolerances were fixed before each first run.
 
@@ -764,9 +789,9 @@ Tolerances were fixed before each first run.
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
 - **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
-  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; no 5-minute move exceeds
-  8%; TAQ's close is within 0.1% (median) and 2% (max) of CRSP's; realized
-  variance on 2020-03-16 is more than 5 times the median day; and Figure 6's
+  January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
+  3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's
+  (< 0.1%, < 2%); realized variance on 2020-03-16 is 85 times the median day (> 5); and Figure 6's
   shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
   first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 
@@ -876,9 +901,9 @@ loaded by importing `config`.
  - **`pull_` vs `load_`**: Files or functions that pull data from an external
  data source are prepended with "pull_", as in "pull_fred.py". Functions that
  load data that has been cached in the "_data" folder are prepended with "load_".
- For example, inside of the `pull_CRSP_Compustat.py` file there is both a
- `pull_compustat` function and a `load_compustat` function. The first pulls from
- the web, whereas the other loads cached data from the "_data" directory.
+ For example, inside of the `pull_optionmetrics.py` file there is both a
+ `pull_spx_options_year` function and a `load_spx_options` function. The first
+ pulls from the web, whereas the other loads cached data from the "_data" directory.
 
 
 ### Dependencies and Virtual Environments
