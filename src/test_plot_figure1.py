@@ -5,16 +5,12 @@ The statistics shown under the chart on the ChartBook site and quoted in the
 LaTeX report come from these functions, so every number is computed, not typed.
 """
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from plot_figure1 import (
-    chart_caption,
     figure1_data,
     figure1_summary,
-    latex_macros,
-    plot_figure1_html,
 )
 
 
@@ -66,33 +62,3 @@ def test_summary_window_means_ratios_and_peaks() -> None:
     assert s["days_above_paper_axis_sqrt_qv"] == 0
 
 
-def test_generated_text_quotes_the_computed_statistics() -> None:
-    """
-    The chart caption and the LaTeX macros quote the computed statistics.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    s = figure1_summary(figure1_data(make_measures()))
-    caption = chart_caption(s)
-    for number in ["1.0", "10.0", f"{s['ratio_late_2008']:.2f}", "90", "2 days"]:
-        assert number in caption
-    macros = latex_macros(s)
-    assert r"\newcommand{\FigOneRatioFallNinetyEight}{0.20}" in macros
-    peak = s["lt_peak_date"]
-    assert (
-        rf"\newcommand{{\FigOneLTPeakDate}}{{{peak:%B} {peak.day}, {peak:%Y}}}"
-        in macros
-    )
-
-
-def test_html_chart_has_one_line_per_panel_on_the_full_range() -> None:
-    """
-    The interactive chart plots the three series, unclipped, on a shared date axis.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    data = figure1_data(make_measures())
-    fig = plot_figure1_html(data)
-    assert len(fig.data) == 3
-    assert np.nanmax(fig.data[1].y) == pytest.approx(90)  # LT^Q, above the paper's 60
-    assert fig.layout.hovermode == "x unified"

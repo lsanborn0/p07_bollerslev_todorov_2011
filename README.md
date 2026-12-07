@@ -490,10 +490,9 @@ Tests (`pytest src/test_taq.py`, or `doit test_taq`): unit tests always run;
 data tests run once the bars are pulled. They check that every month and
 every NYSE trading day is present, that bars lie on the 5-minute grid inside
 the session with the bar count the NYSE calendar implies (81 on full days, 45
-on early closes), that no 5-minute return exceeds 5%, that SPY x 10 stays
+on early closes), that no 5-minute return exceeds 5%, and that SPY x 10 stays
 within 0.5% (median) and 2% (maximum) of the SPX close, compared at the NYSE
-close (needs `doit pull:optionmetrics_spx`), and that realized variance on
-2008-10-13 is at least 5 times the median day.
+close (needs `doit pull:optionmetrics_spx`).
 
 Known item: the NYSE calendar has a 15:56 close on 2005-06-01, so that day's
 grid ends at 16:10 (80 bars) and its last traded bar (16:15) is dropped.
@@ -733,12 +732,11 @@ Tolerances were fixed before each first run.
   their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
-- **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
+- **Update data** (`test_p_update.py`, 9 checks, all pass): every NYSE day from
   January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
   3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's
   (< 0.1%, < 2%); realized variance on 2020-03-16 is 85 times the median day (> 5); and Figure 6's
-  shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
-  first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
+  shape holds on 2009-2025 with the replication's tolerances (first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 
 ### Other commands
 

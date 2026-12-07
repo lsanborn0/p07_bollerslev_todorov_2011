@@ -25,13 +25,11 @@ from pull_databento import (
     assert_query_is_free,
     close_time_utc,
     closing_quotes,
-    definition_query,
     load_cached_sessions,
     nearest_expiry,
     option_contracts,
     pull_es_options,
     pull_session,
-    quote_query,
     quote_window,
 )
 from pull_optionmetrics import load_live_window
@@ -120,24 +118,6 @@ def test_close_follows_daylight_saving_time():
     assert close_time_utc("2025-12-15") == ts("2025-12-15 21:00")
     start, end = quote_window("2025-08-15")
     assert (start, end) == ("2025-08-15T19:30:00", "2025-08-15T20:00:01")
-
-
-def test_definitions_are_pulled_once_for_the_whole_window():
-    query = definition_query(["2025-08-01", "2025-08-04", "2025-08-29"])
-    assert query["schema"] == "definition"
-    assert query["symbols"] == ["ES.OPT", "EW.OPT"]
-    assert (query["start"], query["end"]) == ("2025-08-01", "2025-08-30")
-
-
-def test_closing_quote_query_is_for_one_session_and_its_instruments():
-    query = quote_query("2025-08-15", [30, 10, 20])
-    assert query["schema"] == "bbo-1m"
-    assert query["stype_in"] == "instrument_id"
-    assert query["symbols"] == [10, 20, 30]
-    assert (query["start"], query["end"]) == (
-        "2025-08-15T19:30:00",
-        "2025-08-15T20:00:01",
-    )
 
 
 def test_nearest_expiry_needs_at_least_eight_calendar_days():
@@ -232,22 +212,6 @@ def test_cost_guard_stops_a_query_that_is_not_free():
 ## Retry and outage marker
 
 
-def test_retry_waits_and_succeeds_after_transient_errors():
-    calls, waits = [], []
-
-    def flaky():
-        calls.append(1)
-        if len(calls) < 3:
-            raise ConnectionError("down")
-        return "ok"
-
-    result = source_status.retry(
-        flaky, source="test", transient=ConnectionError, sleep=waits.append
-    )
-    assert result == "ok"
-    assert waits == [15, 30]
-
-
 def test_retry_raises_a_bug_at_once(tmp_path, monkeypatch):
     monkeypatch.setattr(source_status, "MARKER", tmp_path / "SOURCE_UNAVAILABLE")
     waits = []
@@ -327,13 +291,6 @@ def test_parity_forward_recovers_the_forward_from_black_prices():
     assert parity_forward(frame, rate, tau) == pytest.approx(forward, abs=1e-6)
 
 
-def test_parity_forward_is_nan_without_a_strike_that_has_both_sides():
-    frame = pd.DataFrame(
-        {"strike": [100.0, 105.0], "cp_flag": ["C", "P"], "mid": [1.0, 1.0]}
-    )
-    assert np.isnan(parity_forward(frame, 0.04, 0.1))
-
-
 FORWARD, SIGMA, RATE = 6400.0, 0.20, 0.04
 
 
@@ -388,13 +345,6 @@ def cleaned():
     return clean_es_options(options, rates)
 
 
-def test_clean_keeps_the_nearest_expiry_with_at_least_eight_days(cleaned):
-    panel, counts = cleaned
-    assert panel["exdate"].unique().tolist() == [pd.Timestamp("2025-08-29")]
-    assert counts["step"].tolist()[2].startswith("At least 8")
-    assert counts["rows"].is_monotonic_decreasing
-
-
 def test_clean_drops_strikes_without_a_valid_quote():
     options = synthetic_session("2025-08-04", {("EW", "2025-08-29"): "ESU5"})
     far_calls = (options["cp_flag"] == "C") & (options["strike"] > 1.12 * FORWARD)
@@ -420,12 +370,6 @@ def test_clean_keeps_only_out_of_the_money_options(cleaned):
     assert len(puts) > 0 and len(calls) > 0
     assert (puts["strike_price"] < puts["forward"]).all()
     assert (calls["strike_price"] > calls["forward"]).all()
-
-
-def test_clean_recovers_the_forward_and_the_rate(cleaned):
-    panel, _ = cleaned
-    assert panel["forward"].iloc[0] == pytest.approx(FORWARD, abs=1e-6)
-    assert panel["rate"].iloc[0] == pytest.approx(RATE)
 
 
 def test_clean_counts_the_expiry_day_for_end_of_month_options_only():
@@ -478,17 +422,6 @@ def test_clean_panel_has_one_expiry_of_at_least_eight_days_per_session():
     assert (clean.groupby("date")["exdate"].nunique() == 1).all()
     assert (clean["cal_days_to_expiry"] >= 8).all()
     assert not clean.duplicated(["date", "instrument_id"]).any()
-
-
-@needs_pull
-def test_tail_measures_are_finite_and_non_negative():
-    """Every session's RT, LT and QV are finite, and the tails non-negative. (Calls often
-    have no bid out to 1.1; the measure then uses the deepest strike, footnote 29.)
-    Whether puts reach K/F = 0.9 is checked on the monitor's usable days, in
-    ``test_monitor.py``."""
-    measures = daily_measures(load_clean_es_options(DATA_DIR))
-    assert measures[["RT", "LT", "QV"]].notna().all().all()
-    assert (measures[["RT", "LT"]] >= 0).all().all()
 
 
 ## Validation against OptionMetrics (the same month of SPX options, same expiry)

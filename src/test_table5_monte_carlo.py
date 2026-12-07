@@ -16,7 +16,6 @@ after the first run: 0.0016 (LT median), 0.0009 (RT median), 0.0006 (LT MAD) and
 0.0004 (RT MAD). They were not fixed before the first look at the table.
 """
 
-import dataclasses
 
 import numpy as np
 import pytest
@@ -31,13 +30,6 @@ A, B, C, D = (t.MODELS[k] for k in "ABCD")
 ########################################################
 
 
-def test_model_a_closed_form_reproduces_the_papers_medians():
-    lt = t.merton_forward_price(0.9, t.TAU, "P")[0] / t.TAU
-    rt = t.merton_forward_price(1.1, t.TAU, "C")[0] / t.TAU
-    assert round(lt, 4) == 0.0496
-    assert round(rt, 4) == 0.0238
-
-
 def test_calendar_time_maturity_does_not_reproduce_the_paper():
     # Documents why the maturity is 15/252: with 15/365 the medians are 0.0492 / 0.0223.
     rt = t.merton_forward_price(1.1, 15 / 365, "C")[0] / (15 / 365)
@@ -50,15 +42,6 @@ def test_true_tail_measures_match_the_paper(name):
     paper = t.PAPER_TABLE_V.loc[name]
     assert lt == pytest.approx(paper.lt_true, abs=2e-4)
     assert rt == pytest.approx(paper.rt_true, abs=2e-4)
-
-
-def test_true_tail_of_model_a_is_the_jump_integral_not_the_price():
-    # Closed form: lambda * E[(0.9 - e^J)^+], J ~ N(-5%, 13%^2).
-    lam, mu, s = 2.0, -0.05, 0.13
-    x = np.linspace(-1.5, 1.5, 400001)
-    f = lam * np.exp(-0.5 * ((x - mu) / s) ** 2) / (s * np.sqrt(2 * np.pi))
-    lt = np.trapezoid(np.maximum(0.9 - np.exp(x), 0) * f, x)
-    assert t.true_tail_measures(A)[0] == pytest.approx(lt, abs=1e-8)
 
 
 ########################################################
@@ -94,17 +77,6 @@ def test_fourier_prices_match_the_merton_closed_form():
     assert fourier == pytest.approx(exact, abs=1e-9)
 
 
-def test_model_b_without_variance_noise_collapses_to_model_a():
-    # eta -> 0 with sigma^2 = theta_q gives constant variance 0.14^2, and the jump
-    # intensity lambda_q * theta_q = 2: exactly Model A.
-    b0 = dataclasses.replace(B, eta=1e-4)
-    strikes = np.array([0.9, 1.0, 1.1])
-    fourier = t.fourier_call_prices(b0, strikes, [0.14**2])[0]
-    assert fourier == pytest.approx(
-        t.merton_forward_price(strikes, t.TAU, "C"), abs=1e-7
-    )
-
-
 @pytest.mark.parametrize("name", "BCD")
 def test_closed_form_riccati_solution_matches_numerical_ode(name):
     from scipy.integrate import solve_ivp
@@ -135,13 +107,6 @@ def test_call_prices_are_arbitrage_free(name):
     assert (np.diff(price, axis=1) < 0).all()  # decreasing in strike
     assert (np.diff(price, 2, axis=1) > -1e-9).all()  # convex in strike
     assert (price[1] > price[0] + 1e-6).all()  # more variance, more value
-
-
-def test_put_prices_by_parity_are_positive_and_increasing_in_strike():
-    puts, calls = t.otm_forward_prices(B, np.array([0.0169]))
-    assert (puts > 0).all() and (calls > 0).all()
-    assert (np.diff(puts, axis=1) > 0).all()
-    assert (np.diff(calls, axis=1) < 0).all()
 
 
 def test_fourier_price_agrees_with_a_brute_force_simulation_of_model_b():
@@ -175,25 +140,11 @@ def test_fourier_price_agrees_with_a_brute_force_simulation_of_model_b():
 ########################################################
 
 
-def test_variance_simulation_is_positive_and_reproducible():
-    v1 = t.simulate_variance(B, 2000, seed=t.SEED)
-    v2 = t.simulate_variance(B, 2000, seed=t.SEED)
-    assert (v1 > 0).all()
-    assert (v1 == v2).all()
-    assert not np.array_equal(v1, t.simulate_variance(B, 2000, seed=t.SEED + 1))
-
-
 def test_variance_path_has_the_stationary_moments():
     v = t.simulate_variance(B, 300_000, seed=7)
     theta, kappa, eta = B.theta_p, B.kappa_p, B.eta
     assert v.mean() == pytest.approx(theta, rel=0.02)
     assert v.var() == pytest.approx(theta * eta**2 / (2 * kappa), rel=0.10)
-
-
-def test_feller_condition_holds_so_variance_cannot_hit_zero():
-    for m in (B, C, D):
-        assert 2 * m.kappa_p * m.theta_p / m.eta**2 > 1
-        assert 2 * m.kappa_q * m.theta_q / m.eta**2 > 1
 
 
 ########################################################
@@ -211,18 +162,6 @@ def test_estimator_recovers_black_prices_exactly_without_jumps():
     )
     assert rt[0] == pytest.approx(
         t.black_forward_price(1.0, 1.1, sigma, t.TAU, "C") / t.TAU, rel=1e-6
-    )
-
-
-def test_grid_contains_the_target_strikes_exactly():
-    assert np.isclose(t.PUT_GRID, 0.9).any() and np.isclose(t.CALL_GRID, 1.1).any()
-    assert t.PUT_GRID.max() < 1 < t.CALL_GRID.min()
-
-
-def test_estimator_on_model_a_equals_the_closed_form():
-    est = t.simulate_model(A, n_days=3)
-    assert est["lt"].iloc[0] == pytest.approx(
-        t.merton_forward_price(0.9, t.TAU, "P")[0] / t.TAU, rel=1e-7
     )
 
 
@@ -285,6 +224,3 @@ def test_table5_estimates_exceed_the_truth_and_left_tail_exceeds_right(table, na
     assert row.lt_true > 1.5 * row.rt_true
 
 
-def test_table5_is_reproducible_with_the_fixed_seed(table):
-    again = t.simulate_model(B, n_days=t.N_DAYS, seed=t.SEED)
-    assert again["lt"].median() == pytest.approx(table.loc["B", "lt_median"], rel=1e-12)

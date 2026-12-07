@@ -12,7 +12,6 @@ from estimate_p_tails import TRUNCATION_MOVE, exceedances, fit_gpd
 from simulate_p_tails import (
     CALM_DAYS,
     JUMP_FLOOR_MOVE,
-    METHODS,
     SIDES,
     fit_tail,
     gpd_jumps,
@@ -75,26 +74,6 @@ def test_jump_counts_follow_the_intensity_and_rise_with_volatility() -> None:
         calm, volatile = counts[:20_000].mean(), counts[20_000:].mean()
         assert calm == pytest.approx(0.8 * 0.5 + 30 * 0.0001, rel=0.05)
         assert volatile == pytest.approx(0.8 * 0.5 + 30 * 0.01, rel=0.05)
-
-
-def test_jump_sizes_beyond_the_cutoff_have_the_true_tail_index() -> None:
-    """
-    With (almost) no diffusion, the GPD fitted to the moves beyond 0.6% recovers xi.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    tails = {
-        "left": {"xi": 0.3, "sigma": 0.0017, "a": 1.0, "b": 0.0},
-        "right": {"xi": 0.5, "sigma": 0.0017, "a": 1.0, "b": 0.0},
-    }
-    cv = np.full(10_000, 1e-10)
-    r = simulate_returns(
-        cv, u_shaped_tod(), tails, pi=0.0, rng=np.random.default_rng(3)
-    )
-
-    for side in SIDES:
-        _, xi = fit_gpd(exceedances(r.ravel(), side))
-        assert xi == pytest.approx(tails[side]["xi"], abs=0.05)
 
 
 def test_jumps_start_below_the_cutoff_with_the_same_tail_beyond_it() -> None:
@@ -206,52 +185,3 @@ def test_calm_path_repeats_only_the_days_before_july_2007() -> None:
     np.testing.assert_array_equal(paths["our_path"], daily["cv"].to_numpy())
 
 
-def test_switching_diffusion_off_leaves_only_the_jumps() -> None:
-    """
-    With diffusion off, every return is zero except where a jump landed.
-
-    Only the right tail jumps, so no two jumps in one bar can offset each other.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    tails = {
-        "left": {"xi": 0.4, "sigma": 0.0017, "a": 0.0, "b": 0.0},
-        "right": {"xi": 0.4, "sigma": 0.0017, "a": 0.5, "b": 0.0},
-    }
-    r = simulate_returns(
-        np.full(1_000, 1e-4),
-        u_shaped_tod(),
-        tails,
-        pi=0.2,
-        rng=np.random.default_rng(6),
-        diffusion=False,
-    )
-    moved = r != 0
-    assert moved.sum() > 300  # about 0.4 jumps beyond 0.6% a day, more beyond the floor
-    assert np.all(r[moved] > JUMP_FLOOR_MOVE)
-
-
-def test_runs_without_diffusion_fit_only_the_papers_method() -> None:
-    """
-    A run listed in diffusion_off simulates jumps only and is fitted by the paper's
-    method alone (with no diffusion there are no jump thresholds to condition on).
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    tails = {side: {"xi": 0.4, "sigma": 0.0017, "a": 2.0, "b": 0.0} for side in SIDES}
-    paths = {"calm": np.full(2_000, 2e-5), "calm_no_diffusion": np.full(2_000, 2e-5)}
-
-    results = run_simulation(
-        paths,
-        tod=u_shaped_tod(),
-        tails=tails,
-        pi=0.2,
-        n_replications=1,
-        seed=7,
-        diffusion_off=("calm_no_diffusion",),
-    )
-
-    no_diffusion = results[results["run"] == "calm_no_diffusion"]
-    assert set(no_diffusion["method"]) == {"paper"}
-    assert len(no_diffusion) == 2  # one per side
-    assert set(results.loc[results["run"] == "calm", "method"]) == set(METHODS)

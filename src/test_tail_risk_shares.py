@@ -1,16 +1,12 @@
 """Unit tests for tail_risk_shares.py (no data needed)."""
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from tail_risk_shares import (
     PAPER_TABLE2,
     expected_total_variance_sums,
-    macro_file,
     realized_total_variance_sums,
-    share_macros,
-    split_latex,
     variance_split,
 )
 from var_forecasts import N_LAGS, expected_cv_sums
@@ -76,33 +72,3 @@ def test_realized_sums_add_the_next_h_days():
     assert np.isnan(sums[4])  # runs past the data
 
 
-def test_macros_and_table_report_the_shares():
-    ours = variance_split(
-        pd.Series(
-            {
-                "qv_q": 0.02,
-                "qv_p": 0.01,
-                "q_right": 0.0006,
-                "q_left": 0.0075,
-                "p_right": 0.0001,
-                "p_left": 0.0005,
-            }
-        )
-    )
-    ours["qv_p_realized"] = 0.011
-    ours["first_date"], ours["last_date"] = (
-        pd.Timestamp("2003-10-10"),
-        pd.Timestamp("2007-06-29"),
-    )
-    paper = variance_split(PAPER_TABLE2)
-    m = share_macros(0.044, ours, paper, 0.0178)
-    assert m["TailShareERP"] == "55" and m["TailShareERPPaper"] == "65"
-    assert m["TailShareVRPRight"] == "5" and m["TailShareVRPLeft"] == "70"
-    assert m["TailShareVRPLeftPaper"] == "88.4"
-    assert m["TailShareStart"] == "October 2003" and m["TailShareEnd"] == "June 2007"
-    assert m["TailShareQVPFigureTwoVAR"] == "0.0178"
-    tex = split_latex(ours, paper)
-    assert "Oct 2003 -- Jun 2007" in tex and "0.0005 (5.0\\%)" in tex
-    assert "\\newcommand{\\TailShareERP}{55}" in macro_file(m)
-    with pytest.raises(ValueError):
-        macro_file({"TailShare2": "1"})

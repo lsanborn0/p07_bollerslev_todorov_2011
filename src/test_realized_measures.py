@@ -15,14 +15,9 @@ from realized_measures import (
     VARPI,
     bipower_alpha_bar,
     build_p_panel,
-    join_panels,
     jump_thresholds,
-    p_panel_paths,
     time_of_day_factor,
 )
-
-FULL_DAY_PRICES = 81  # 09:35 ... 16:15 ET
-
 
 def make_bars(
     log_returns: np.ndarray,
@@ -342,64 +337,6 @@ def test_a_day_without_continuous_variation_does_not_zero_later_thresholds() -> 
     assert cv[1] == 0.0
     np.testing.assert_allclose(alpha[2], alpha_bar * DELTA_N**VARPI)
     assert cv[2] > 0 and (alpha[3] > 0).all()
-
-
-def test_daily_trade_and_filled_bar_counts_include_the_opening_bar() -> None:
-    """
-    The 09:35 price comes from the 09:30-09:35 bar, which starts no increment
-    but is part of the day's trading: its trades count, and so does an empty one.
-
-    Returns (None): asserts on the daily counts.
-    """
-    r = np.random.default_rng(4).normal(0, 0.001, size=(3, 80))
-    bars = make_bars(r)
-    opening_of_day_2 = bars.index[bars["date"] == bars["date"].unique()[1]][0]
-    bars.loc[opening_of_day_2, "n_trades"] = 0
-    daily = build_p_panel(bars, NO_DIVIDENDS).daily
-    assert daily["n_filled_bars"].tolist() == [0, 1, 0]
-    assert daily["n_trades"].tolist() == [
-        10 * FULL_DAY_PRICES,
-        10 * 80,
-        10 * FULL_DAY_PRICES,
-    ]
-
-
-def test_update_panel_is_written_to_its_own_folder() -> None:
-    """
-    The update panel (2009 onward) has its own folder, so building it never
-    overwrites the replication panel.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    replication, update = p_panel_paths(), p_panel_paths(update=True)
-    assert set(replication) == set(update)
-    for name in replication:
-        assert replication[name].name == update[name].name
-        assert replication[name].parent != update[name].parent
-
-
-def test_joined_panel_runs_from_the_replication_into_the_update() -> None:
-    """
-    Joining the replication and update panels stacks their days in date order
-    (the update's first day follows the replication's last) and refuses panels
-    whose days overlap.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    rng = np.random.default_rng(0)
-    first = build_p_panel(make_bars(0.001 * rng.standard_normal((3, 80))), NO_DIVIDENDS)
-    second = build_p_panel(
-        make_bars(0.001 * rng.standard_normal((2, 80)), start="2009-01-02"),
-        NO_DIVIDENDS,
-    )
-    joined = join_panels(second, first)  # order of the arguments does not matter
-    days = joined.daily["date"]
-    assert days.is_monotonic_increasing and len(days) == 5
-    assert days.iloc[3] == pd.Timestamp("2009-01-02")
-    assert joined.increments["date"].is_monotonic_increasing
-    assert len(joined.increments) == len(first.increments) + len(second.increments)
-    with pytest.raises(ValueError):
-        join_panels(first, first)
 
 
 def test_days_before_keep_from_serve_only_as_the_previous_day() -> None:

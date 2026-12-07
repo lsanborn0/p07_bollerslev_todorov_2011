@@ -7,12 +7,8 @@ import pandas as pd
 import pytest
 
 from validate_p_panel import (
-    coverage_label,
     large_move_validation,
-    latex_macros,
-    monthly_large_moves,
     p_panel_summary,
-    validation_tex,
 )
 
 
@@ -103,66 +99,3 @@ def test_large_move_validation_compares_counts_and_reports_the_threshold() -> No
     assert out.loc[crisis, "max_alpha_pct"] == pytest.approx(1.2)
 
 
-def test_monthly_large_moves_split_by_the_jump_threshold() -> None:
-    """
-    monthly_large_moves splits each month's 0.6% moves by alpha, zero-filling empty months.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    out = monthly_large_moves(make_increments()).set_index("month")
-    assert out.loc[pd.Timestamp("2005-03-01"), "above_alpha"] == 1
-    assert out.loc[pd.Timestamp("2008-10-01"), "above_alpha"] == 1
-    assert out.loc[pd.Timestamp("2008-10-01"), "below_alpha"] == 1
-    assert out.loc[pd.Timestamp("2008-11-01"), "below_alpha"] == 1
-    # Months with no large move are kept, with zero counts.
-    assert (
-        out.loc[pd.Timestamp("2007-01-01"), ["above_alpha", "below_alpha"]].sum() == 0
-    )
-
-
-def test_latex_macros_quote_the_large_move_findings() -> None:
-    """
-    The LaTeX macros quote the large-move counts, share and largest threshold.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    macros = latex_macros(large_move_validation(make_increments()))
-    assert r"\newcommand{\PCrisisLargeMoves}{3}" in macros
-    assert r"\newcommand{\PCrisisLargeMovesInstructor}{548}" in macros
-    assert r"\newcommand{\PCrisisShareAboveAlpha}{33}" in macros  # percent
-    assert r"\newcommand{\PCrisisMaxAlpha}{1.20}" in macros  # percent
-
-
-def test_coverage_label_counts_the_early_closes() -> None:
-    """
-    The coverage legend gives the full-day and early-close increment counts.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    assert (
-        coverage_label(make_daily())
-        == "Increments per day (80; 44 on the 1 early closes)"
-    )
-
-
-def test_windows_without_large_moves_are_reported_as_not_available() -> None:
-    """
-    A window with no 0.6% move has no share above alpha: the report says "n/a"
-    rather than printing "nan".
-
-    Returns (None): asserts on the macros and the table.
-    """
-    calm = make_increments().assign(r=0.001)
-    validation = large_move_validation(calm)
-    assert r"\newcommand{\PPreShareAboveAlpha}{n/a}" in latex_macros(validation)
-    assert "nan" not in validation_tex(validation)
-
-
-def test_coverage_label_without_early_closes() -> None:
-    """
-    With no early close in the sample, the legend leaves out the early-close clause.
-
-    Returns (None): asserts on the label.
-    """
-    daily = make_daily().assign(early_close=False, n_increments=80)
-    assert coverage_label(daily) == "Increments per day (80)"

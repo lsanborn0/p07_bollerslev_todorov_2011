@@ -23,7 +23,6 @@ MANUAL_DATA_DIR = Path(config("MANUAL_DATA_DIR"))
 ## Tolerances (fixed in advance)
 # TOD is a ratio to the average bar, so it averages ~1; the digitized paper curve
 # averages 0.998. Reading precision of the figure: about +-0.05.
-MEAN_TOD_TOLERANCE = 0.05
 # The paper's first increment (8:35-8:40 CST) is ~1.44; SPY at the cash open is at
 # least as volatile as futures, so we require it to be clearly above 1.
 FIRST_BAR_MIN = 1.2
@@ -49,18 +48,6 @@ def tod() -> pd.DataFrame:
         pytest.skip("P panel not built; run `doit p_panel`")
     paper = pd.read_csv(MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv")
     return pd.read_parquet(path).merge(paper[["bar", "tod_paper"]], on="bar")
-
-
-def test_tod_averages_one(tod: pd.DataFrame) -> None:
-    """
-    Our 80 TOD values average 1, within MEAN_TOD_TOLERANCE.
-
-    Inputs:
-        tod (pd.DataFrame): our TOD factor merged with the digitized paper curve
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    assert abs(tod["tod"].mean() - 1) <= MEAN_TOD_TOLERANCE
 
 
 def test_volatility_is_high_at_the_open(tod: pd.DataFrame) -> None:

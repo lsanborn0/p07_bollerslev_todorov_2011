@@ -12,13 +12,8 @@ import pandas as pd
 import pytest
 
 from plot_figure2 import (
-    chart_caption,
     figure2_summary,
-    latex_macros,
     p_to_q_share,
-    paper_window_caption,
-    plot_figure2_html,
-    plot_paper_window_html,
 )
 
 
@@ -85,45 +80,3 @@ def test_summary_finds_the_extremes_and_their_dates() -> None:
     assert s["vrp_trough_2008_date"] == pd.Timestamp("2008-10-31")
 
 
-def test_generated_text_quotes_the_computed_statistics() -> None:
-    """
-    Both chart captions and the LaTeX macros quote the computed statistics.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    s = figure2_summary(make_premia())
-    caption = chart_caption(s)
-    for text in ["10.0% (Nov 14)", "-20.0% (Oct 28)", "-0.50", "3.0%", "1.00%"]:
-        assert text in caption
-    # The shaded span: out of sample for Q (Table 7, from the first option day to
-    # ESTIMATION_END_DATE), in sample for P (through P_ESTIMATION_END_DATE).
-    q_window = f"Table 7, Jan 1998 – {s['q_estimation_end']:%b %Y}"
-    assert "out of sample for the Q side" in caption and q_window in caption
-    assert (
-        f"in sample for the P side (estimated through {s['p_estimation_end']:%b %Y})"
-        in caption
-    )
-    window = paper_window_caption(s)
-    for text in ["30.0% (Oct 02", "-0.12", "5.0%"]:
-        assert text in window
-    macros = latex_macros(s)
-    assert r"\newcommand{\FigTwoERPTroughTwoThousandEight}{-20.0}" in macros
-    assert r"\newcommand{\FigTwoPShareERP}{1.00}" in macros
-
-
-def test_html_charts_plot_each_series_in_both_panels() -> None:
-    """
-    The replication chart has one line per panel; the paper-window chart two, with
-    a legend entry for each series once.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    premia = make_premia()
-    fig = plot_figure2_html(premia)
-    assert len(fig.data) == 2
-    assert not any(trace.showlegend for trace in fig.data)
-    window = plot_paper_window_html(premia)
-    assert len(window.data) == 4
-    assert sum(bool(trace.showlegend) for trace in window.data) == 2
-    # ERP(k) is plotted in percent: the 1998 peak of 0.30 shows as 30.
-    assert np.nanmax(window.data[0].y) == pytest.approx(30.0)

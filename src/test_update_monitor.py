@@ -160,31 +160,6 @@ def test_the_futures_price_is_never_part_of_the_published_history(tmp_path):
     assert "forward" not in HISTORY_COLUMNS
 
 
-def test_a_session_with_prices_but_no_option_quotes_is_listed_as_excluded():
-    params = load_monitor_parameters(PARAMETERS_PATH)
-    p_daily, q = synthetic_inputs()
-    split = q["date"].iloc[14]
-    state = {
-        "history": compute_history(
-            q[q["date"] <= split],
-            p_daily[p_daily["date"] <= split],
-            params,
-            start=q["date"].iloc[0],
-        ),
-        "excluded": pd.DataFrame(columns=["date", "reason", "n_puts", "n_calls"]),
-        "p_daily": p_daily.loc[p_daily["date"] <= split, P_DAILY_COLUMNS],
-    }
-    after = q[q["date"] > split]
-    missing = after["date"].iloc[2]
-    counts, new = append_sessions(
-        state, after[after["date"] != missing], p_daily[p_daily["date"] > split], params
-    )
-    assert counts["excluded"] == 1
-    row = new["excluded"].iloc[0]
-    assert row["date"] == missing and row["reason"] == "no option quotes"
-    assert missing not in set(new["history"]["date"])
-
-
 def test_an_outage_day_is_tried_again_and_enters_the_history_when_its_quotes_arrive():
     params = load_monitor_parameters(PARAMETERS_PATH)
     p_daily, q = synthetic_inputs()
@@ -207,6 +182,7 @@ def test_an_outage_day_is_tried_again_and_enters_the_history_when_its_quotes_arr
     # night 1: the day's quotes are missing
     _, night1 = append_sessions(state, after[after["date"] != outage], p_new, params)
     assert night1["excluded"]["reason"].tolist() == ["no option quotes"]
+    assert outage not in set(night1["history"]["date"])
 
     # still missing on night 2: stays listed once, nothing doubled
     _, still = append_sessions(night1, after.iloc[:0], p_new.iloc[:0], params)

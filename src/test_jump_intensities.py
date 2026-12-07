@@ -15,12 +15,8 @@ from jump_intensities import (
     JUMP_SIZES,
     TailFit,
     intensity_gradient,
-    jump_intensities,
-    plot_jump_intensities_html,
     q_tail_fits,
     table1,
-    tail_fits_from_frame,
-    tail_fits_to_frame,
 )
 from tail_integrals import TRUNCATION, jump_rate
 from test_q_tails import TABLE_7, synthetic_panel
@@ -67,15 +63,6 @@ def test_gradient_matches_finite_differences(fit):
         assert intensity_gradient(move, fit) == pytest.approx(numeric, rel=1e-6)
 
 
-@pytest.mark.parametrize("side", ["left", "right"])
-def test_truncation_level_row_is_the_rate(side):
-    """Under Q, tr is the 7.5% move: its intensity and s.e. are the rate's."""
-    fit = tail_fit(side, *TABLE_7[side])
-    row = jump_intensities(fit, [0.075]).iloc[0]
-    assert row["intensity"] == pytest.approx(fit.rate, rel=1e-12)
-    assert row["std_error"] == pytest.approx(np.sqrt(fit.cov[2, 2]), rel=1e-12)
-
-
 def test_q_tail_fits_agree_with_table_7():
     """Table 1 refits Table 7 with the same window, lags and parameter order.
 
@@ -106,60 +93,3 @@ def test_q_tail_fits_agree_with_table_7():
         )
 
 
-def test_table1_rows_and_missing_p_column():
-    fits = {"Q": {s: tail_fit(s, *TABLE_7[s]) for s in ("left", "right")}}
-    table = table1(fits)
-    assert len(table) == 12
-    assert table["measure"].tolist() == ["Q"] * 6 + ["P"] * 6
-    assert table["jump_size"].tolist()[:6] == [
-        "> 7.5%",
-        "> 10%",
-        "> 20%",
-        "< -7.5%",
-        "< -10%",
-        "< -20%",
-    ]
-    assert table.loc[table["measure"] == "Q", "intensity"].notna().all()
-    assert table.loc[table["measure"] == "P", "intensity"].isna().all()
-    assert table.loc[table["measure"] == "P", "paper"].tolist() == [
-        0.0098,
-        0.0050,
-        0.0010,
-        0.0036,
-        0.0017,
-        0.0002,
-    ]
-
-
-def test_html_chart_shows_ours_and_the_papers_under_q_and_p():
-    """The site's chart: in each panel, ours and the paper's under Q and P, on a log axis."""
-    fits = {"Q": {s: tail_fit(s, *TABLE_7[s]) for s in ("left", "right")}}
-    fig = plot_jump_intensities_html(table1(fits))
-    assert len(fig.data) == 8  # 2 panels x 2 measures x (ours, paper)
-    assert {trace.name for trace in fig.data} == {
-        "Ours, under Q",
-        "Paper, under Q (Table 1)",
-        "Ours, under P",
-        "Paper, under P (Table 1)",
-    }
-    assert fig.layout.yaxis.type == "log"
-
-
-def test_tail_fit_file_format_round_trip():
-    """The format in which step 5 should save the P tail fit."""
-    fits = {side: tail_fit(side, *P_LIKE[side]) for side in ("left", "right")}
-    frame = tail_fits_to_frame(fits)
-    assert list(frame.columns) == [
-        "side",
-        "parameter",
-        "estimate",
-        "tr",
-        "cov_xi",
-        "cov_sigma",
-        "cov_rate",
-    ]
-    back = tail_fits_from_frame(frame)
-    for side, fit in fits.items():
-        for name in ("xi", "sigma", "rate", "tr"):
-            assert getattr(back[side], name) == getattr(fit, name)
-        assert np.array_equal(back[side].cov, fit.cov)

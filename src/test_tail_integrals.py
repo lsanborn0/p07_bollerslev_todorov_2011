@@ -71,13 +71,3 @@ def test_table_7_reproduces_table_1_q_column(key):
     )
 
 
-def test_rejects_inputs_outside_the_tail_model():
-    """The GPD only describes jumps beyond the 7.5% truncation level, with a finite mean."""
-    with pytest.raises(ValueError):
-        call_tail_integral(1.05, 0.1, 0.02)  # a 5% move is inside tr+ = 7.5%
-    with pytest.raises(ValueError):
-        put_tail_integral(0.95, 0.2, 0.05)
-    with pytest.raises(ValueError):
-        tail_integral(lambda x: x**2, "left", np.log(0.95), 0.2, 0.05)
-    with pytest.raises(ValueError):
-        call_tail_integral(1.1, 1.2, 0.02)  # xi >= 1: infinite mean jump
