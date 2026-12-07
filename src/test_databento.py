@@ -25,6 +25,7 @@ from pull_databento import (
     assert_query_is_free,
     close_time_utc,
     closing_quotes,
+    definition_query,
     load_cached_sessions,
     nearest_expiry,
     option_contracts,
@@ -118,6 +119,13 @@ def test_close_follows_daylight_saving_time():
     assert close_time_utc("2025-12-15") == ts("2025-12-15 21:00")
     start, end = quote_window("2025-08-15")
     assert (start, end) == ("2025-08-15T19:30:00", "2025-08-15T20:00:01")
+
+
+def test_definition_query_is_one_short_window_starting_the_day_before():
+    """Monday's definitions go out Sunday evening, so the window starts a day early."""
+    query = definition_query("2025-08-04")  # a Monday
+    assert (query["start"], query["end"]) == ("2025-08-03", "2025-08-05")
+    assert query["schema"] == "definition"
 
 
 def test_nearest_expiry_needs_at_least_eight_calendar_days():

@@ -15,7 +15,7 @@ Two option series, together a monthly expiry cycle like the paper's SPX monthlie
 
 Weekly options are in neither symbol and are not needed. Two kinds of query:
 
-- ``definition``, once for each month pulled: what each ``instrument_id`` is
+- ``definition``, once for each session pulled (a two-day window): what each ``instrument_id`` is
   (expiration, strike, call or put, underlying future). A quote record carries only
   the instrument id and a symbol like ``ESZ6 C9000``, which does not say when the
   option expires.
@@ -64,6 +64,8 @@ script it pulls every session from LIVE_START_DATE through LIVE_BACKFILL_END_DAT
 """
 
 import functools
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -86,6 +88,7 @@ STYPE_IN = "parent"
 MIN_DAYS_TO_EXPIRY = 8
 
 OPTIONS_PARQUET = "es_options_quotes.parquet"
+WORKERS = 8 # sessions pulled at once; each is mostly waiting on the network
 LATEST_DAYS = 4  # calendar days back from today; see latest_window
 
 QUOTE_SCHEMA = "bbo-1m"
@@ -147,17 +150,23 @@ def quote_window(session):
     return start.strftime("%Y-%m-%dT%H:%M:%S"), end.strftime("%Y-%m-%dT%H:%M:%S")
 
 
-def definition_query(sessions):
-    """The one ``definition`` query covering every session, from the first through the last."""
+def definition_query(session):
+    """The ``definition`` query for one session: the day before it through the session.
+
+    Definitions are re-sent every session, so a month-long query downloads each
+    option about 21 times (and times out at the gateway). One session's window is
+    enough. It starts a day early because CME opens its session at 5 p.m. Central the
+    evening before, and that is when the definitions go out (Sunday evening for a
+    Monday, the evening before a holiday for the session after it).
+    """
+    day = pd.Timestamp(session)
     return {
         "dataset": DATASET,
         "symbols": OPTION_SYMBOLS,
         "stype_in": STYPE_IN,
         "schema": "definition",
-        "start": sessions[0],
-        "end": (pd.Timestamp(sessions[-1]) + pd.DateOffset(days=1)).strftime(
-            "%Y-%m-%d"
-        ),
+        "start": (day - pd.DateOffset(days=1)).strftime("%Y-%m-%d"),
+        "end": (day + pd.DateOffset(days=1)).strftime("%Y-%m-%d"),
     }
 
 
@@ -378,18 +387,6 @@ def dataset_end(client):
     return end
 
 
-def month_chunks(sessions):
-    """Group sorted session dates by calendar month.
-
-    >>> month_chunks(["2025-08-29", "2025-09-02", "2025-09-03"])
-    [['2025-08-29'], ['2025-09-02', '2025-09-03']]
-    """
-    chunks = {}
-    for session in sessions:
-        chunks.setdefault(session[:7], []).append(session)
-    return list(chunks.values())
-
-
 def session_cache_path(session, cache_dir=SESSION_DIR):
     return Path(cache_dir) / f"{session}.parquet"
 
@@ -414,14 +411,20 @@ def load_cached_sessions(cache_dir=SESSION_DIR, sessions=None):
 
 
 def pull_es_options(
-    start_date, end_date, client=None, cache_dir=SESSION_DIR, refresh=False
+    start_date,
+    end_date,
+    client=None,
+    cache_dir=SESSION_DIR,
+    refresh=False,
+    workers=WORKERS,
 ):
     """Pull the option closing quotes for the weekdays in [start_date, end_date).
 
     Each session is saved to ``cache_dir`` as soon as it is pulled, so a run that
     stops (an outage, a closed laptop) resumes where it left off, and a session
-    already cached is not pulled again unless ``refresh``. The definitions are
-    pulled one month at a time, for the months that still have sessions to pull.
+    already cached is not pulled again unless ``refresh``. Each session's
+    definitions are pulled in their own short window (``definition_query``), and up
+    to ``workers`` sessions are pulled at once.
     Only the instruments of each session's nearest expiry at least
     ``MIN_DAYS_TO_EXPIRY`` days away are requested (``nearest_expiry``), about a
     twentieth of the listed options, since the measures use no other expiry. A
@@ -455,25 +458,36 @@ def pull_es_options(
     print(f"{len(sessions)} sessions, {len(sessions) - len(pending)} already cached")
 
     def pull(name, query):
+        started = time.monotonic()
         cost = with_retry(client.metadata.get_cost, **query)
         assert_query_is_free(cost, what=f"({name})")
-        return with_retry(client.timeseries.get_range, **query).to_df().reset_index()
+        df = with_retry(client.timeseries.get_range, **query).to_df().reset_index()
+        print(f"  {name}: {len(df):,} records in {time.monotonic() - started:.1f}s")
+        return df
 
-    for chunk in month_chunks(pending):
-        contracts = option_contracts(
-            pull(f"definitions, {chunk[0][:7]}", definition_query(chunk))
-        )
-        for session in chunk:
-            rows = pull_session(session, contracts, pull)
-            if rows.empty and _nyse_close(session) is not None:
-                # The NYSE was open, so quotes were expected: an outage or a
-                # late-arriving session. Not caching it means the next run asks
-                # again; the monitor lists the day as excluded until then.
-                print(
-                    f"  {session}: no quotes on an open day; not cached, will be retried"
-                )
-                continue
-            rows.to_parquet(session_cache_path(session, cache_dir))
+    def pull_one(session):
+        contracts = option_contracts(pull(f"definitions, {session}", definition_query(session)))
+        rows = pull_session(session, contracts, pull)
+        if rows.empty and _nyse_close(session) is not None:
+            # The NYSE was open, so quotes were expected: an outage or a
+            # late-arriving session. Not caching it means the next run asks
+            # again; the monitor lists the day as excluded until then.
+            print(f"  {session}: no quotes on an open day; not cached, will be retried")
+            return
+        rows.to_parquet(session_cache_path(session, cache_dir))
+
+    # Sessions are independent and each spends its time waiting on the network, so a
+    # few run at once. A failure does not stop the others (they are cached as they
+    # finish and the run resumes); the first error is raised at the end.
+    errors = []
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for future in [pool.submit(pull_one, session) for session in pending]:
+            try:
+                future.result()
+            except BaseException as error:  # SystemExit from the cost guard too
+                errors.append(error)
+    if errors:
+        raise errors[0]
     return load_cached_sessions(cache_dir, sessions)
 
 

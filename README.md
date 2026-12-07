@@ -128,7 +128,7 @@ Plain `doit` also builds the live monitor's history (`doit fill_history`), which
 pulls CME E-mini data from Databento and therefore needs `DATABENTO_API_KEY`. It
 backfills from `LIVE_START_DATE` through the fixed `LIVE_BACKFILL_END_DATE` in
 `src/settings.py`, so everyone building a commit gets the same history; the first run
-takes a while (about 5 seconds a session, cached so an interrupted run resumes). To
+takes a while (roughly an hour; sessions are pulled several at a time and cached, so an interrupted run resumes). To
 build everything else without a key, name the tasks, e.g. `doit figure2`. The nightly
 update, `doit update_monitor`, extends the history past that date and is not part of
 plain `doit`; run it by name.
@@ -751,7 +751,7 @@ priced first and aborts unless it is $0.00).
 | Step | Command | What it does |
 |---|---|---|
 | Parameters | `doit monitor_parameters` | Writes `data_manual/monitor_parameters.json`: the replication's 2003-2008 P estimates and Table 7's Q tail shape, fixed (run by name; the file is committed) |
-| History | `doit fill_history` | Backfills `LIVE_START_DATE` (2025-08-01) through the fixed `LIVE_BACKFILL_END_DATE` (2026-12-04) in `src/settings.py`, so everyone building a commit gets the same history; about 5 seconds a session, cached per session so an interrupted run resumes |
+| History | `doit fill_history` | Backfills `LIVE_START_DATE` (2025-08-01) through the fixed `LIVE_BACKFILL_END_DATE` (2026-12-04) in `src/settings.py`, so everyone building a commit gets the same history; about 10 seconds a session (roughly an hour for the full backfill; sessions are pulled several at a time), cached per session so an interrupted run resumes |
 | Validation | `doit validate_monitor` | `_output/monitor_checks.{csv,tex,png,pdf}`: the data checks below |
 | Report | `doit monitor_report` | `_output/monitor_comparison.{csv,tex}`, `monitor_fi.{png,pdf}`, `monitor_macros.tex`: the index beside the replication's, and the numbers the report quotes |
 | Nightly | `doit update_monitor` | Adds the sessions since the last one to the saved state (three CSVs); run by name, and by `.github/workflows/update_monitor.yml` on a schedule |
