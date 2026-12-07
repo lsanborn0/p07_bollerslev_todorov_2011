@@ -30,6 +30,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from monitor_measures import HISTORY_PATH
+from monitor_tolerances import MAX_PARITY_GAP
 from report_macros import count, macro_lines, number
 from settings import config
 
@@ -67,6 +68,19 @@ def date_text(day):
     """A date as it reads in the text: August 1, 2025."""
     day = pd.Timestamp(day)
     return f"{day:%B} {day.day}, {day.year}"
+
+
+def month_text(day):
+    """A month as it reads in the text: October 2003."""
+    return f"{pd.Timestamp(day):%B %Y}"
+
+
+def month_list(days):
+    """Months of the given dates, in order, as text: 'May 2007 and September 2008'."""
+    months = list(dict.fromkeys(month_text(d) for d in sorted(days)))
+    if len(months) <= 1:
+        return "".join(months)
+    return ", ".join(months[:-1]) + " and " + months[-1]
 
 
 def index_summary(index):
@@ -199,6 +213,9 @@ def check_macros(checks):
         "MonitorOvernightCorr": result("Overnight return, E-mini against SPY"),
         "MonitorRollsMade": rolls,
         "MonitorRolls": n_rolls,
+        "MonitorRollRange": roll_min
+        if roll_min == roll_max
+        else f"{roll_min} to {roll_max}",
         "MonitorRollMin": roll_min,
         "MonitorRollMax": roll_max,
         "MonitorLargestOvernight": result("Largest overnight return").rstrip("%"),
@@ -210,6 +227,9 @@ def filter_macros(counts):
     return {
         "MonitorQuotesPulled": count(counts["rows"].iloc[0]),
         "MonitorQuotesKept": count(counts["rows"].iloc[-1]),
+        "MonitorQuotesKeptShare": number(
+            100 * counts["rows"].iloc[-1] / counts["rows"].iloc[0], 0
+        ),
         "MonitorQuotesArbitrage": count(counts["rows_removed"].iloc[-1]),
     }
 
@@ -229,6 +249,10 @@ def index_macros(replication, monitor):
         "MonitorPositiveDays": count(round(m["share_positive"] * m["days"])),
         "MonitorPShareLeft": number(100 * m["p_share_left"], 4),
         "MonitorPShareRight": number(100 * m["p_share_right"], 1),
+        "MonitorMonths": str(round((m["end"] - m["start"]).days / 30.44)),
+        "MonitorRepStart": month_text(r["start"]),
+        "MonitorRepEnd": month_text(r["end"]),
+        "MonitorRepPositiveMonths": month_list(replication.loc[replication["fi"] > 0, "date"]),
         "MonitorRepDays": count(r["days"]),
         "MonitorRepMedianIndex": number(r["median"], 4),
         "MonitorRepLowestIndex": number(r["worst"], 3),
@@ -239,10 +263,24 @@ def index_macros(replication, monitor):
     }
 
 
+def near_expiry_macros(monitor):
+    """The monitor's lowest day: business days to the options' expiry and the implied
+    volatility (sqrt of QV) that day and the next, when the options were a later expiry."""
+    position = int(monitor["fi"].to_numpy().argmin())
+    day, after = monitor.iloc[position], monitor.iloc[min(position + 1, len(monitor) - 1)]
+    return {
+        "MonitorLowestBusDays": str(int(day["bus_days_to_settlement"])),
+        "MonitorLowestVol": number(100 * day["QV"] ** 0.5, 0),
+        "MonitorNextVol": number(100 * after["QV"] ** 0.5, 0),
+    }
+
+
 def all_macros(replication, monitor, checks, counts):
     """Every macro of the extension section."""
     return {
         **index_macros(replication, monitor),
+        **near_expiry_macros(monitor),
+        "MonitorParityTol": f"{100 * MAX_PARITY_GAP:.2f}",
         **check_macros(checks),
         **filter_macros(counts),
     }

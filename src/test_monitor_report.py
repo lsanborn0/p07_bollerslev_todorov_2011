@@ -80,6 +80,7 @@ def test_check_macros_read_the_numbers_back_from_the_validation_table():
     assert m["MonitorCVDays"] == "137"
     assert (m["MonitorChecksMet"], m["MonitorChecks"]) == ("5", "6")
     assert (m["MonitorRollMin"], m["MonitorRollMax"]) == ("4", "6")
+    assert m["MonitorRollRange"] == "4 to 6"
 
 
 def test_check_macros_fail_loudly_when_a_check_row_is_missing():
@@ -95,5 +96,31 @@ def test_filter_macros_use_the_first_and_last_step():
     assert filter_macros(counts) == {
         "MonitorQuotesPulled": "1{,}000",
         "MonitorQuotesKept": "500",
+        "MonitorQuotesKeptShare": "50",
         "MonitorQuotesArbitrage": "100",
+    }
+
+
+def test_months_are_listed_once_and_joined_with_and():
+    from monitor_report import month_list
+
+    days = pd.to_datetime(["2008-09-15", "2007-05-02", "2007-05-03"])
+    assert month_list(days) == "May 2007 and September 2008"
+    assert month_list(days[:1]) == "September 2008"
+
+
+def test_the_lowest_day_reports_its_distance_to_expiry_and_the_next_days_volatility():
+    from monitor_report import near_expiry_macros
+
+    monitor = pd.DataFrame(
+        {
+            "fi": [-0.01, -0.15, -0.02],
+            "bus_days_to_settlement": [6, 5, 17],
+            "QV": [0.04, 0.25, 0.0784],
+        }
+    )
+    assert near_expiry_macros(monitor) == {
+        "MonitorLowestBusDays": "5",
+        "MonitorLowestVol": "50",
+        "MonitorNextVol": "28",
     }

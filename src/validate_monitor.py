@@ -65,6 +65,7 @@ CV_UNITS = 1e4  # decimal squared returns -> percent squared
 # figures), with different marker shapes so color is not the only cue; no data in gray.
 USABLE, EXCLUDED, MISSING = "#2a78d6", "#eb6834", "0.72"
 INK = "0.25"
+RAGGED = r">{\raggedright\arraybackslash}"  # left-aligned wrapped text in a fixed-width column
 
 
 def parity_gaps(clean, usable_dates):
@@ -238,7 +239,9 @@ def write_table_latex(table, path):
         path,
         index=False,
         escape=True,
-        column_format="p{6.4cm}p{5.2cm}p{3.2cm}c",
+        column_format=(
+            f"{RAGGED}p{{6.4cm}}{RAGGED}p{{5.2cm}}{RAGGED}p{{3.2cm}}c"
+        ),
     )
 
 

@@ -728,7 +728,8 @@ replication's code and fixed parameters:
     FI = VRP^- - VRP^+ = (P left - Q left) - (P right - Q right)
 
 where each term is the physical (P) or risk-neutral (Q) expectation of variation from
-jumps beyond a 10% move. It is the replication's Figure 2 machinery run forward in
+jumps beyond a 10% move. The index is negative when crash insurance costs more than
+rally insurance, so a lower value means more fear. It is the replication's Figure 2 machinery run forward in
 time on a data source that is current, so the paper's central quantity can be
 watched today instead of only through 2008 (the replication's WRDS data end in August
 2025 and arrive with a lag).
@@ -807,6 +808,9 @@ The cache keys sessions by date only, so after changing a query setting such as
   would give; its day-to-day changes are the informative part.
 - *Short sample.* About sixteen months, with nothing like 2008 in it, so it has not been tested
   in a crisis. Thinly quoted days are excluded, and parity gaps of up to 7% occur on a few days.
+- *Near expiry.* The lowest day so far (2026-11-20, -0.149) is on options 5 business days from
+  expiry, with an implied volatility of 50% against 28% on the next expiry the following
+  session, so a near-expiry value may reflect the contract more than a change in fear.
 
 **What we would build next.** Re-estimate the P tail on E-mini data back to 2010 (which would
 give the P part something to measure), refit the Q tail shape on a rolling window, and
