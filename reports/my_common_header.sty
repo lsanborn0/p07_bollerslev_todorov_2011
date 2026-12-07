@@ -17,7 +17,9 @@
 \usepackage{float}
 \usepackage{bbm}
 \usepackage{color,soul}
-\usepackage{thmtools}
+% thmtools is not loaded: with the 2026 LaTeX kernel it clashes with amsthm's
+% shared theorem counters ("Command \c@mylemma already defined"), which stops
+% the report's build. Nothing in the report uses it.
 \usepackage{threeparttable}
 
 %% {{{{
