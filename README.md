@@ -215,6 +215,39 @@ Known differences from the paper:
   it to April options and remove the spike. The paper does not say which it
   uses; we keep the literal reading (calendar days to expiration).
 
+## Table 5: Monte Carlo check of the Q tail estimator
+
+`doit table5` (`src/table5_monte_carlo.py`) reproduces the paper's Table 5 (Section VI.C).
+It uses no market data. The paper simulates option prices from four models whose
+true risk-neutral jump tails are known (A: Merton; B: square-root variance with normal
+jumps; C and D: the same with tempered-stable jumps, alpha = 0 and 0.5), computes LT^Q(0.9)
+and RT^Q(1.1) from those prices exactly as for real options, and compares the estimates with
+the truth. The estimate is higher than the truth because a 15-day option's price includes some
+diffusive volatility, not only jumps; the table measures how much.
+
+**Method.** 5,000 simulated days per model (seed 32800 for every model), maturity 15 trading
+days, all parameters the paper's. Option prices come from Fourier inversion (Lewis 2001) of the
+models' closed-form characteristic functions; the paper does not say how it priced them. The true
+values depend only on the jump measure (Models B-D: the expected variance times a fixed integral
+over jump sizes). The conventions the paper leaves open (trading-time maturity and divisor,
+independent price and variance shocks, the strike grid) are listed in the module docstring.
+
+**Result.** Model A reproduces the paper exactly. For Models B-D every true value is within
+0.0001 of the paper's, and the largest gap in any median or MAD is 0.0030. The median estimate
+is 2-11% above the truth for LT^Q (paper: 0-7%) and 19-46% for RT^Q (paper: 14-38%), so the
+call side overstates jump risk the most. Output: `_output/table5.{csv,tex}` and
+`_output/table5_comparison.tex` (the paper's values beside ours, for the report).
+
+**Tests and tolerances** (`src/test_table5_monte_carlo.py`). Model A must match the paper to
+four decimals. The prices are checked against the Merton closed form, an ODE solution and a
+brute-force simulation, and the true values against the paper's. For Models B-D the medians
+and MADs must be within 0.0048 (LT median), 0.0027 (RT median), 0.0018 (LT MAD) and 0.0012
+(RT MAD) of the paper's. The variance path is very persistent (about 100 independent 
+observations in 5,000 days), so medians move with the seed, and each tolerance is three 
+standard deviations across 20 other seeds (1-20), measured after the first run. The Model A 
+match and the ordering checks (estimates above the truth, left tail 2 to 3.5 times the right) 
+do not depend on that.
+
 ## Table 7: Q tail parameters
 
 Pipeline (`doit table7 validate_q_tails`), starting from the cleaned options
@@ -685,6 +718,99 @@ right against the paper's 0.079 (replication: 0.091).
 | Table 5 | Not recomputed on new data: it simulates the paper's own models, with no market data | Unaffected. New data cannot change it, and rerun with the update's code its output is identical, so the tail estimators applied to 2009-2025 are the ones the Monte Carlo checked | `_output/table5.{csv,tex}` |
 
 The P panel's own update checks are in the next section ("Update data").
+
+## Extension: a live Investor Fears Index monitor
+
+**What it is.** The paper's Investor Fears Index (eq. 32 of the paper's Section VI.D), computed
+every trading day from CME E-mini S&P 500 options and futures (Databento), with the
+replication's code and fixed parameters:
+
+    FI = VRP^- - VRP^+ = (P left - Q left) - (P right - Q right)
+
+where each term is the physical (P) or risk-neutral (Q) expectation of variation from
+jumps beyond a 10% move. It is the replication's Figure 2 machinery run forward in
+time on a data source that is current, so the paper's central quantity can be
+watched today instead of only through 2008 (the replication's WRDS data end in August
+2025 and arrive with a lag).
+
+**Why someone would use it.** The index indicates how much more investors are paying to
+insure against a crash than against a rally. A reader who wants that number for
+yesterday's close, not for 2008, gets it without a WRDS login: a GitHub Actions job
+adds each new session to a public CSV (`monitor_history.csv` on the `monitor_history`
+branch), and the project site plots it (`docs_src/site/monitor.md`, which reads that
+file in the browser, so the nightly job needs no site rebuild).
+
+**How to run it.** It needs the Databento key (`DATABENTO_API_KEY` in `.env`, see
+`.env.example`; the course subscription makes every query $0.00, and each pull is
+priced first and aborts unless it is $0.00).
+
+| Step | Command | What it does |
+|---|---|---|
+| Parameters | `doit monitor_parameters` | Writes `data_manual/monitor_parameters.json`: the replication's 2003-2008 P estimates and Table 7's Q tail shape, fixed (run by name; the file is committed) |
+| History | `doit fill_history` | Backfills `LIVE_START_DATE` (2025-08-01) through the fixed `LIVE_BACKFILL_END_DATE` (2026-12-04) in `src/settings.py`, so everyone building a commit gets the same history; about 5 seconds a session, cached per session so an interrupted run resumes |
+| Validation | `doit validate_monitor` | `_output/monitor_checks.{csv,tex,png,pdf}`: the data checks below |
+| Report | `doit monitor_report` | `_output/monitor_comparison.{csv,tex}`, `monitor_fi.{png,pdf}`, `monitor_macros.tex`: the index beside the replication's, and the numbers the report quotes |
+| Nightly | `doit update_monitor` | Adds the sessions since the last one to the saved state (three CSVs); run by name, and by `.github/workflows/update_monitor.yml` on a schedule |
+
+The cache keys sessions by date only, so after changing a query setting such as
+`QUOTE_LOOKBACK_MINUTES` in `src/pull_databento.py`, delete
+`_data/databento/options_sessions/` (and `futures_sessions/` for a futures setting) or pull with
+`--refresh`.
+
+**What it does, step by step** (`src/monitor_measures.py` is the entry point):
+
+1. `src/pull_databento.py`: closing quotes of E-mini options (`ES.OPT` and `EW.OPT`) from
+   the last 30 minutes before the NYSE close, one file per session.
+2. `src/clean_databento.py`: the replication's option filters on those quotes (valid
+   quote, at least 8 days to expiry, nearest expiry, a forward and rate, out-of-the-money
+   only, no arbitrage), with the counts at each step in `_output/databento_filter_counts.*`.
+   The forward is the traded price of the underlying future; the rate is from FRED.
+3. `src/pull_databento_futures.py`, `src/clean_databento_futures.py`: 1-minute prices of the
+   next three quarterly contracts, the 81-point 5-minute grid, the overnight return. The
+   front contract is the one with the most volume that day, which changes four calendar
+   days before expiry in the sample.
+4. The Q parts: the replication's `risk_neutral_measures.daily_measures` on the cleaned
+   quotes, times the ratio of integrals over Table 7's tail. The P parts: the replication's
+   realized measures and VAR(22) forecast (`var_forecasts.py`) on the E-mini returns, with the
+   fixed 2003-2008 P tail parameters.
+5. A day with fewer than 10 valid puts or 10 valid calls is left out and listed
+   (`_output/monitor_excluded_days.csv`); a session with no quotes at all (an outage) is
+   retried every night until the quotes arrive.
+
+**Tests and data validation.**
+
+- Unit tests (`src/test_monitor.py`, `src/test_update_monitor.py`, `src/test_monitor_report.py`):
+  the grid and the roll, the overnight return across a roll, the index's formula, the
+  screen and outage handling, and that updating night by night gives exactly the same
+  history as building it at once.
+- Data validation, with tolerances in `src/monitor_tolerances.py` (asserted by
+  `test_monitor.py` and printed beside each result in `monitor_checks`): put-call parity
+  forward against the traded future (within 0.25% on at least 90% of days), the E-mini realized
+  measures against the replication's SPY panel (continuous variation correlation of at
+  least 0.9 and a ratio of means in 0.8-1.25; overnight-return correlation of at least 0.9), roll
+  timing (3-14 days before expiry), and the largest overnight return (below 10%).
+  `src/test_databento.py` also compares the E-mini tail measures with SPX options
+  over the month they overlap.
+
+**Where it stops being reliable.**
+
+- *The P part is almost zero.* The replication's P tails are thin (README deviations 1, 17 and
+  26), so the P part is about 0.0005% of the Q part on the left and about 2.6% on the
+  right (`monitor_comparison.csv`). The index is in practice the Q left premium less the Q
+  right one: it moves with option prices and does not separate fear from expected
+  losses.
+- *E-mini options are not SPX options.* Different contract, closing time (3:00 p.m.
+  Central, not 4:15 p.m. Eastern) and liquidity; the validation compares them over one
+  month only.
+- *The parameters are fixed.* The update found the Q tail shape is not stable after 2008
+  (see "Update"), so the level of the index can drift from what re-estimated parameters
+  would give; its day-to-day changes are the informative part.
+- *Short sample.* About sixteen months, with nothing like 2008 in it, so it has not been tested
+  in a crisis. Thinly quoted days are excluded, and parity gaps of up to 7% occur on a few days.
+
+**What we would build next.** Re-estimate the P tail on E-mini data back to 2010 (which would
+give the P part something to measure), refit the Q tail shape on a rolling window, and
+compare the monitor with SPX options over a longer period.
 
 ## P tail estimates: checks, sensitivity, Table 1 input, update data
 

@@ -21,6 +21,7 @@
 \input{\PathToOutput/tail_risk_share_macros.tex}
 \input{\PathToOutput/report_macros.tex}
 \input{\PathToOutput/update_macros.tex}
+\input{\PathToOutput/monitor_macros.tex}
 
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Prob}{\mathbb{P}}
@@ -77,7 +78,9 @@ $\Prob$, from 5-minute returns.
 its implied variance tracks the CBOE VIX closely. Our Table~7 estimates are within
 \TabSevenMaxGap{} paper standard errors of the paper's values, our
 Monte Carlo reproduces the paper's Table~5, and Figure~2 matches over 1996--2007.
-Through 2025 these results mostly hold (Section~\ref{sec:update}).
+Through 2025 these results mostly hold (Section~\ref{sec:update}). The extension
+(Section~\ref{sec:extension}) computes the paper's Investor Fears Index daily from
+E-mini options and futures, and \MonitorChecksMet{} of its \MonitorChecks{} data checks are met.
 
 \paragraph{Where the challenges were.} Three things took most of the work. First,
 the paper's 5-minute S\&P 500 futures data are not on WRDS; SPY trades from TAQ
@@ -92,9 +95,10 @@ deviation from it is listed in the README's ``Deviations from the paper'' table.
 
 \paragraph{Data.} OptionMetrics IvyDB US (S\&P 500 index options, forward prices
 and the zero-coupon curve), WRDS Daily TAQ (SPY trades), and the CRSP daily stock
-file (SPY dividends), all through WRDS; the CBOE VIX from FRED; and the daily
+file (SPY dividends), all through WRDS; the CBOE VIX from FRED; the daily
 realized measures of Bollerslev, Patton and Quaedvlieg (2016) as an outside check
-on our 5-minute panel.
+on our 5-minute panel, and, for the extension, CME E-mini S\&P 500 options and futures
+from Databento.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{The data panels}
@@ -768,13 +772,125 @@ with no market data, so the update cannot change it.
 \section{Extension: a live Investor Fears Index}
 \label{sec:extension}
 
-% TODO (extension owner): the monitor of PR #12 -- the paper's Investor Fears
-% Index (Section VI.D) computed daily from CME E-mini options and futures, its
-% validation table and figure (monitor_checks.*), and how it differs from the
-% paper's series. Statistics as macros.
-\textbf{To be completed:} the paper's Investor Fears Index, the left-tail less the
-right-tail variance risk premium, computed daily from CME E-mini options and
-futures with the replication's fixed parameters, with its data validation.
+The paper's Investor Fears Index (eq.~32) is the left-tail variance risk premium
+less the right-tail one, $FI = VRP^{-}(k) - VRP^{+}(k)$: how much more investors pay
+to insure against a 10\% crash than against a 10\% rally. The paper plots it only
+through 2008, and our replication's data (OptionMetrics and TAQ on WRDS) end in
+August 2025 and arrive with a lag. The extension is a monitor that computes the
+index every trading day from CME E-mini S\&P 500 options and futures (Databento),
+with the replication's code and parameters held fixed. A scheduled GitHub Actions
+job adds each new session to a public history file, and a page on the project site
+plots it, so anyone can see how much crash insurance costs today without a WRDS
+login.
+
+\paragraph{What it computes.} Each day the monitor takes the closing quotes of the
+front E-mini options (30 minutes before the NYSE close), cleans them with the
+replication's filters (Table~\ref{tab:monitor-filters}) and computes the tail
+measures $\LTQ$ and $\RTQ$ exactly as in Figure~1, with the traded future as the
+forward. The $\Q$ part of each premium is that measure times the constant set by
+Table~7's tail shape. The $\Prob$ part comes from the replication's VAR forecast of
+expected continuous variation, applied to 5-minute E-mini returns, and the
+replication's 2003--2008 $\Prob$ tail estimates. Nothing is re-estimated. The
+monitor differs from the replication in two instruments (E-mini options for SPX
+options, E-mini futures for SPY) and in its quote time; it covers
+\MonitorStart{} to \MonitorEnd, \MonitorDays{} trading days.
+
+\begin{table}[!htbp]
+\centering
+\caption{The E-mini option cleaning keeps about half of the quotes}
+\label{tab:monitor-filters}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/databento_filter_counts.tex}}
+\caption*{Each filter in order, with the quotes and trading days left. Of
+\MonitorQuotesPulled{} quotes pulled, \MonitorQuotesKept{} remain. The
+valid-quote test and the out-of-the-money filter account for nearly all of the
+cuts: the index uses only options on the far side of the forward, and a quote needs
+a positive bid below its ask. The no-arbitrage filter removes only
+\MonitorQuotesArbitrage{} quotes, so little is lost to inconsistent prices.}
+\end{table}
+
+\paragraph{Validation.} The monitor's inputs are checked against facts that do not
+depend on the index (Table~\ref{tab:monitor-checks}). Every check has a tolerance
+in \texttt{monitor\_tolerances.py}, the unit tests assert the same tolerances, and
+\MonitorChecksMet{} of \MonitorChecks{} are met. Put-call parity from the option
+quotes gives the same forward as the traded future within 0.25\% on
+\MonitorParityShare\% of days (median gap \MonitorParityMedianGap\%). On the
+\MonitorCVDays{} days the monitor shares with our SPY panel, the E-mini daily
+continuous variation has correlation \MonitorCVCorr{} with SPY's and a ratio of
+means of \MonitorCVRatio, so the $\Prob$ inputs agree across instruments. Overnight
+returns agree too (correlation \MonitorOvernightCorr), the front contract rolls
+\MonitorRollMin{} days before expiry in \MonitorRollsMade{} of \MonitorRolls{}
+cases, and the largest overnight return is \MonitorLargestOvernight\%, so the futures
+series has no spurious gaps. All \MonitorUsableDays{} of \MonitorSessions{} NYSE
+sessions in the window have a usable index value.
+
+\begin{table}[!htbp]
+\centering
+\caption{The monitor's data agree with independent sources}
+\label{tab:monitor-checks}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/monitor_checks.tex}}
+\caption*{Coverage, then each check with its tolerance. Parity is the check with
+exceptions: the largest gap between the option-implied forward and the future is
+\MonitorParityLargestGap\%, which is why the check asks for a share of days within
+0.25\%, not all of them.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=\textwidth]{\PathToOutput/monitor_checks.pdf}
+\caption{The monitor's data agree with independent sources and cover every
+session. (a) The gap between the parity forward and the future, by day; (b) the
+E-mini against the SPY daily continuous variation; (c) trading days by month,
+usable, excluded or missing.}
+\label{fig:monitor-checks}
+\end{figure}
+
+\paragraph{The index.} Figure~\ref{fig:monitor-fi} puts the monitor beside the
+replication's index on one axis, and Table~\ref{tab:monitor-comparison} compares
+them. The monitor's median is \MonitorMedianIndex{} and the replication's is
+\MonitorRepMedianIndex{} over \MonitorRepDays{} days (2003--2008), so a typical day's gap
+between crash and rally insurance is about \MonitorMedianRatio{} times as large in the live
+window, although the replication's sample contains the crisis. The crisis is far
+larger at its worst: the monitor's lowest day is \MonitorLowestIndex{} on
+\MonitorLowestDate, against \MonitorRepLowestIndex{} on \MonitorRepLowestDate{} in the
+replication. The replication's index is above zero on \MonitorRepPositiveShare\% of days,
+in late 2008, when rally insurance cost nearly as much as crash insurance
+(Figure~\ref{fig:figure1}); the monitor's is above zero on \MonitorPositiveDays{} days.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=\textwidth]{\PathToOutput/monitor_fi.pdf}
+\caption{The index is calm for most of the live window and spikes in stress, as in
+the replication. Daily index and 22-day moving average on the same axis: (a) the
+replication, October 2003 -- December 2008, where the 2008 crisis takes it to
+\MonitorRepMALowest{} (22-day average); (b) the monitor, August 2025 -- December
+2026, where the 22-day average never goes below \MonitorMALowest.}
+\label{fig:monitor-fi}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{The monitor's index is of the same kind as the replication's, and almost
+entirely a risk-neutral measure}
+\label{tab:monitor-comparison}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/monitor_comparison.tex}}
+\caption*{Both indexes use eq.~32 with the replication's fixed parameters. The
+$\Prob$ part is a negligible share of the $\Q$ part on the left
+(\MonitorPShareLeft\%) and small on the right (\MonitorPShareRight\%, against
+\MonitorRepPShareRight\% in the replication), so the index moves with option prices.}
+\end{table}
+
+\paragraph{Where it stops being reliable.} Three limits matter. First, the $\Prob$
+part is almost zero on the left, because the replication's $\Prob$ left tail is
+thin (Section~\ref{sec:p-tails}); the index is therefore the $\Q$ left premium less
+the right one and does not separate fear from expected losses. Second, the
+parameters are fixed at the replication's, and Section~\ref{sec:update} found the
+risk-neutral tail shape is not stable after 2008, so the level of the index can
+drift away from what re-estimated parameters would give, while its day-to-day
+movements remain informative. Third, the window is sixteen months, with nothing like 2008 in it, so the
+monitor has never been checked against a crisis. Days with
+too few quotes are left out and listed, and the nightly job retries a session whose
+quotes have not arrived. The next steps we would take are re-estimating the $\Prob$
+tail on E-mini data back to 2010 and refitting Table~7 on a rolling window.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}
@@ -791,7 +907,10 @@ paper's central finding that the jump risk premia are set by option prices: the
 $\Prob$ part is a small fraction of the $\Q$ part in both the paper and ours.
 Through 2025 the main results hold: crashes stay priced above rallies, and the jump
 risk premia stay positive and spike in every stress episode. Only the fixed
-risk-neutral tail shape does not.
+risk-neutral tail shape does not. The live monitor carries the paper's Investor
+Fears Index forward to \MonitorEnd{}. Its \MonitorDays{} daily values have the paper's
+size and behavior, and it is almost entirely a risk-neutral measure because the
+$\Prob$ part is so small.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \appendix

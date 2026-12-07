@@ -389,6 +389,29 @@ def task_validate_monitor():
     }
 
 
+def task_monitor_report():
+    """The live monitor's index beside the replication's, and its macros for the report"""
+    return {
+        "actions": ["python ./src/monitor_report.py"],
+        "file_dep": [
+            "./src/monitor_report.py",
+            "./src/report_macros.py",
+            OUTPUT_DIR / "monitor_history.csv",
+            OUTPUT_DIR / "monitor_checks.csv",  # the validation table's numbers
+            OUTPUT_DIR / "databento_filter_counts.csv",
+            DATA_DIR / "jump_risk_premia.parquet",  # the replication's index
+        ],
+        "targets": [
+            OUTPUT_DIR / "monitor_comparison.csv",
+            OUTPUT_DIR / "monitor_comparison.tex",
+            OUTPUT_DIR / "monitor_fi.png",
+            OUTPUT_DIR / "monitor_fi.pdf",
+            OUTPUT_DIR / "monitor_macros.tex",
+        ],
+        "clean": True,
+    }
+
+
 def task_risk_neutral_measures():
     """Compute daily RT^Q(k), LT^Q(k), and QV^Q from the cleaned options"""
     return {
