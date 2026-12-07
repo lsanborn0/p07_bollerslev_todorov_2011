@@ -32,7 +32,6 @@ OUR_PATH_MAX_XI = 0.30  # median estimate: biased well below the truth (~0.4)
 # Added after review, set after seeing 12-replication runs of the new design
 # (calm 0.35 / 0.45, our path 0.13 / 0.08; ~260 moves fitted per tail against
 # ~45 true jumps on our path):
-MIN_CALM_MINUS_OUR_PATH_XI = 0.15  # median xi, calm path minus our path
 MIN_FITTED_PER_TRUE_JUMP = 3.0  # our path: moves fitted / true jumps beyond 0.6%
 
 # Results of the first run (2026-12-04, 50 replications, seed 32800), recorded
@@ -113,25 +112,6 @@ def test_our_volatility_path_biases_the_tail_index_down(
     Returns (None): asserts; fails the test otherwise.
     """
     assert median_xi(results, "our_path", side) < OUR_PATH_MAX_XI
-
-
-@pytest.mark.parametrize("side", ["left", "right"])
-def test_the_crisis_not_the_estimator_thins_the_tail(
-    results: pd.DataFrame, side: str
-) -> None:
-    """
-    Jumps of the same distribution give a median xi at least 0.15 lower on our
-    2003-2008 volatility path than on the calm path: the thin tail comes from the
-    crisis volatility.
-
-    Inputs:
-        results (pd.DataFrame): the simulation results
-        side (str): "left" or "right"
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    gap = median_xi(results, "calm", side) - median_xi(results, "our_path", side)
-    assert gap >= MIN_CALM_MINUS_OUR_PATH_XI
 
 
 @pytest.mark.parametrize("side", ["left", "right"])

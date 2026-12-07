@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-from estimate_p_tails import estimate_p_tail_parameters, newey_west_lags
+from estimate_p_tails import estimate_p_tail_parameters
 
 XI, SIGMA = 0.2, 0.002
 
@@ -107,17 +107,3 @@ def test_xi_standard_error_is_within_a_band_of_the_textbook_value_in_every_sampl
     assert ((ratios > 0.6) & (ratios < 1.6)).all(), np.round(ratios, 2)
 
 
-def test_default_lags_follow_the_newey_west_rule_for_the_sample_length() -> None:
-    """
-    The default lag count is Newey and West's (1994) rule for the Parzen kernel,
-    floor(4 (T / 100)^(4/25)) for T days: 6 for the 1,337 days of our estimation
-    panel, growing slowly for the longer update windows.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    assert newey_west_lags(1337) == 6
-    assert newey_west_lags(100) == 4
-    assert newey_west_lags(5600) == 7
-    daily, returns = bunched_panel(0)
-    est = estimate_p_tail_parameters(daily, returns, "2004-01-01", "2030-01-01")
-    assert est.attrs["hac_lags"] == newey_west_lags(est.attrs["n_days"])

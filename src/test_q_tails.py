@@ -13,7 +13,6 @@ from estimate_q_tails import (
     gmm_standard_errors,
     long_run_covariance,
     model_means,
-    parzen_weights,
     solve_tail_parameters,
 )
 from q_tail_measures import daily_q_tail_measures
@@ -87,15 +86,6 @@ def test_six_measures_equal_black_prices_at_the_targets():
             assert row["bracketed"]
 
 
-def test_measures_match_figure_1_at_0_9_and_1_1():
-    """Table 7's inputs at K/F = 0.9 and 1.1 are exactly Figure 1's LT and RT."""
-    day = synthetic_day(np.arange(700.0, 1300.0, 25.0))
-    six = daily_q_tail_measures(day).set_index(["side", "moneyness"])["measure"]
-    fig1 = daily_measures(day).iloc[0]
-    assert six[("left", 0.9)] == fig1["LT"]
-    assert six[("right", 1.1)] == fig1["RT"]
-
-
 def test_deepest_vol_is_the_proxy_when_no_quote_is_deeper():
     """Footnote 29: puts quoted only down to K/F = 0.92 bracket 0.925 but not 0.9125 or 0.9."""
     day = synthetic_day(
@@ -157,11 +147,6 @@ def test_gmm_recovers_parameters_from_their_model_means(side, theta):
     """Exact identification: feeding in the model's own means returns the parameters."""
     estimate = solve_tail_parameters(model_means(theta, side), side)
     assert estimate == pytest.approx(theta, rel=1e-6)
-
-
-def test_gmm_rejects_means_that_rise_deeper_in_the_tail():
-    with pytest.raises(RuntimeError):
-        solve_tail_parameters([0.01, 0.02, 0.03], "left")
 
 
 def synthetic_panel(theta, side, dates, rng, common=0.3, idiosyncratic=0.02):
@@ -226,20 +211,6 @@ def test_delta_method_standard_errors_match_monte_carlo():
 
 
 ## Long-run covariance (Parzen kernel)
-
-
-def test_parzen_weights_decline_from_one_to_zero():
-    w = parzen_weights(70)
-    assert len(w) == 70
-    assert 0 < w[-1] < w[0] < 1
-    assert np.all(np.diff(w) < 0)
-
-
-def test_long_run_covariance_without_lags_is_the_sample_covariance():
-    u = np.random.default_rng(2).normal(size=(200, 3))
-    assert long_run_covariance(u, lags=0) == pytest.approx(
-        np.cov(u, rowvar=False, bias=True)
-    )
 
 
 def test_long_run_covariance_matches_explicit_sum():

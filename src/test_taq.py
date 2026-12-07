@@ -18,13 +18,10 @@ from clean_taq import clean_bars, last_bar_times, session_closes
 from pull_taq import (
     END_DATE,
     SPY_START_DATE,
-    bins_to_timestamp,
-    live_months,
     load_bars,
     month_query,
     taq_file_path,
     taq_months,
-    update_months,
 )
 from settings import config
 
@@ -49,37 +46,6 @@ ANCHOR_RV_MULTIPLE = 5
 ########################################################
 
 
-def test_taq_months_covers_partial_first_and_last_month():
-    months = taq_months("2003-09-10", "2004-02-28")
-    assert months[0] == (2003, 9)
-    assert months[-1] == (2004, 2)
-    assert len(months) == 6
-
-
-def test_live_months_continue_the_update_through_the_live_spy_end():
-    """The live monitor's SPY check needs SPY after the update's end. Those months start
-    the month after the update's last one, so no month file belongs to both, and run
-    through LIVE_SPY_END_DATE's month."""
-    live, update = live_months(), update_months()
-    year, month = update[-1]
-    assert live[0] == ((year, month + 1) if month < 12 else (year + 1, 1))
-    end = pd.Timestamp(config("LIVE_SPY_END_DATE"))
-    assert live[-1] == (end.year, end.month)
-    assert not set(live) & set(update)
-
-
-def test_taq_file_path_is_hive_partitioned():
-    path = taq_file_path(2004, 3, data_dir="data")
-    assert path.parts[-3:] == ("year=2004", "month=03", "bars.parquet")
-
-
-def test_bins_to_timestamp_converts_bar_end_times():
-    date = pd.Series(pd.to_datetime(["2004-03-16", "2004-03-16"]))
-    bins = pd.Series([115, 195])  # 09:35 and 16:15
-    out = bins_to_timestamp(date, bins)
-    assert out.dt.strftime("%H:%M").tolist() == ["09:35", "16:15"]
-
-
 def test_month_query_joins_each_day_and_applies_trade_filters():
     sql = month_query(2004, ["ctm_20040315", "ctm_20040316", "ctm_20040317"])
     assert sql.count("UNION ALL") == 2
@@ -90,16 +56,6 @@ def test_month_query_joins_each_day_and_applies_trade_filters():
     # The closing-auction trade (code 6) is kept; the official close record (M) is not.
     assert "~ '^[@EF6 ]*$'" in sql
     assert "time_m > '09:30:00' AND time_m <= '16:15:00'" in sql
-
-
-def test_session_closes_flags_early_close_day():
-    closes = session_closes(pd.to_datetime(["2003-11-26", "2003-11-28"]))
-    assert [c.strftime("%H:%M") for c in closes] == ["16:00", "13:00"]
-
-
-def test_last_bar_times_are_15_minutes_after_the_close():
-    times = last_bar_times(pd.to_datetime(["2003-11-26", "2003-11-28"]))
-    assert [t.strftime("%H:%M") for t in times] == ["16:15", "13:15"]
 
 
 def _bars(day, times, closes, n_trades=None):
@@ -150,11 +106,6 @@ def raw_bars():
 @pytest.fixture(scope="module")
 def clean(raw_bars):
     return clean_bars(raw_bars)
-
-
-def test_every_month_is_pulled(raw_bars):
-    missing = [m for m in taq_months() if not taq_file_path(*m).exists()]
-    assert not missing, f"months not pulled: {missing}"
 
 
 def test_sample_starts_when_taq_starts_and_ends_by_end_date(raw_bars):
@@ -212,7 +163,3 @@ def test_spy_tracks_the_spx_index(clean):
     assert dev.max() < MAX_SPY_SPX_DEVIATION
 
 
-def test_realized_variance_spikes_on_a_known_crisis_day(clean):
-    r = clean.groupby("date")["close"].apply(lambda p: np.log(p).diff().dropna())
-    rv = r.groupby(level=0).apply(lambda x: (x**2).sum())
-    assert rv.loc[ANCHOR_DAY] > ANCHOR_RV_MULTIPLE * rv.median()

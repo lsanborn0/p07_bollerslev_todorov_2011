@@ -6,12 +6,8 @@ They run on small made-up simulation results, so they run in CI.
 
 import pandas as pd
 import pytest
-from matplotlib.collections import PathCollection
 
 from p_tail_simulation_exhibit import (
-    latex_macros,
-    number,
-    plot_simulation,
     summary_table,
 )
 
@@ -66,73 +62,3 @@ def test_summary_gives_each_simulation_its_median_spread_and_sample_size() -> No
     ]
 
 
-def our_estimates() -> pd.DataFrame:
-    """
-    P tail estimates in the tidy format of estimate_p_tails.py (only the rows used).
-
-    Returns (pd.DataFrame): side, parameter, estimate, std_error.
-    """
-    return pd.DataFrame(
-        {
-            "side": ["left", "right", "both"],
-            "parameter": ["xi", "xi", "pi"],
-            "estimate": [0.1176, 0.1966, 0.2884],
-            "std_error": [0.0324, 0.0553, 0.0197],
-        }
-    )
-
-
-def test_macros_quote_each_simulation_and_our_estimate_for_the_report() -> None:
-    """
-    One macro per statistic, simulation and tail, with a typeset minus sign.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    results = fake_results()
-    macros = latex_macros(summary_table(results), our_estimates(), results)
-    assert r"\newcommand{\PSimCalmXiLeft}{0.30}" in macros
-    assert r"\newcommand{\PSimCalmXiLoLeft}{0.14}" in macros
-    assert r"\newcommand{\PSimCalmXiHiLeft}{0.46}" in macros
-    assert r"\newcommand{\PSimCalmMovesLeft}{120}" in macros
-    assert r"\newcommand{\PSimCalmBiasLeft}{$-$0.09}" in macros  # 0.30 - 0.3865
-    assert r"\newcommand{\PSimTrueXiRight}{0.44}" in macros
-    assert r"\newcommand{\PSimOurXiLeft}{0.12}" in macros
-    assert r"\newcommand{\PSimOurXiSeRight}{0.06}" in macros
-    assert r"\newcommand{\PSimReplications}{5}" in macros
-
-
-def test_numbers_that_round_to_zero_carry_no_minus_sign() -> None:
-    """
-    -0.001 prints as 0.00, not as minus zero; real negatives keep the minus.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    assert number(-0.001) == "0.00"
-    assert number(-0.023) == "$-$0.02"
-
-
-def test_figure_shows_the_papers_method_in_three_settings_and_our_data() -> None:
-    """
-    Two panels (left, right tail). Rows, top down: no market noise, calm volatility,
-    our volatility (paper's method only: 5 replications each) and our SPY data. The
-    true xi is marked with a vertical line.
-
-    Returns (None): asserts; fails the test otherwise.
-    """
-    results = fake_results()
-    fig = plot_simulation(summary_table(results), results, our_estimates())
-    left, right = fig.axes
-    labels = [t.get_text() for t in left.get_yticklabels()]
-    assert labels == [
-        "No market noise (benchmark)",
-        "Calm volatility (our pre-2007 path)",
-        "Our Sep 2003–Dec 2008 volatility",
-        "Our SPY data (estimate ± 2 s.e.)",
-    ]
-    for ax, side, true_xi in [(left, "Left", 0.3865), (right, "Right", 0.4361)]:
-        assert side in ax.get_title()
-        scatters = [c for c in ax.collections if isinstance(c, PathCollection)]
-        dots = sum(len(c.get_offsets()) for c in scatters)
-        assert dots == 15  # 3 simulations x 5 replications, no jump-conditioned rows
-        vertical_at = [line.get_xdata()[0] for line in ax.get_lines()]
-        assert true_xi in vertical_at

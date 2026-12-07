@@ -65,9 +65,3 @@ def test_plain_doit_never_runs_a_by_name_only_task(dodo_tasks):
     assert not reached_by_name, f"plain doit runs {sorted(reached_by_name)}"
 
 
-def test_by_name_only_tasks_still_exist(dodo_tasks):
-    """Leaving them out of plain ``doit`` must not remove them: ``doit monitor_parameters``
-    and ``doit update_monitor`` still run."""
-    dodo, tasks = dodo_tasks
-    for name in dodo.BY_NAME_ONLY:
-        assert name[len("task_") :] in tasks

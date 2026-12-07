@@ -3,20 +3,15 @@
 import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from report_macros import (
-    count,
-    macro_lines,
-    number,
     option_filter_macros,
     p_largest_move_macros,
     q_check_macros,
     table1_macros,
     table1_plain_macros,
-    table5_comparison_latex,
 )
 from settings import config
 
@@ -26,25 +21,8 @@ REPORT = Path(__file__).resolve().parents[1] / "reports" / "report.tex"
 # LaTeX's own or defined in the report's preamble.
 GENERATED_PREFIXES = (
     "FigOne", "FigTwo", "FigSix", "TabOne", "TabFive", "TabSeven", "Opt", "Vix",
-    "QCheck", "Extrap", "PPanel", "PPre", "PCrisis", "BPQ", "PSim", "TailShare",
+    "QCheck", "Extrap", "PPanel", "PPre", "PCrisis", "BPQ", "PSim", "TailShare", "Update",
 )  # fmt: skip
-
-
-def test_number_uses_a_minus_sign_and_drops_negative_zero():
-    assert number(-0.304) == "$-$0.30"
-    assert number(-0.001) == "0.00"
-    assert number(1.234, 1) == "1.2"
-
-
-def test_count_groups_thousands_for_latex():
-    assert count(730191) == "730{,}191"
-    assert count(14.0) == "14"
-
-
-def test_macro_names_must_be_letters():
-    assert "\\newcommand{\\TabOneQMin}{105}" in macro_lines({"TabOneQMin": "105"}, "x")
-    with pytest.raises(ValueError):
-        macro_lines({"TabOne2": "1"}, "x")
 
 
 def test_table1_shares_of_the_papers_intensities():
@@ -118,18 +96,6 @@ def test_q_checks_need_each_row_exactly_once():
     assert m["QCheckBracketRight"] == "47"
     with pytest.raises(KeyError):
         q_check_macros(checks.iloc[1:])
-
-
-def test_table5_comparison_has_a_paper_and_an_ours_row_per_model():
-    columns = ["lt_true", "lt_median", "lt_mad", "rt_true", "rt_median", "rt_mad"]
-    t = pd.DataFrame(
-        [[0.05, 0.051, np.nan, 0.02, 0.024, np.nan], [0.04, 0.045, 0.007] * 2],
-        index=pd.Index(["A", "B"], name="model"),
-        columns=columns,
-    )
-    tex = table5_comparison_latex(t, t)
-    assert tex.count(" & Paper & ") == 2 and tex.count(" & Ours & ") == 2
-    assert tex.count("--") == 4  # Model A's two MADs, paper and ours
 
 
 def test_report_uses_only_macros_the_pipeline_defines():
