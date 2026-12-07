@@ -11,6 +11,20 @@
 \usepackage{my_article_header}
 \usepackage{my_common_header}
 
+% Float placement: let tables and figures sit on pages with text, and give a
+% float a page of its own only when it fills most of that page.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+% Number our exhibits by section (Figure 3.8), so a bare "Figure 1" or "Table 7"
+% always means the paper's.
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+
 % Generated statistics
 \input{\PathToOutput/figure1_summary.tex}
 \input{\PathToOutput/figure2_summary.tex}
@@ -49,7 +63,12 @@ estimates and the Monte Carlo check match the paper, and so do the jump risk
 premia over 1996--2007. Two results do not: the paper's fall 2008 peak in the
 equity premium due to jumps, which the paper's own tail estimates do not produce,
 and the statistical jump intensities, which our shorter, crisis-heavy 5-minute
-sample makes much smaller than the paper's.
+sample makes much smaller than the paper's. As in the paper, pay for large jumps is
+a large part of both premia: \TailShareERP\% of a typical equity premium, and
+\TailShareVRPLeft\% of the variance premium for crashes alone. Rerun through
+\UpdateEndDate, the results mostly hold; only the fixed shape of the risk-neutral
+tails does not. As an extension, a public monitor computes the paper's Investor
+Fears Index every trading day from CME E-mini options.
 \end{abstract}
 
 \onehalfspacing
@@ -365,7 +384,7 @@ true values and medians to within \TabFiveMaxGap{} (Table~\ref{tab:table5}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Table 5: the option-based measures overstate the jump tails}
+\caption{The paper's Table 5: the option-based measures overstate the jump tails}
 \label{tab:table5}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table5_comparison.tex}}
 \caption*{True value, median estimate across simulated days and median absolute
@@ -410,7 +429,7 @@ paper'').
 
 \begin{table}[!htbp]
 \centering
-\caption{Table 7: risk-neutral tail parameters}
+\caption{The paper's Table 7: risk-neutral tail parameters}
 \label{tab:table7}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table7_q_tail_parameters.tex}}
 \caption*{Shape $\xi$, scale $\sigma$ and the yearly rate of moves beyond 7.5\%
@@ -607,7 +626,7 @@ moves, and it is the source of the jump risk premia in Figure~\ref{fig:figure2}.
 
 \begin{table}[!htbp]
 \centering
-\caption{Table 1: mean jump intensities under $\Q$ and $\Prob$}
+\caption{The paper's Table 1: mean jump intensities under $\Q$ and $\Prob$}
 \label{tab:table1}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table1_jump_intensities.tex}}
 \caption*{Expected number of jumps per year larger than each size, the paper's and
@@ -626,6 +645,7 @@ $\Prob$ points, most of all for falls.}
 \label{fig:table1}
 \end{figure}
 
+\FloatBarrier % Table 1's table and figure stay before this subsection
 \subsection{How much of the premia is due to tail risk}
 \label{sec:tail-shares}
 
@@ -719,7 +739,7 @@ left tail is still fatter than the right ($\xi = \UpdateXiLeft$ against
 intensity of falls is at least \UpdateMinQToPFalls{} times the $\Prob$ intensity
 (Table~\ref{tab:table1-update}). What does not hold is the shape: both $\xi$ are
 outside our tolerance of the paper's \TabSevenXiLeftPaper{} and
-\TabSevenXiRightPaper, and the right one about doubles. Over 1996--2025 the tail
+\TabSevenXiRightPaper. Over 1996--2025 the tail
 shape is not fixed.
 
 \begin{table}[!htbp]
@@ -915,6 +935,7 @@ size and behavior, and it is almost entirely a risk-neutral measure because the
 $\Prob$ part is so small.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \appendix
 \section{Supporting exhibits for the update}
 \label{app:update}
