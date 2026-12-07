@@ -435,6 +435,24 @@ validate_monitor`. Every row of the table has a tolerance written in
 `src/monitor_tolerances.py`; the table says whether each is met.
 """
 
+[charts.monitor_index]
+name = "Live monitor: the index beside the replication's"
+description = "The Investor Fears Index of the replication (SPX options and SPY, 2003-2008) and of the live monitor (E-mini options and futures), daily with 22-day averages"
+dataframe = "monitor_history"
+tags = ["Live monitor", "Investor Fears Index"]
+units = "Investor Fears Index (eq. 32), decimal variance units"
+frequency = "Daily"
+observation_period = "Replication Oct 2003 - Dec 2008; monitor LIVE_START_DATE to LIVE_BACKFILL_END_DATE"
+release_lag = "None: rebuilt from the pulled data by doit"
+release_timing = "Not applicable"
+series = ["Investor Fears Index", "22-day average"]
+path = "./_output/monitor_fi.png"
+docs = """
+Written by `doit monitor_report` from `monitor_history.csv` and the replication's
+`jump_risk_premia`. Both indexes are eq. 32 with the replication's fixed parameters.
+`_output/monitor_comparison.csv` sets them side by side.
+"""
+
 [charts.figure1_implied_measures]
 name = "Figure 1: implied measures"
 description = "Daily option-implied prices of jumps beyond -10% and +10% (LT^Q, RT^Q) and implied volatility (sqrt QV^Q), S&P 500 options"

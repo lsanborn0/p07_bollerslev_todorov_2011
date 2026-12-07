@@ -21,7 +21,7 @@ REPORT = Path(__file__).resolve().parents[1] / "reports" / "report.tex"
 # LaTeX's own or defined in the report's preamble.
 GENERATED_PREFIXES = (
     "FigOne", "FigTwo", "FigSix", "TabOne", "TabFive", "TabSeven", "Opt", "Vix",
-    "QCheck", "Extrap", "PPanel", "PPre", "PCrisis", "BPQ", "PSim", "TailShare", "Update",
+    "QCheck", "Extrap", "PPanel", "PPre", "PCrisis", "BPQ", "PSim", "TailShare", "Update", "Monitor",
 )  # fmt: skip
 
 
