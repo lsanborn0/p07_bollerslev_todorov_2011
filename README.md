@@ -616,6 +616,40 @@ of the Q part on our window.
   separate PR.
 
 
+
+## How much of the premia is due to tail risk (Sections 5.1-5.2, Table 2)
+
+`doit tail_risk_shares` (`src/tail_risk_shares.py`) repeats the paper's two headline
+numbers, with jumps beyond ±10% as the tail (as in Figure 2):
+
+- **Equity premium:** the paper compares its median ERP(k), 5.2% a year (Jan 1996 -
+  Jun 2007), with a typical equity premium of 8% (Cochrane 2005): "roughly
+  two-thirds". Ours is Figure 2's median, 4.4%, so 55%.
+- **Variance premium:** the paper's Table 2 splits the average variance risk
+  premium, E(QV^Q) - E(QV^P), into the parts due to rises and falls beyond 10%:
+  14.8% and 88.4%. The P side needs 5-minute data, so ours covers October 2003 -
+  June 2007 only (deviation 31): 5% and 76%, 82% together (fear, falls minus
+  rises: 71%, paper 74%).
+
+| Variance split | Paper (Q from 1996, P from 1990, to Jun 2007) | Ours (Oct 2003 - Jun 2007) |
+|---|---|---|
+| E(QV^Q), option-implied variance | 0.0472 | 0.0199 |
+| E(QV^P), expected realized variance | 0.0269 | 0.0111 |
+| Variance risk premium | 0.0203 | 0.0088 |
+| Due to rises beyond +10% | 0.0030 (14.8%) | 0.0005 (5.3%) |
+| Due to falls beyond -10% | 0.0179 (88.4%) | 0.0067 (76.3%) |
+
+Inputs: E(QV^Q) is Figure 1's QV; the tail parts are Figure 2's VRP(k) by tail
+(Q part minus P part). E(QV^P) is the one new piece: the paper's VAR(22)
+(Appendix C, `var_forecasts.py`) iterated to each option's settlement, summing all
+four variables (CV, RJV, LJV, squared overnight return) where Figure 2 needs only
+CV. As in the paper, the VAR is fitted on the same window as the averages.
+Check that needs no model: realized total variance until settlement gives the same
+E(QV^P) (0.0111). Outputs: `_output/tail_risk_shares.{csv,tex}` and
+`tail_risk_share_macros.tex` (report macros). Unit tests:
+`src/test_tail_risk_shares.py` (including that the paper's own Table 2 gives its
+14.8% and 88.4%).
+
 ## Update: did the paper's results hold up?
 
 `doit update` recomputes every assigned exhibit on the data after the paper:
@@ -872,6 +906,7 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 28 | Figure 2 after the paper | Parameters estimated through Jun 2007, premia plotted to Dec 2008 | Baseline: every parameter (Q tails, P tails, VAR) held at the replication's estimate, so 2009-2025 is out of sample; robustness line: all re-estimated through `UPDATE_END_DATE` | The paper's own out-of-sample convention; the robustness line shows the estimates do not drive the result | Figure 2 update | — |
 | 29 | SPY after 16:00 ET in the update | Futures trade to 15:15 CST | SPY still trades after 16:00 (thousands of trades on sample days in 2009 and 2024), but from 2009 every trade after 16:05 carries the extended-hours code `T`, which our filter drops; in 2008 about half carried no `T` and were kept (checked on 2008-06-02, 2009-06-01, 2024-06-03). So the update's 16:10 and 16:15 bars are empty on 99.9% of days and TOD is near 0 there and the 12 stray late prints count as jumps, 4 of them beyond 0.6% (of 570 such moves) | Same filter as the replication: the update keeps regular-hours trades only, as intended; the 4 stray moves are 0.7% of the update's moves beyond 0.6%, so nothing is changed | Figure 6 update, P tails of the update | `pull_taq.py` |
 | 30 | Update options pull | Not applicable | The update's SQL keeps only standard AM-settled monthlies (`expiry_indicator IS NULL AND am_settlement = 1`, the cleaning step's own rule); the replication's pull is unchanged | SPXW weeklies and dailies dominate the option rows after 2015; the cleaning step drops them anyway | Q-side update exhibits; the update's filter counts start after this filter | `pull_optionmetrics.py` |
+| 31 | Variance split (Table 2) window and VAR | Q: Jan 1996-Jun 2007; P: Jan 1990-Jun 2007, with the VAR estimated on the P window | Oct 2003-Jun 2007 for both (first day with 22 lags of 5-minute data); the VAR refitted on Sep 2003-Jun 2007 for E(QV^P), not Figure 2's Sep 2003-Dec 2008 VAR | No TAQ before Sep 2003 (row 1). Fitted through 2008, the VAR reverts to a crisis-raised level and expects 0.0178 a year on 2003-2007 against 0.0111 realized, which would shrink the premium to a quarter; the paper fits its VAR on the window it averages over | The variance shares only (`tail_risk_shares.py`) | Table 2; App. C |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars

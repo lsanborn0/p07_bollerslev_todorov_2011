@@ -972,6 +972,31 @@ def task_figure2():
     }
 
 
+def task_tail_risk_shares():
+    """Share of the equity and variance risk premia due to jumps beyond 10% (Sections 5.1-5.2, Table 2)"""
+    return {
+        "actions": ["python ./src/tail_risk_shares.py"],
+        "file_dep": [
+            "./src/tail_risk_shares.py",
+            "./src/var_forecasts.py",  # the VAR (Appendix C)
+            "./src/plot_figure2.py",  # figure2_summary: the median ERP(k)
+            "./src/jump_risk_premia.py",  # load_jump_risk_premia
+            "./src/realized_measures.py",  # load_p_panel
+            "./src/settings.py",  # the window
+            DATA_DIR / "p_panel" / "daily_realized.parquet",
+            DATA_DIR / "p_panel" / "increments.parquet",  # read by load_p_panel
+            DATA_DIR / "risk_neutral_measures.parquet",
+            DATA_DIR / "jump_risk_premia.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "tail_risk_shares.csv",
+            OUTPUT_DIR / "tail_risk_shares.tex",
+            OUTPUT_DIR / "tail_risk_share_macros.tex",  # LaTeX macros for the report
+        ],
+        "clean": True,
+    }
+
+
 def task_update():
     """The update: the exhibits recomputed on the data after the paper, through UPDATE_END_DATE"""
     from pull_optionmetrics import option_file_path, option_years
