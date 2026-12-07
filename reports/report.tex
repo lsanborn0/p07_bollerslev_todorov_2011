@@ -823,8 +823,9 @@ options, E-mini futures for SPY) and in its quote time; it covers
 \MonitorQuotesPulled{} quotes pulled, \MonitorQuotesKept{} remain. The
 valid-quote test and the out-of-the-money filter account for nearly all of the
 cuts: the index uses only options on the far side of the forward, and a quote needs
-a positive bid below its ask. The no-arbitrage filter removes only
-\MonitorQuotesArbitrage{} quotes, so little is lost to inconsistent prices.}
+a positive bid below its ask. The no-arbitrage filter removes
+\MonitorQuotesArbitrage{} quotes: each session's contracts are read from that
+session's own definitions, so no prices are out of order.}
 \end{table}
 
 \paragraph{Validation.} The monitor's inputs are checked against facts that do not
