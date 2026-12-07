@@ -1,6 +1,11 @@
-"""Run or update the project. This file uses the `doit` Python package. It works
-like a Makefile, but is Python-based
+"""The project's pipeline, run with PyDoit (`doit`; `doit list` shows the tasks).
 
+From the raw pulls (WRDS OptionMetrics, TAQ and CRSP; FRED; BPQ's posted measures;
+Databento) through cleaning, the replicated exhibits (Figures 1, 2 and 6, Tables 1,
+5 and 7), the data validation, the update through UPDATE_END_DATE, the live
+monitor's history, the tests, the report (reports/report.pdf) and the ChartBook
+site (docs/). Each task lists the files it reads (`file_dep`) and writes
+(`targets`), so doit reruns only what a change affects.
 """
 
 #######################################
@@ -11,7 +16,6 @@ import sys
 
 sys.path.insert(1, "./src/")
 
-import shutil
 from os import environ
 from pathlib import Path
 
@@ -33,20 +37,16 @@ environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
 # fmt: off
 ## Helper functions for automatic execution of Jupyter notebooks
 def jupyter_execute_notebook(notebook_path):
+    """Shell command that runs every cell of a notebook and saves it in place."""
     return f"jupyter nbconvert --execute --to notebook --ClearMetadataPreprocessor.enabled=True --inplace {notebook_path}"
 def jupyter_to_html(notebook_path, output_dir=OUTPUT_DIR):
+    """Shell command that exports an executed notebook to HTML in ``output_dir``."""
     return f"jupyter nbconvert --to html --output-dir={output_dir} {notebook_path}"
-def jupyter_to_md(notebook_path, output_dir=OUTPUT_DIR):
-    """Requires jupytext"""
-    return f"jupytext --to markdown --output-dir={output_dir} {notebook_path}"
-def jupyter_clear_output(notebook_path):
-    """Clear the output of a notebook"""
-    return f"jupyter nbconvert --ClearOutputPreprocessor.enabled=True --ClearMetadataPreprocessor.enabled=True --inplace {notebook_path}"
 # fmt: on
 
 
 def mv(from_path, to_path):
-    """Move a file to a folder"""
+    """Shell command that moves a file into a folder (mv, or move on Windows)."""
     from_path = Path(from_path)
     to_path = Path(to_path)
     to_path.mkdir(parents=True, exist_ok=True)
@@ -56,18 +56,6 @@ def mv(from_path, to_path):
         command = f"move {from_path} {to_path}"
     return command
 
-
-def copy_file(origin_path, destination_path, mkdir=True):
-    """Create a Python action for copying a file."""
-
-    def _copy_file():
-        origin = Path(origin_path)
-        dest = Path(destination_path)
-        if mkdir:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(origin, dest)
-
-    return _copy_file
 
 
 ##################################
@@ -1287,6 +1275,21 @@ def task_update():
     }
 
 
+def task_chart_pages():
+    """Chart pages for the ChartBook site from the PNG figures (validation, monitor)"""
+    from chart_pages import CHART_PAGES
+
+    return {
+        "actions": ["python ./src/chart_pages.py"],
+        "file_dep": [
+            "./src/chart_pages.py",
+            *[OUTPUT_DIR / f"{stem}.png" for stem in CHART_PAGES],
+        ],
+        "targets": [OUTPUT_DIR / f"{stem}.html" for stem in CHART_PAGES],
+        "clean": True,
+    }
+
+
 notebook_tasks = {
     "01_walkthrough.ipynb.py": {
         "path": "./src/01_walkthrough.ipynb.py",
@@ -1437,7 +1440,10 @@ sphinx_targets = [
 
 
 def task_build_chartbook_site():
-    """Compile Sphinx Docs"""
+    """Build the ChartBook site (docs/) from chartbook.toml, the notebook and docs_src/"""
+    from chart_pages import CHART_PAGES
+    from pull_taq import taq_file_path, taq_months
+
     notebook_scripts = [
         Path(notebook_tasks[notebook]["path"]) for notebook in notebook_tasks.keys()
     ]
@@ -1463,6 +1469,17 @@ def task_build_chartbook_site():
         OUTPUT_DIR / "figure2_update.html",
         OUTPUT_DIR / "figure6_update.html",
         OUTPUT_DIR / "table1_jump_intensities_update.html",
+        # The validation figures and the monitor's, as chart pages (task chart_pages)
+        *[OUTPUT_DIR / f"{stem}.html" for stem in CHART_PAGES],
+        # Raw pulls and cleaned panels registered as dataframes
+        *_optionmetrics_raw_files(),
+        DATA_DIR / "optionmetrics" / "spx_index.parquet",
+        DATA_DIR / "spx_options_clean.parquet",
+        *[taq_file_path(y, m) for y, m in taq_months()],
+        DATA_DIR / "taq" / "spy_bars_5min.parquet",
+        DATA_DIR / "crsp_spy_daily.parquet",
+        DATA_DIR / "fred_vix.parquet",
+        DATA_DIR / "bpq_sp500_rv_5min.parquet",
     ]
 
     return {
