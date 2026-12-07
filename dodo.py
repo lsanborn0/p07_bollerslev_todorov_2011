@@ -1323,6 +1323,21 @@ def task_example_plot():
     }
 
 
+def task_chart_pages():
+    """Chart pages for the ChartBook site from the PNG figures (validation, monitor)"""
+    from chart_pages import CHART_PAGES
+
+    return {
+        "actions": ["python ./src/chart_pages.py"],
+        "file_dep": [
+            "./src/chart_pages.py",
+            *[OUTPUT_DIR / f"{stem}.png" for stem in CHART_PAGES],
+        ],
+        "targets": [OUTPUT_DIR / f"{stem}.html" for stem in CHART_PAGES],
+        "clean": True,
+    }
+
+
 notebook_tasks = {
     "01_walkthrough.ipynb.py": {
         "path": "./src/01_walkthrough.ipynb.py",
@@ -1473,7 +1488,10 @@ sphinx_targets = [
 
 
 def task_build_chartbook_site():
-    """Compile Sphinx Docs"""
+    """Build the ChartBook site (docs/) from chartbook.toml, the notebook and docs_src/"""
+    from chart_pages import CHART_PAGES
+    from pull_taq import taq_file_path, taq_months
+
     notebook_scripts = [
         Path(notebook_tasks[notebook]["path"]) for notebook in notebook_tasks.keys()
     ]
@@ -1499,6 +1517,17 @@ def task_build_chartbook_site():
         OUTPUT_DIR / "figure2_update.html",
         OUTPUT_DIR / "figure6_update.html",
         OUTPUT_DIR / "table1_jump_intensities_update.html",
+        # The validation figures and the monitor's, as chart pages (task chart_pages)
+        *[OUTPUT_DIR / f"{stem}.html" for stem in CHART_PAGES],
+        # Raw pulls and cleaned panels registered as dataframes
+        *_optionmetrics_raw_files(),
+        DATA_DIR / "optionmetrics" / "spx_index.parquet",
+        DATA_DIR / "spx_options_clean.parquet",
+        *[taq_file_path(y, m) for y, m in taq_months()],
+        DATA_DIR / "taq" / "spy_bars_5min.parquet",
+        DATA_DIR / "crsp_spy_daily.parquet",
+        DATA_DIR / "fred_vix.parquet",
+        DATA_DIR / "bpq_sp500_rv_5min.parquet",
     ]
 
     return {

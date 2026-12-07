@@ -7,6 +7,11 @@ Replication of "Tails, Fears, and Risk Premia" by Bollerslev and Todorov
 (Journal of Finance, 2011). Exhibit numbers follow the January 2011 working
 paper version linked from the course site.
 
+**Project site:** <https://lsanborn0.github.io/p07_bollerslev_todorov_2011/>, the
+ChartBook site built by `doit build_chartbook_site`. It has every exhibit, the
+cleaned data panels and raw pulls (schema and a five-row glimpse), the
+data-validation charts and the live monitor.
+
 ## Quick Start
 
 ### 1. Prerequisites

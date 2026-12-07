@@ -33,6 +33,216 @@ path = "_output/01_walkthrough.ipynb"
 
 [dataframes]
 
+[dataframes.optionmetrics_spx_options]
+name = "Raw pull: SPX option quotes (OptionMetrics)"
+description = "Daily SPX option quotes as pulled from OptionMetrics IvyDB US, one file a year, 1996-2008"
+sources = ["OptionMetrics IvyDB US (SPX options)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_optionmetrics.py (WRDS SQL)"
+tags = ["Raw pull", "Q side", "Options"]
+date_col = "date"
+path = "./_data/optionmetrics/spx_options_*.parquet"
+docs = """
+The first step of the Q side. One file a year (`spx_options_YYYY.parquet`): every
+SPX option (secid 108105) quoted on each trading day with at most 60 days to
+expiry, with its best bid and offer, implied volatility, volume and open
+interest, as OptionMetrics reports them. Strikes are divided by 1000.
+
+Next step: `spx_options_clean` (src/clean_optionmetrics.py).
+"""
+
+[dataframes.optionmetrics_spx_forwards]
+name = "Raw pull: SPX forward prices (OptionMetrics)"
+description = "OptionMetrics' forward price of the S&P 500 for each SPX expiry, 1996-2008"
+sources = ["OptionMetrics IvyDB US (SPX forward prices)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_optionmetrics.py (WRDS SQL)"
+tags = ["Raw pull", "Q side", "Options"]
+date_col = "date"
+path = "./_data/optionmetrics/spx_forward_prices.parquet"
+docs = """
+The forward price for each trading day and expiry (with its AM-settlement flag).
+The cleaning step attaches it to every option; the Figure 1 measures and the
+put-call parity check use it.
+
+Next step: `spx_options_clean` (src/clean_optionmetrics.py).
+"""
+
+[dataframes.optionmetrics_zero_curve]
+name = "Raw pull: zero-coupon curve (OptionMetrics)"
+description = "OptionMetrics' zero-coupon interest rate curve by day and maturity, 1996-2008"
+sources = ["OptionMetrics IvyDB US (zero-coupon curve)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_optionmetrics.py (WRDS SQL)"
+tags = ["Raw pull", "Q side", "Rates"]
+date_col = "date"
+path = "./_data/optionmetrics/zero_curve.parquet"
+docs = """
+The continuously compounded zero rate (`rate`, percent) for each day and
+maturity in days. The cleaning step interpolates it to each option's expiry; on
+bond-market holidays, when OptionMetrics publishes no curve, the previous day's
+curve is used.
+
+Next step: `spx_options_clean` (src/clean_optionmetrics.py).
+"""
+
+[dataframes.optionmetrics_spx_index]
+name = "Raw pull: S&P 500 index level (OptionMetrics)"
+description = "Daily S&P 500 index open, high, low and close from OptionMetrics, 1996-2008"
+sources = ["OptionMetrics IvyDB US (S&P 500 index)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_optionmetrics.py (WRDS SQL)"
+tags = ["Raw pull", "Validation"]
+date_col = "date"
+path = "./_data/optionmetrics/spx_index.parquet"
+docs = """
+The index level, used only as a second source: the SPY 5-minute bars (times 10)
+must stay close to the S&P 500 close (src/test_taq.py).
+"""
+
+[dataframes.spx_options_clean]
+name = "Cleaned Q panel: out-of-the-money SPX options"
+description = "The tidy option panel: nearest-maturity out-of-the-money SPX puts and calls with clean quotes, forward and rate, 1996-2008"
+sources = ["OptionMetrics IvyDB US (SPX options, forwards, zero-coupon curve)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/clean_optionmetrics.py, from optionmetrics_spx_options, optionmetrics_spx_forwards and optionmetrics_zero_curve"
+tags = ["Cleaned panel", "Q side", "Options"]
+date_col = "date"
+path = "./_data/spx_options_clean.parquet"
+docs = """
+One row per option and trading day. The cleaning step (src/clean_optionmetrics.py)
+keeps standard AM-settled monthly options, quotes with bid > 0 and ask > bid and an
+implied volatility, out-of-the-money strikes only, and the nearest expiry with at
+least 8 calendar days left (the paper's Section 4.2); it attaches the forward,
+the zero rate to expiry, the mid quote and moneyness K/F. How many rows each
+filter removes is in `_output/optionmetrics_filter_counts.csv`.
+
+Built from: `optionmetrics_spx_options`, `optionmetrics_spx_forwards`,
+`optionmetrics_zero_curve`. Next step: `risk_neutral_measures`.
+"""
+
+[dataframes.taq_spy_bars_raw]
+name = "Raw pull: SPY 5-minute bars (TAQ)"
+description = "SPY trades from WRDS millisecond TAQ, aggregated to 5-minute bars on the WRDS server, one file a month from September 2003"
+sources = ["WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_taq.py (WRDS SQL)"
+tags = ["Raw pull", "P side", "Intraday"]
+date_col = "date"
+path = "./_data/taq/bars/**/*.parquet"
+docs = """
+The first step of the P side. One file a month
+(`taq/bars/year=YYYY/month=MM/bars.parquet`): for each 5-minute bar with trades,
+the last trade price (`close`) and the number of trades. The query keeps regular
+trades (`tr_corr = '00'`, sale conditions blank, @, E, F or 6) between 09:30 and
+16:15 ET, and aggregates them on the server, since only bars are needed. The
+replication's months run to December 2008; the update's continue to 2025.
+
+Next step: `spy_bars_5min` (src/clean_taq.py).
+"""
+
+[dataframes.spy_bars_5min]
+name = "Cleaned P panel: SPY 5-minute price grid"
+description = "The tidy 5-minute SPY grid: 81 prices a day, 09:35-16:15 ET, every NYSE trading day from September 10, 2003 to December 2008"
+sources = ["WRDS Daily TAQ (SPY trades)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/clean_taq.py, from taq_spy_bars_raw"
+tags = ["Cleaned panel", "P side", "Intraday"]
+date_col = "date"
+path = "./_data/taq/spy_bars_5min.parquet"
+docs = """
+One row per trading day and 5-minute bar. The cleaning step completes the grid
+from the NYSE calendar (45 bars on early closes), carries the previous price into
+bars without trades and marks them with `n_trades = 0`. Returns are computed
+downstream.
+
+Built from: `taq_spy_bars_raw`. Next step: `p_increments` and `p_daily_realized`
+(src/realized_measures.py, with `crsp_spy_daily` for the overnight dividends).
+"""
+
+[dataframes.crsp_spy_daily]
+name = "Raw pull: SPY daily prices and dividends (CRSP)"
+description = "SPY's daily price, returns and dividend amounts from the CRSP daily stock file"
+sources = ["CRSP daily stock file (SPY)"]
+providers = ["Wharton Research Data Services (WRDS)"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["University subscription"]
+license = "WRDS subscription"
+restrictions = "Course use only; the site shows only the schema and a five-row glimpse, the data are not published"
+pull_method = "src/pull_crsp_spy.py (WRDS SQL)"
+tags = ["Raw pull", "P side", "Validation"]
+date_col = "date"
+path = "./_data/crsp_spy_daily.parquet"
+docs = """
+Used twice: the ex-date dividends enter the overnight return of the P panel
+(SPY drops by its dividend about four times a year), and the CRSP close is a
+second source for the TAQ bars' closing price (src/test_p_update.py).
+
+Next step: `p_daily_realized` (src/realized_measures.py).
+"""
+
+[dataframes.fred_vix]
+name = "Raw pull: CBOE VIX (FRED)"
+description = "The CBOE Volatility Index, daily close, from FRED (series VIXCLS)"
+sources = ["CBOE Volatility Index (VIXCLS)"]
+providers = ["Federal Reserve Bank of St. Louis (FRED)"]
+provider_links = ["https://fred.stlouisfed.org/series/VIXCLS"]
+access_types = ["Public"]
+pull_method = "src/pull_fred.py (pandas-datareader)"
+tags = ["Raw pull", "Validation", "Q side"]
+date_col = "date"
+path = "./_data/fred_vix.parquet"
+docs = """
+A series we did not build, used to validate the option panel: our implied
+volatility, the square root of QV^Q, must track the VIX (chart
+`validation_vix`; tolerances in src/test_validation_options.py).
+"""
+
+[dataframes.bpq_sp500_rv_5min]
+name = "Raw pull: S&P 500 realized measures of Bollerslev, Patton and Quaedvlieg (2016)"
+description = "Daily realized variance, bipower variation and jump variation of the S&P 500 from 5-minute returns, as the authors post them"
+sources = ["Bollerslev, Patton and Quaedvlieg (2016) data (Market/SP500_RV_5min.xlsx)"]
+providers = ["Andrew Patton's website (Duke University)"]
+provider_links = ["https://public.econ.duke.edu/~ap172/"]
+access_types = ["Public"]
+pull_method = "src/pull_bpq.py (download of the authors' data zip)"
+tags = ["Raw pull", "Validation", "P side"]
+date_col = "date"
+path = "./_data/bpq_sp500_rv_5min.parquet"
+docs = """
+An independent 5-minute data set, used to validate the P panel: our SPY realized
+variance and continuous variation must agree with BPQ's day by day (chart
+`validation_bpq`; tolerances in src/test_validation_bpq.py). Daily percent squared.
+"""
+
 [dataframes.risk_neutral_measures]
 name = "Q side: daily option-implied measures"
 description = "Daily RT^Q(1.1), LT^Q(0.9) and QV^Q from the nearest-maturity S&P 500 options (Figure 1; Bollerslev and Todorov 2011, eqs. 2.1, 2.4-2.5)"
@@ -42,7 +252,7 @@ provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.whart
 access_types = ["University subscription", "University subscription"]
 license = "Derived from WRDS data (daily measures only)"
 restrictions = "Course use only; the data are not published with the site"
-pull_method = "src/pull_optionmetrics.py (WRDS SQL), src/clean_optionmetrics.py, src/risk_neutral_measures.py"
+pull_method = "src/risk_neutral_measures.py, from spx_options_clean (src/clean_optionmetrics.py), which is built from the raw pulls optionmetrics_spx_options, optionmetrics_spx_forwards and optionmetrics_zero_curve (src/pull_optionmetrics.py)"
 tags = ["Q side", "Options", "Tail measures", "Figure 1"]
 date_col = "date"
 path = "./_data/risk_neutral_measures.parquet"
@@ -111,7 +321,7 @@ provider_links = ["https://wrds-www.wharton.upenn.edu/"]
 access_types = ["University subscription"]
 license = "WRDS subscription; not for redistribution"
 restrictions = "Course use only; the data are not published with the site"
-pull_method = "src/pull_taq.py (WRDS SQL), src/clean_taq.py, src/realized_measures.py"
+pull_method = "src/realized_measures.py, from spy_bars_5min (src/clean_taq.py), which is built from the raw pull taq_spy_bars_raw (src/pull_taq.py)"
 tags = ["P side", "High frequency", "Realized measures", "Jumps"]
 date_col = "date"
 path = "./_data/p_panel/increments.parquet"
@@ -141,7 +351,7 @@ provider_links = ["https://wrds-www.wharton.upenn.edu/", "https://wrds-www.whart
 access_types = ["University subscription", "University subscription"]
 license = "WRDS subscription; not for redistribution"
 restrictions = "Course use only; the data are not published with the site"
-pull_method = "src/pull_taq.py, src/pull_crsp_spy.py (WRDS SQL), src/realized_measures.py"
+pull_method = "src/realized_measures.py, from spy_bars_5min (src/clean_taq.py, from the raw pull taq_spy_bars_raw) and crsp_spy_daily (src/pull_crsp_spy.py)"
 tags = ["P side", "Realized measures", "Jumps", "Overnight"]
 date_col = "date"
 path = "./_data/p_panel/daily_realized.parquet"
@@ -417,6 +627,90 @@ Model A is empty: its variance is constant, so every day's estimate is the same.
 
 [charts]
 
+[charts.option_coverage]
+name = "Validation: coverage of the option panel"
+description = "OTM puts and calls per day and trading days to settlement, 1996-2008"
+dataframe = "spx_options_clean"
+tags = ["Validation", "Q side", "Coverage"]
+path = "./_output/option_coverage.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.validation_vix]
+name = "Validation: option panel against the CBOE VIX"
+description = "Our square root of QV^Q against the VIX from FRED, day by day"
+dataframe = "fred_vix"
+tags = ["Validation", "Q side", "Second source"]
+path = "./_output/validation_vix.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.q_tail_checks_by_year]
+name = "Validation: the option quotes behind Table 7"
+description = "By year, quote coverage beyond each moneyness level and no-arbitrage in strike"
+dataframe = "spx_options_clean"
+tags = ["Validation", "Q side", "Table 7"]
+path = "./_output/q_tail_checks_by_year.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.tail_extrapolation_check]
+name = "Validation: fitted Q tails against deeper options"
+description = "Deeper puts and calls than Table 7 fits, observed against the fitted tails"
+dataframe = "spx_options_clean"
+tags = ["Validation", "Q side", "Table 1"]
+path = "./_output/tail_extrapolation_check.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.p_panel_coverage]
+name = "Validation: coverage of the 5-minute SPY panel"
+description = "SPY trades and 5-minute increments per day, Sep 2003 - Dec 2008"
+dataframe = "p_daily_realized"
+tags = ["Validation", "P side", "Coverage"]
+path = "./_output/p_panel_coverage.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.validation_bpq]
+name = "Validation: SPY realized measures against BPQ (2016)"
+description = "Our realized variance and continuous variation against BPQ's S&P 500 measures"
+dataframe = "bpq_sp500_rv_5min"
+tags = ["Validation", "P side", "Second source"]
+path = "./_output/validation_bpq.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
+[charts.large_moves_06pct_monthly]
+name = "Validation: 5-minute moves beyond 0.6% by month"
+description = "Moves beyond the paper's tail cutoff, above and below their jump thresholds"
+dataframe = "p_increments"
+tags = ["Validation", "P side", "Jumps"]
+path = "./_output/large_moves_06pct_monthly.html"
+docs = """
+The report's data-validation figure, with what the check found below it. The
+tolerances are fixed in the tests (src/test_validation_*.py), and the report's
+Section 3 discusses each check.
+"""
+
 [charts.monitor_validation]
 name = "Live monitor: data validation"
 description = "E-mini against the validated sources: put-call-parity forward, continuous variation against SPY, overnight returns, roll timing"
@@ -428,10 +722,10 @@ observation_period = "LIVE_START_DATE to LIVE_BACKFILL_END_DATE"
 release_lag = "None: rebuilt from the pulled data by doit"
 release_timing = "Not applicable"
 series = ["E-mini measures", "OptionMetrics / SPY comparison"]
-path = "./_output/monitor_checks.png"
+path = "./_output/monitor_checks.html"
 docs = """
 The three-panel figure behind `_output/monitor_checks.csv`, written by `doit
-validate_monitor`. Every row of the table has a tolerance written in
+validate_monitor` (the PNG; `doit chart_pages` wraps it in this page). Every row of the table has a tolerance written in
 `src/monitor_tolerances.py`; the table says whether each is met.
 """
 
@@ -446,10 +740,11 @@ observation_period = "Replication Oct 2003 - Dec 2008; monitor LIVE_START_DATE t
 release_lag = "None: rebuilt from the pulled data by doit"
 release_timing = "Not applicable"
 series = ["Investor Fears Index", "22-day average"]
-path = "./_output/monitor_fi.png"
+path = "./_output/monitor_fi.html"
 docs = """
 Written by `doit monitor_report` from `monitor_history.csv` and the replication's
-`jump_risk_premia`. Both indexes are eq. 32 with the replication's fixed parameters.
+`jump_risk_premia` (the PNG; `doit chart_pages` wraps it in this page). Both indexes
+are eq. 32 with the replication's fixed parameters.
 `_output/monitor_comparison.csv` sets them side by side.
 """
 
