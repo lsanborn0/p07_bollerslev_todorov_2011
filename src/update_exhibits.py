@@ -30,14 +30,18 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from chart_text import long_date
 from estimate_q_tails import LATEX_LABELS
 from jump_intensities import JUMP_SIZES, jump_size_label
+from plot_figure2 import PAPER_MEDIAN_ERP
 from plot_figure6 import (
     GRID_COLOR,
     OURS_COLOR,
     PAPER_COLOR,
     PAPER_CURVE_PATH,
     TEXT_SECONDARY,
+    figure6_data,
+    figure6_summary,
     plot_figure6,
     plot_figure6_html,
 )
@@ -546,13 +550,15 @@ def update_summary(measures: pd.DataFrame, premia: pd.DataFrame) -> pd.Series:
 
     Returns (pd.Series): the statistics by name (see the comments below).
     """
-    # n_option_days, share_lt_above_rt; lt_peak_ratio_<event> and erp_peak_ratio_<event>:
+    # n_option_days, share_lt_above_rt; lt_peak (highest LT, annualized percent);
+    # lt_peak_ratio_<event> and erp_peak_ratio_<event>:
     # the highest day in the event's window over the update's 90th percentile;
     # mean_erp, median_erp, share_erp_positive, mean_vrp, share_vrp_negative;
     # erp_p_to_q, vrp_p_to_q: mean size of the P part over the Q part.
     out = {
         "n_option_days": len(measures),
         "share_lt_above_rt": float((measures["LT"] > measures["RT"]).mean()),
+        "lt_peak": 100 * measures["LT"].max(),
     }
     for column, frame in (("LT", measures), ("erp", premia)):
         threshold = frame[column].quantile(SPIKE_QUANTILE)
@@ -624,6 +630,47 @@ def spy_data_checks(
     )
 
 
+# How the report quotes each statistic: (name pattern, scale, decimals). Shares,
+# premia and returns are fractions in update_summary.csv and percent in the report.
+MACRO_FORMATS = [
+    (r"share_.*", 100, 1),
+    (r"(mean|median)_erp.*|max_five_minute_move", 100, 1),
+    (r".*_p_to_q|taq_crsp_.*_gap", 100, 2),
+    (r".*_peak_ratio_.*", 1, 1),
+    (r"anchor_rv_multiple|lt_peak", 1, 0),
+    (r"(xi|rate)_(left|right)|vix_.*|mean_vrp", 1, 3),
+    (r"tod_.*|p_xi_.*", 1, 2),
+]
+
+
+def macro_text(key: str, value: object) -> str:
+    """
+    A statistic as the report quotes it (see MACRO_FORMATS).
+
+    Inputs:
+        key (str): the statistic's name in update_summary.csv
+        value (object): its value
+
+    Returns (str): the formatted number; a negative one inside \\ensuremath, shares
+        without a trailing ".0" (100, not 100.0).
+    """
+    for pattern, scale, decimals in MACRO_FORMATS:
+        if re.fullmatch(pattern, key):
+            text = f"{scale * float(value):.{decimals}f}"
+            if key.startswith("share_"):
+                text = text.removesuffix(".0")
+            return rf"\ensuremath{{{text}}}" if text.startswith("-") else text
+    if isinstance(value, (int, np.integer)) or (
+        isinstance(value, (float, np.floating)) and float(value).is_integer()
+    ):
+        return f"{int(value):,}"  # a mixed Series stores counts as floats
+    if isinstance(value, (float, np.floating)) and abs(value) >= 100:
+        return f"{value:,.0f}"
+    if isinstance(value, (float, np.floating)):
+        return f"{value:.3g}"
+    return str(value)
+
+
 def latex_macros(summary: pd.Series) -> str:
     """
     One LaTeX command per statistic, \\Update<Name>, for the report.
@@ -636,17 +683,25 @@ def latex_macros(summary: pd.Series) -> str:
     lines = []
     for key, value in summary.items():
         parts = [w.capitalize() for w in str(key).split("_")]
-        if isinstance(value, (int, np.integer)) or (
-            isinstance(value, (float, np.floating)) and float(value).is_integer()
-        ):
-            text = f"{int(value):,}"  # a mixed Series stores counts as floats
-        elif isinstance(value, (float, np.floating)) and abs(value) >= 100:
-            text = f"{value:,.0f}"
-        elif isinstance(value, (float, np.floating)):
-            text = f"{value:.3g}"
-        else:
-            text = str(value)
-        lines.append(rf"\newcommand{{\Update{''.join(parts)}}}{{{text}}}")
+        lines.append(
+            rf"\newcommand{{\Update{''.join(parts)}}}{{{macro_text(key, value)}}}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def date_macros(dates: dict[str, pd.Timestamp]) -> str:
+    """
+    One LaTeX command per date, \\Update<Name>Date, for the report.
+
+    Inputs:
+        dates (dict[str, pd.Timestamp]): name (snake case) -> date
+
+    Returns (str): the \\newcommand lines, dates as "August 29, 2025".
+    """
+    lines = []
+    for key, day in dates.items():
+        name = "".join(w.capitalize() for w in key.split("_"))
+        lines.append(rf"\newcommand{{\Update{name}Date}}{{{long_date(day)}}}")
     return "\n".join(lines) + "\n"
 
 
@@ -690,6 +745,7 @@ def build_update_exhibits(
 
     Returns (pd.Series): the summary written to update_summary.csv.
     """
+    from estimate_p_tails import load_p_tail_parameters
     from jump_risk_premia import load_jump_risk_premia
     from pull_crsp_spy import load_crsp_spy
     from pull_fred import load_vix
@@ -729,9 +785,8 @@ def build_update_exhibits(
         load_p_panel(data_dir),
         load_p_panel(data_dir, update=True),
     )
-    tod = figure6_update_data(
-        replication_panel.tod, update_panel.tod, pd.read_csv(PAPER_CURVE_PATH)
-    )
+    paper_curve = pd.read_csv(PAPER_CURVE_PATH)
+    tod = figure6_update_data(replication_panel.tod, update_panel.tod, paper_curve)
     labels = (
         f"Ours: SPY, {window_label(REPLICATION.p_estimation_start, REPLICATION.p_estimation_end)}",
         f"Ours: SPY, {window_label(update_panel.daily['date'].min(), update_panel.daily['date'].max())}",
@@ -771,6 +826,7 @@ def build_update_exhibits(
     (output_dir / "table1_update.tex").write_text(table1_update_latex(t1, titles))
 
     # Summary for the README and report
+    p_tails = load_p_tail_parameters(data_dir, UPDATE)
     update_measures = load_risk_neutral_measures(data_dir, UPDATE)
     summary = update_summary(update_measures, update_premia)
     vix = update_measures.merge(load_vix(data_dir, UPDATE), on="date").dropna(
@@ -800,18 +856,34 @@ def build_update_exhibits(
                         reestimated["date"] >= start, "erp"
                     ].mean(),
                     "mean_erp_replication": rep_premia["erp"].mean(),
+                    # the paper's median daily ERP(k), Jan 1996 - Jun 2007 (Section V.A)
+                    "median_erp_paper": PAPER_MEDIAN_ERP / 100,
                 }
             ),
             spy_data_checks(
                 pd.read_parquet(Path(data_dir) / "taq" / "spy_bars_5min_update.parquet"),
                 load_crsp_spy(data_dir),
             ),
+            # Figure 6 on the update alone, as the replication's figure6_summary.tex
+            figure6_summary(figure6_data(update_panel.tod, paper_curve))[
+                ["open_tod", "midday_min", "correlation"]
+            ].rename(lambda k: "tod_" + k.removesuffix("_tod")),
+            pd.Series(
+                {f"p_xi_{side}": p_tails[(side, "xi")] for side in ("left", "right")}
+            ),
         ]
     )
     summary.rename("value").to_csv(
         output_dir / "update_summary.csv", index_label="statistic"
     )
-    (output_dir / "update_macros.tex").write_text(latex_macros(summary))
+    dates = {
+        "end": update_measures["date"].max(),
+        "lt_peak": update_measures.loc[update_measures["LT"].idxmax(), "date"],
+        "rv_anchor": pd.Timestamp(RV_ANCHOR_DAY),
+    }
+    (output_dir / "update_macros.tex").write_text(
+        latex_macros(summary) + date_macros(dates)
+    )
     return summary
 
 

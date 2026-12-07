@@ -20,6 +20,7 @@
 \input{\PathToOutput/p_tail_simulation_macros.tex}
 \input{\PathToOutput/tail_risk_share_macros.tex}
 \input{\PathToOutput/report_macros.tex}
+\input{\PathToOutput/update_macros.tex}
 
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Prob}{\mathbb{P}}
@@ -76,6 +77,7 @@ $\Prob$, from 5-minute returns.
 its implied variance tracks the CBOE VIX closely. Our Table~7 estimates are within
 \TabSevenMaxGap{} paper standard errors of the paper's values, our
 Monte Carlo reproduces the paper's Table~5, and Figure~2 matches over 1996--2007.
+Through 2025 these results mostly hold (Section~\ref{sec:update}).
 
 \paragraph{Where the challenges were.} Three things took most of the work. First,
 the paper's 5-minute S\&P 500 futures data are not on WRDS; SPY trades from TAQ
@@ -84,7 +86,8 @@ $\Prob$ side covers September 2003 -- December 2008 rather than the paper's
 1990--2008. Second, that window is dominated by the 2008 crisis, which makes our
 $\Prob$ tails much thinner than the paper's (Section~\ref{sec:p-tails}). Third,
 the paper's fall 2008 $ERP(k)$ peak does not follow from its own inputs
-(Section~\ref{sec:figure2}). Every choice the paper leaves open and every
+(Section~\ref{sec:figure2}). In the update, the risk-neutral tail shape is not
+stable after 2008. Every choice the paper leaves open and every
 deviation from it is listed in the README's ``Deviations from the paper'' table.
 
 \paragraph{Data.} OptionMetrics IvyDB US (S\&P 500 index options, forward prices
@@ -132,9 +135,9 @@ Tables~\ref{tab:q-checks} and \ref{tab:extrapolation}.}
 
 \paragraph{5-minute returns ($\Prob$).} SPY trades from TAQ are aggregated to the
 paper's grid of 81 prices a day, 9:35 to 16:15 Eastern, on \PPanelDays{} trading
-days (\PPanelEarlyCloses{} early closes, \PPanelFilledBars{} empty bars filled with
+days from September 2003 to December 2008 (\PPanelEarlyCloses{} early closes, \PPanelFilledBars{} empty bars filled with
 the previous price). Each day's realized variance is split into continuous and
-jump variation with the paper's time-of-day-scaled threshold (Appendix~B), and the
+jump variation with the paper's time-of-day-scaled threshold (its Appendix~B), and the
 overnight return adds back SPY's dividends from CRSP. Jumps account for
 \PPanelJumpShare\% of realized variance and the overnight return for
 \PPanelOvernightShare\% (Table~\ref{tab:p-panel}).
@@ -282,7 +285,8 @@ data. On the \BPQDays{} days both cover, our realized variance has correlation
 variation has correlation \BPQCVCorr{} with their bipower variation (lowest in
 \BPQCVCorrMinYear: \BPQCVCorrMin) (Figure~\ref{fig:bpq}). Our truncation, the
 paper's method, classifies more of realized variance as jumps than their bipower
-split, \BPQJumpShareOurs\% against \BPQJumpShareBPQ\%.
+split, \BPQJumpShareOurs\% against \BPQJumpShareBPQ\%, likely because our
+threshold scales with the previous day's volatility.
 
 \begin{figure}[!htbp]
 \centering
@@ -295,12 +299,10 @@ difference in the jump split comes from the method of splitting, not the data.}
 \end{figure}
 
 \paragraph{Moves beyond the paper's 0.6\% cutoff.} The $\Prob$ tails are fitted to
-5-minute moves beyond 0.6\%, so we count them against the counts the course staff
-computed independently (Table~\ref{tab:large-moves}, Figure~\ref{fig:large-moves}).
-Before July 2007 we find \PPreLargeMoves{} such moves (course staff:
-\PPreLargeMovesInstructor), all of them beyond the jump threshold. From July 2007
-to December 2008 we find \PCrisisLargeMoves{} (course staff:
-\PCrisisLargeMovesInstructor), but only \PCrisisShareAboveAlpha\% are beyond the
+5-minute moves beyond 0.6\%, so we check our counts against an independent
+count (Table~\ref{tab:large-moves}, Figure~\ref{fig:large-moves}).
+Before July 2007 we find \PPreLargeMoves{} such moves, all of them beyond the jump
+threshold. From July 2007 to December 2008 we find \PCrisisLargeMoves, but only \PCrisisShareAboveAlpha\% are beyond the
 jump threshold, which itself rises as high as \PCrisisMaxAlpha\% and is above the
 cutoff on \PCrisisAlphaAboveCutoff\% of 5-minute intervals. In the crisis most
 moves beyond 0.6\% are ordinary volatility, not jumps.
@@ -310,7 +312,7 @@ moves beyond 0.6\% are ordinary volatility, not jumps.
 \caption{5-minute moves beyond 0.6\%, before and during the crisis}
 \label{tab:large-moves}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/large_moves_06pct.tex}}
-\caption*{Our counts against the course staff's, how many are also beyond the
+\caption*{Our counts against an independent count, how many are also beyond the
 time-varying jump threshold $\alpha_{t,i}$, and how high the threshold goes. The
 counts agree; the crisis window is where the 0.6\% cutoff stops selecting jumps.}
 \end{table}
@@ -442,7 +444,7 @@ $ERP(k)$ is the $\Prob$ expectation minus the $\Q$ expectation of the percentage
 move from jumps beyond $\pm10\%$; $VRP(k)$ the same for the squared move. The $\Q$
 part of each tail is that day's Figure~1 measure times a constant from Table~7's
 shape. The $\Prob$ part uses the $\Prob$ tail fit (Section~\ref{sec:p-tails}) and
-a VAR(22) forecast of volatility to each option's expiry (Appendix~C). TAQ starts
+a VAR(22) forecast of volatility to each option's expiry (the paper's Appendix~C). TAQ starts
 in 2003, so we show the premia twice.
 
 \begin{figure}[!htbp]
@@ -497,7 +499,7 @@ thresholds that scale with it are therefore set as in the paper.}
 \label{fig:figure6}
 \end{figure}
 
-The $\Prob$ tails are fitted by the paper's GMM (Appendix~A.1) to 5-minute moves
+The $\Prob$ tails are fitted by the paper's GMM (its Appendix~A.1) to 5-minute moves
 beyond 0.6\%. Ours come out much thinner than the paper's: $\xi$ is
 \PSimOurXiLeft{} for falls and \PSimOurXiRight{} for rises, against the paper's
 \PSimTrueXiLeft{} and \PSimTrueXiRight. To see whether that is our data or our
@@ -522,7 +524,7 @@ estimates down, to where our SPY estimate is.}
 \label{fig:p-simulation}
 \end{figure}
 
-As the course staff asked, Figures~\ref{fig:p-sensitivity}--\ref{fig:p-windows}
+Figures~\ref{fig:p-sensitivity}--\ref{fig:p-windows}
 show how the $\Prob$ tail estimates move with the cutoff and the window.
 
 \begin{figure}[!htbp]
@@ -538,8 +540,8 @@ paper's method and by a jump-conditioned variant.}
 \begin{figure}[!htbp]
 \centering
 \includegraphicsifexists[width=\textwidth]{\PathToOutput/p_tail_sensitivity_full.pdf}
-\caption{The same on the whole sample, September 2003 -- December 2025. Adding the
-calmer years after 2008 moves the estimates toward the paper's.}
+\caption{The same on September 2003 -- \UpdateEndDate. Adding the calmer years
+after 2008 moves the estimates toward the paper's.}
 \label{fig:p-sensitivity-full}
 \end{figure}
 
@@ -599,10 +601,17 @@ moves, and it is the source of the jump risk premia in Figure~\ref{fig:figure2}.
 \caption{Table 1: mean jump intensities under $\Q$ and $\Prob$}
 \label{tab:table1}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table1_jump_intensities.tex}}
+
 \caption*{Expected number of jumps per year larger than each size, the paper's and
 ours, with standard errors in parentheses. $\Q$: from option prices, through
 Table~7's fitted tails. $\Prob$: from 5-minute returns, through the $\Prob$ tail
 fit.}
+
+Under $\Prob$, the number per year is $252\,(a + b\,\overline{CV}/(1-\pi))$, the
+expected number of moves beyond the 0.6\% cutoff a year at average volatility
+($\pi$ is the overnight share of variance), times the fitted tail's chance that
+such a move is larger than the size in question.
+
 \end{table}
 
 \begin{figure}[!htbp]
@@ -673,15 +682,87 @@ January 1996 and 5-minute data since January 1990, both to June 2007.}
 \section{Update: after 2008}
 \label{sec:update}
 
-% TODO (update owner): Figures 1 and 2 extended past December 2008 with
-% OptionMetrics through its last available date and the 2009-2025 TAQ panel,
-% with the tail events of February 2018, March 2020 and August 2024 marked, and a
-% paragraph on whether the paper's results hold up. Write the statistics as
-% macros from the scripts that make the figures.
-\textbf{To be completed:} Figures~1 and 2 extended past December 2008, through the
-tail events of February 2018, March 2020 and August 2024, and whether the paper's
-results hold up. Figures~\ref{fig:p-sensitivity-full} and \ref{fig:p-windows}
-already use the 2009--2025 5-minute data.
+We rerun every exhibit from January 2009 to \UpdateEndDate, the last OptionMetrics
+date on WRDS; the SPY panel ends on the same day. Filters, code and tolerances are
+the replication's, and the held-up tests were written before the first run. Most
+results hold. The exception is the fixed risk-neutral tail shape (eq.~19).
+
+\paragraph{Data.} All \UpdateNOptionDays{} trading days survive the filters
+(Table~\ref{tab:option-filters-update}). $\sqrt{\QVQ}$ has correlation
+\UpdateVixCorrelation{} with the VIX (median ratio \UpdateVixMedianRatio), and the
+median option has \UpdateMedianBusDays{} business days to expiry. On every day the
+selected expiry is the standard monthly, so no SPXW weeklies enter. For SPY, TAQ's
+close is within \UpdateTaqCrspMedianGap\% of CRSP's on the median day
+(Table~\ref{tab:p-panel-update}).
+
+\paragraph{Figure 1.} Puts 10\% out of the money cost more than calls 10\% out on
+\UpdateShareLtAboveRt\% of days.
+$\LTQ$ spikes in all three events we fixed in advance, to \UpdateLtPeakRatioVolatilitySpike,
+\UpdateLtPeakRatioCovidCrash{} and \UpdateLtPeakRatioCarryTradeUnwind{} times its
+90th percentile. Its peak, \UpdateLtPeak{} on \UpdateLtPeakDate, is above
+2008's \FigOneLTPeak{} (Figure~\ref{fig:figure1-update}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=\textwidth]{\PathToOutput/figure1_update.pdf}
+\caption{Figure~1 through \UpdateEndDate: crash insurance stays more expensive than
+rally insurance, and March 2020 is the largest spike. The update is shaded; dotted
+lines mark February 2018, March 2020 and August 2024.}
+\label{fig:figure1-update}
+\end{figure}
+
+\paragraph{The tails.} Re-estimated through 2025 (Table~\ref{tab:table7-update}), the
+left tail is still fatter than the right ($\xi = \UpdateXiLeft$ against
+\UpdateXiRight). Falls stay more likely than rises at every size, and the $\Q$
+intensity of falls is at least \UpdateMinQToPFalls{} times the $\Prob$ intensity
+(Table~\ref{tab:table1-update}). What does not hold is the shape: both $\xi$ are
+outside our tolerance of the paper's \TabSevenXiLeftPaper{} and
+\TabSevenXiRightPaper, and the right one about doubles. Over 1996--2025 the tail
+shape is not fixed.
+
+\begin{table}[!htbp]
+\centering
+\caption{Table 7 re-estimated through 2025: both risk-neutral tails get fatter}
+\label{tab:table7-update}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table7_update.tex}}
+\caption*{The paper's, the replication's and the update's estimates. The update
+column alone is \texttt{table7\_q\_tail\_parameters\_update}.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Table 1 through 2025: $\Q$ still far above $\Prob$}
+\label{tab:table1-update}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table1_update.tex}}
+\caption*{Jumps per year beyond each size (standard errors). With the calm years
+added, the $\Prob$ tails ($\xi = \UpdatePXiLeft$ and \UpdatePXiRight) move toward
+the paper's.}
+\end{table}
+
+\paragraph{Figure 2.} With the replication's parameters, $ERP(k)$ is positive on
+\UpdateShareErpPositive\% of days and $VRP(k)$ negative on
+\UpdateShareVrpNegative\%; both spike in all three events, and the $\Prob$ part is
+\UpdateErpPToQ\% of the $\Q$ part (Figure~\ref{fig:figure2-update}). The median
+$ERP(k)$ is \UpdateMedianErp\%, close to the paper's headline \UpdateMedianErpPaper\%
+(our 1996--2007 value: \FigTwoMedianERPPaperSample\%): the compensation for tail
+risk is about as large after 2008 as the paper found before it. The mean, \UpdateMeanErp\%, is
+\UpdateMeanErpReestimated\% with re-estimated parameters, so fixing them is not why
+it is high.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=\textwidth]{\PathToOutput/figure2_update.pdf}
+\caption{Figure~2 through \UpdateEndDate: the premia stay positive ($ERP$) and
+negative ($VRP$) and spike in each stress episode. The late-2008 cancellation does
+not recur. Parameters fixed at the replication's (solid) or re-estimated (dashed)
+barely differ.}
+\label{fig:figure2-update}
+\end{figure}
+
+\paragraph{Figure 6 and Table 5.} The intraday U-shape holds (first increment
+\UpdateTodOpen, midday low \UpdateTodMiddayMin, correlation \UpdateTodCorrelation{}
+with the paper's curve; Figure~\ref{fig:figure6-update}). Table~5 is a Monte Carlo
+with no market data, so the update cannot change it.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Extension: a live Investor Fears Index}
@@ -708,5 +789,60 @@ available to us start in late 2003, and on a sample dominated by 2008 the paper'
 0.6\% cutoff selects ordinary volatility rather than jumps. Neither changes the
 paper's central finding that the jump risk premia are set by option prices: the
 $\Prob$ part is a small fraction of the $\Q$ part in both the paper and ours.
+Through 2025 the main results hold: crashes stay priced above rallies, and the jump
+risk premia stay positive and spike in every stress episode. Only the fixed
+risk-neutral tail shape does not.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\section{Supporting exhibits for the update}
+\label{app:update}
+
+\begin{table}[!htbp]
+\centering
+\caption{The update's option filters: no trading day is lost}
+\label{tab:option-filters-update}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/optionmetrics_filter_counts_update.tex}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The SPY 5-minute panel by year, 2009--2025}
+\label{tab:p-panel-update}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/p_panel_summary_update.tex}}
+\caption*{About two filled bars a day: SPY trades after 16:05 carry TAQ's T flag
+from 2009, and our filter drops them (README deviation 29).}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/table7_tail_fit_update.pdf}
+\caption{The 1996--2025 fit lies above the paper's, most in the right tail.}
+\label{fig:table7-fit-update}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{The average tail measures behind the update's Table 7}
+\label{tab:table7-means-update}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table7_tail_means_update.tex}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/table1_jump_intensities_update.pdf}
+\caption{The update's Table 1 as a picture: $\Q$ on the paper's curves, $\Prob$ far
+below. The table is \texttt{table1\_jump\_intensities\_update}.}
+\label{fig:table1-update}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphicsifexists[width=0.85\textwidth]{\PathToOutput/figure6_update.pdf}
+\caption{Figure 6 on 2009--2025: the same U-shape, with a higher open and a lower
+afternoon than the paper's. The bars after 16:05 are near zero because of the T
+flag (Table~\ref{tab:p-panel-update}).}
+\label{fig:figure6-update}
+\end{figure}
 
 \end{document}

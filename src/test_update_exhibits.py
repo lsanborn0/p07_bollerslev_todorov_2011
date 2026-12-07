@@ -14,6 +14,7 @@ from update_exhibits import (
     EVENT_WINDOWS,
     EVENTS,
     compare_samples,
+    date_macros,
     figure1_update_html,
     figure2_update_html,
     figure6_update_data,
@@ -370,6 +371,7 @@ def test_summary_reports_the_held_up_statistics() -> None:
     assert summary["lt_peak_ratio_covid_crash"] == pytest.approx(0.40 / 0.04)
     assert summary["mean_erp"] == pytest.approx(0.05)
     assert summary["erp_p_to_q"] == pytest.approx(0.0001 / 0.07)
+    assert summary["lt_peak"] == pytest.approx(40)  # annualized percent, as Figure 1
 
 
 def test_macros_are_latex_commands() -> None:
@@ -382,8 +384,56 @@ def test_macros_are_latex_commands() -> None:
         pd.Series({"share_lt_above_rt": 0.999, "n_option_days": 4191, "q_to_p": 1187.4})
     )
     assert r"\newcommand{\UpdateQToP}{1,187}" in tex  # no exponent in the report
-    assert r"\newcommand{\UpdateShareLtAboveRt}{0.999}" in tex
     assert r"\newcommand{\UpdateNOptionDays}{4,191}" in tex
+
+
+def test_macros_are_formatted_as_the_report_quotes_them() -> None:
+    """
+    Shares, premia and returns in percent; ratios and parameters at fixed decimals.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    summary = pd.Series(
+        {
+            "share_lt_above_rt": 1.0,
+            "share_erp_positive": 0.99714,
+            "mean_erp": 0.06792,
+            "erp_p_to_q": 0.001238,
+            "taq_crsp_median_gap": 9.62e-05,
+            "lt_peak_ratio_covid_crash": 17.957,
+            "anchor_rv_multiple": 85.22,
+            "xi_right": 0.16990,
+            "mean_vrp": -0.024557,
+            "tod_open": 1.8712,
+        }
+    )
+    tex = latex_macros(summary)
+    for name, text in {
+        "ShareLtAboveRt": "100",
+        "ShareErpPositive": "99.7",
+        "MeanErp": "6.8",
+        "ErpPToQ": "0.12",
+        "TaqCrspMedianGap": "0.01",
+        "LtPeakRatioCovidCrash": "18.0",
+        "AnchorRvMultiple": "85",
+        "XiRight": "0.170",
+        "MeanVrp": r"\ensuremath{-0.025}",
+        "TodOpen": "1.87",
+    }.items():
+        assert rf"\newcommand{{\Update{name}}}{{{text}}}" in tex, name
+
+
+def test_date_macros_write_long_dates() -> None:
+    """
+    Each date becomes \\Update<Name>Date, written out as the report's text quotes it.
+
+    Returns (None): asserts; fails the test otherwise.
+    """
+    tex = date_macros(
+        {"end": pd.Timestamp("2025-08-29"), "lt_peak": pd.Timestamp("2020-03-16")}
+    )
+    assert r"\newcommand{\UpdateEndDate}{August 29, 2025}" in tex
+    assert r"\newcommand{\UpdateLtPeakDate}{March 16, 2020}" in tex
 
 
 def test_spy_data_checks_measure_what_the_update_data_tests_check() -> None:

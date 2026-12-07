@@ -1218,6 +1218,7 @@ def task_update():
         "file_dep": [
             *common,
             "./src/update_exhibits.py",
+            "./src/plot_figure2.py",  # PAPER_MEDIAN_ERP
             "./src/plot_figure6.py",
             "./src/jump_intensities.py",
             "./src/estimate_q_tails.py",
@@ -1227,7 +1228,10 @@ def task_update():
             "./src/realized_measures.py",
             "./src/clean_taq.py",  # session_closes, for the TAQ vs CRSP check
             "./src/pull_crsp_spy.py",
+            "./src/estimate_p_tails.py",
+            "./src/chart_text.py",
             MANUAL_DATA_DIR / "figure_a1_tod_digitized.csv",
+            update_path("p_tail_parameters", "csv"),
             DATA_DIR / "taq" / "spy_bars_5min_update.parquet",
             DATA_DIR / "crsp_spy_daily.parquet",
             DATA_DIR / "risk_neutral_measures.parquet",
