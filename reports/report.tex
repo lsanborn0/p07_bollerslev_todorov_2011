@@ -18,6 +18,7 @@
 \input{\PathToOutput/p_panel_validation_macros.tex}
 \input{\PathToOutput/validation_bpq_macros.tex}
 \input{\PathToOutput/p_tail_simulation_macros.tex}
+\input{\PathToOutput/tail_risk_share_macros.tex}
 \input{\PathToOutput/report_macros.tex}
 
 \newcommand{\Q}{\mathbb{Q}}
@@ -613,6 +614,60 @@ paper's. Each step down the vertical axis is ten times rarer. Our option-implied
 $\Prob$ points, most of all for falls.}
 \label{fig:table1}
 \end{figure}
+
+\subsection{How much of the premia is due to tail risk}
+\label{sec:tail-shares}
+
+The paper's headline is that pay for large jumps is a large part of both risk
+premia (its Sections 5.1 and 5.2). We repeat both calculations, with jumps beyond
+$\pm10\%$ as the tail, as in Figure~2.
+
+\paragraph{The equity premium: over half.} The paper compares the median of
+$ERP(k)$, the part of the equity premium due to jumps beyond $\pm10\%$, with a
+typical equity premium of \TailShareEquityPremium\% a year (Cochrane, 2005). Its
+median, \TailShareERPMedianPaper\%, is roughly two-thirds of that
+(\TailShareERPPaper\%). Ours, over the same January 1996 -- June 2007 window, is
+\FigTwoMedianERPPaperSample\%, or \TailShareERP\% of the equity premium. The median comes from option prices
+alone: the $\Prob$ part is too small to matter (Section~\ref{sec:figure2}).
+
+\paragraph{The variance premium: over three-quarters.} On average, option prices
+imply more variance than the market is expected to have, and that gap is the
+variance risk premium. The paper splits the gap by jump size (its Table~2): falls
+beyond 10\% account for \TailShareVRPLeftPaper\% of it and rises beyond 10\% for
+\TailShareVRPRightPaper\%, so most of the premium pays for crash insurance. The
+$\Prob$ side needs 5-minute data, so we can make the split only from
+\TailShareStart{} to \TailShareEnd. Those years were calm, and the premium itself
+is less than half the paper's (\TailShareVRP{} against \TailShareVRPPaper), but it
+splits much the same way: falls account for \TailShareVRPLeft\% and rises for
+\TailShareVRPRight\%, \TailShareVRPTails\% together (Table~\ref{tab:tail-shares}).
+Falls minus rises, which the paper reads as fear of crashes, comes to
+\TailShareVRPFear\% (paper \TailShareVRPFearPaper\%). As in the paper, the tail
+parts come almost entirely from option prices: under $\Prob$, jumps this large are
+too rare to add much.
+
+\paragraph{How the expected variance under $\Prob$ is computed.} It comes from the
+paper's VAR of the four parts of daily variance (continuous moves, jumps up, jumps
+down and the overnight move; its Appendix~C), iterated to each option's expiry.
+Figure~2 uses only the continuous part of these forecasts; here all four are
+added. As in the paper, the VAR is fitted on the same years as the averages.
+Fitted through 2008, as for Figure~2, it would expect variance of
+\TailShareQVPFigureTwoVAR{} a year in these calm years, because the crisis raises the level it reverts to. What
+actually happened gives \TailShareQVPRealized, against \TailShareQVP{} from our
+VAR.
+
+\begin{table}[!htbp]
+\centering
+\caption{How much of the variance risk premium is due to jumps beyond $\pm10\%$,
+ours and the paper's}
+\label{tab:tail-shares}
+\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/tail_risk_shares.tex}}
+\caption*{Annualized averages. Risk-neutral: option-implied variance to expiry
+(Figure~1's $\QVQ$). Statistical: the VAR forecast of realized variance, overnight
+moves included. Tail parts: risk-neutral minus statistical expected squared jumps
+beyond $\pm10\%$ (Figure~2's $VRP(k)$ by tail, with the sign flipped), with their
+share of the premium in parentheses. Paper: its Table~2, from options since
+January 1996 and 5-minute data since January 1990, both to June 2007.}
+\end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Update: after 2008}
