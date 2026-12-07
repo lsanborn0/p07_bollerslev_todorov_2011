@@ -1,0 +1,89 @@
+# Dataframe: `lsanborn0/p07_bollerslev_todorov_2011:fred_vix` - Raw pull: CBOE VIX (FRED)
+
+
+```{raw} html
+<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-07T02:31:29+00:00" title="2026-12-07 02:31 UTC">2026-12-07</time></p>
+```
+
+
+A series we did not build, used to validate the option panel: our implied
+volatility, the square root of QV^Q, must track the VIX (chart
+`validation_vix`; tolerances in src/test_validation_options.py).
+
+
+
+## DataFrame Glimpse
+
+```text
+Rows: 4789
+Columns: 3
+$ date              <datetime[ns]> 1990-01-02 00:00:00, 1990-01-03 00:00:00, 1990-01-04 00:00:00, 1990-01-05 00:00:00, 1990-01-08 00:00:00
+$ VIX                        <f64> 17.24, 18.19, 19.22, 20.11, 20.26
+$ __index_level_0__          <i64> 0, 1, 2, 3, 4
+
+
+```
+
+
+
+## Provenance
+
+
+
+What this is, where it is, what made it and from what, as `index.json` records it.
+
+| | |
+|--------------------------------|--------------------------------------------------------------------------------------|
+| What                           | Dataframe `lsanborn0/p07_bollerslev_todorov_2011:fred_vix`, of pipeline `lsanborn0/p07_bollerslev_todorov_2011`     |
+| Where                          | `./_data/fred_vix.parquet`                                                                 |
+| Content                        | `sha256:dfef65eca3ef3d24463c22090a006cfa79c67ae3abc7eac7e67ae8ced5dd5736` · 88,025 bytes · 4,789 rows · 3 columns                                                               |
+| Built by                       | `doit` in `lsanborn0/p07_bollerslev_todorov_2011`                                 |
+| Series                         | 2 columns documented                                             |
+
+
+
+**Used by:** `lsanborn0/p07_bollerslev_todorov_2011:chart/validation_vix`
+
+
+
+## Dataframe Manifest
+
+| Dataframe Name                 | Raw pull: CBOE VIX (FRED)                                                          |
+|--------------------------------|--------------------------------------------------------------------------------------|
+| Dataframe ID                   | [fred_vix](../lsanborn0--p07_bollerslev_todorov_2011/fred_vix.md)                                       |
+| Sources                        | CBOE Volatility Index (VIXCLS)                                          |
+| Providers                      | Federal Reserve Bank of St. Louis (FRED)                                        |
+| Provider Links                 | https://fred.stlouisfed.org/series/VIXCLS                                   |
+| Tags                           | Raw Pull, Validation, Q Side                                             |
+| Access Types                   | Public                                      |
+| How is data pulled?            | src/pull_fred.py (pandas-datareader)                                                   |
+| Data available up to (min)     | 2008-12-31 00:00:00                                                             |
+| Data available up to (max)     | 2008-12-31 00:00:00                                                             |
+| Dataframe Path                 | `./_data/fred_vix.parquet`                                                        |
+
+
+**Linked Charts:**
+
+
+- [lsanborn0/p07_bollerslev_todorov_2011:chart/validation_vix](../../charts/lsanborn0--p07_bollerslev_todorov_2011.validation_vix.md)
+
+
+
+## Pipeline Manifest
+
+| Pipeline Name                   | Tails, Fears, and Risk Premia                       |
+|---------------------------------|--------------------------------------------------------|
+| Pipeline ID                     | [lsanborn0/p07_bollerslev_todorov_2011](../../../index.md)              |
+| Maintainer                      | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You               |
+| Contributors                    | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You |
+| Repository                     | https://github.com/lsanborn0/p07_bollerslev_todorov_2011                  |
+| Pipeline Web Page               | <a href="file:///Users/jamesrosenberger/Desktop/FINM32800/p07_bollerslev_todorov_2011/docs/index.html">Pipeline Web Page</a> |
+| OS Compatibility                | Windows, Linux, macOS |
+| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:bpq_sp500_rv_5min](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/bpq_sp500_rv_5min.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:crsp_spy_daily](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/crsp_spy_daily.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:fred_vix](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/fred_vix.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:monitor_history](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_forwards](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_forwards.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_index](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_index.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_options](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_options.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_zero_curve](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_zero_curve.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:spx_options_clean](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/spx_options_clean.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:spy_bars_5min](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/spy_bars_5min.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:taq_spy_bars_raw](../../dataframes/lsanborn0--p07_bollerslev_todorov_2011/taq_spy_bars_raw.md)<br>  |
+
+
+**Build Commands:**
+```
+doit
+```
+

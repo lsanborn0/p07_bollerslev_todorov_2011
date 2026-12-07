@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-06T23:08:48+00:00" title="2026-12-06 23:08 UTC">2026-12-06</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-07T05:58:51+00:00" title="2026-12-07 05:58 UTC">2026-12-07</time></p>
 ```
 
 
@@ -44,10 +44,17 @@ cb/charts.md
 ```{toctree}
 :maxdepth: 1
 :caption: Pipeline Dataframes 📊
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/bpq_sp500_rv_5min.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/crsp_spy_daily.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/fred_vix.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_forwards.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_index.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_options.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_zero_curve.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md
@@ -56,10 +63,13 @@ cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/spx_options_clean.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/spy_bars_5min.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md
 cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md
+cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/taq_spy_bars_raw.md
 ```
 
 
@@ -78,9 +88,9 @@ cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md
 | Contributors                    | Landin Sanborn, James Rosenberger, Henry Felgenhauer, Shawn You |
 | Repository                     | https://github.com/lsanborn0/p07_bollerslev_todorov_2011                  |
 | Pipeline Web Page               | <a href="file:///Users/jamesrosenberger/Desktop/FINM32800/p07_bollerslev_todorov_2011/docs/index.html">Pipeline Web Page</a> |
-| Date of Last Code Update        | 2026-12-06 23:08:48 UTC           |
+| Date of Last Code Update        | 2026-12-07 05:58:51 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
-| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:monitor_history](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  |
+| Linked Dataframes               |  [lsanborn0/p07_bollerslev_todorov_2011:bpq_sp500_rv_5min](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/bpq_sp500_rv_5min.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:crsp_spy_daily](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/crsp_spy_daily.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:fred_vix](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/fred_vix.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:jump_risk_premia_update_reestimated](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/jump_risk_premia_update_reestimated.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:monitor_history](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/monitor_history.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_forwards](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_forwards.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_index](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_index.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_spx_options](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_spx_options.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:optionmetrics_zero_curve](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/optionmetrics_zero_curve.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_daily_realized_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_daily_realized_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_increments](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_increments.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tail_sensitivity](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tail_sensitivity.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:p_tod_factor_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/p_tod_factor_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:risk_neutral_measures_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/risk_neutral_measures_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:spx_options_clean](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/spx_options_clean.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:spy_bars_5min](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/spy_bars_5min.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table1_jump_intensities_update](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table1_jump_intensities_update.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table5_monte_carlo](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table5_monte_carlo.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:table7_q_tail_parameters](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/table7_q_tail_parameters.md)<br>  [lsanborn0/p07_bollerslev_todorov_2011:taq_spy_bars_raw](cb/dataframes/lsanborn0--p07_bollerslev_todorov_2011/taq_spy_bars_raw.md)<br>  |
 
 
 **Build Commands:**
@@ -95,6 +105,11 @@ doit
 Replication of "Tails, Fears, and Risk Premia" by Bollerslev and Todorov
 (Journal of Finance, 2011). Exhibit numbers follow the January 2011 working
 paper version linked from the course site.
+
+**Project site:** <https://lsanborn0.github.io/p07_bollerslev_todorov_2011/>, the
+ChartBook site built by `doit build_chartbook_site`. It has every exhibit, the
+cleaned data panels and raw pulls (schema and a five-row glimpse), the
+data-validation charts and the live monitor.
 
 ## Quick Start
 
@@ -138,8 +153,10 @@ Then edit `.env` and set `WRDS_USERNAME` to your WRDS username and
 `DATABENTO_API_KEY` to your Databento key. `.env` is
 git-ignored; never commit it. Sample dates are *not* in `.env`: they are
 committed constants in `src/settings.py` (`START_DATE`, `END_DATE`,
-`ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE`) so everyone builds
-the same sample.
+`ESTIMATION_END_DATE`, `SPY_START_DATE`, `UPDATE_END_DATE` and the other
+`*_DATE` settings), so everyone builds the same sample. `settings.py` ignores a
+date set in `.env`, in an environment variable or on the command line, and warns
+(`src/test_settings.py`).
 
 ### 4. Run
 
@@ -210,7 +227,7 @@ Plain `doit` also builds the live monitor's history (`doit fill_history`), which
 pulls CME E-mini data from Databento and therefore needs `DATABENTO_API_KEY`. It
 backfills from `LIVE_START_DATE` through the fixed `LIVE_BACKFILL_END_DATE` in
 `src/settings.py`, so everyone building a commit gets the same history; the first run
-takes a while (about 5 seconds a session, cached so an interrupted run resumes). To
+takes a while (roughly an hour; sessions are pulled several at a time and cached, so an interrupted run resumes). To
 build everything else without a key, name the tasks, e.g. `doit figure2`. The nightly
 update, `doit update_monitor`, extends the history past that date and is not part of
 plain `doit`; run it by name.
@@ -303,6 +320,39 @@ Known differences from the paper:
   but 7 to the Friday settlement; counting the 8 days to settlement would roll
   it to April options and remove the spike. The paper does not say which it
   uses; we keep the literal reading (calendar days to expiration).
+
+## Table 5: Monte Carlo check of the Q tail estimator
+
+`doit table5` (`src/table5_monte_carlo.py`) reproduces the paper's Table 5 (Section VI.C).
+It uses no market data. The paper simulates option prices from four models whose
+true risk-neutral jump tails are known (A: Merton; B: square-root variance with normal
+jumps; C and D: the same with tempered-stable jumps, alpha = 0 and 0.5), computes LT^Q(0.9)
+and RT^Q(1.1) from those prices exactly as for real options, and compares the estimates with
+the truth. The estimate is higher than the truth because a 15-day option's price includes some
+diffusive volatility, not only jumps; the table measures how much.
+
+**Method.** 5,000 simulated days per model (seed 32800 for every model), maturity 15 trading
+days, all parameters the paper's. Option prices come from Fourier inversion (Lewis 2001) of the
+models' closed-form characteristic functions; the paper does not say how it priced them. The true
+values depend only on the jump measure (Models B-D: the expected variance times a fixed integral
+over jump sizes). The conventions the paper leaves open (trading-time maturity and divisor,
+independent price and variance shocks, the strike grid) are listed in the module docstring.
+
+**Result.** Model A reproduces the paper exactly. For Models B-D every true value is within
+0.0001 of the paper's, and the largest gap in any median or MAD is 0.0030. The median estimate
+is 2-11% above the truth for LT^Q (paper: 0-7%) and 19-46% for RT^Q (paper: 14-38%), so the
+call side overstates jump risk the most. Output: `_output/table5.{csv,tex}` and
+`_output/table5_comparison.tex` (the paper's values beside ours, for the report).
+
+**Tests and tolerances** (`src/test_table5_monte_carlo.py`). Model A must match the paper to
+four decimals. The prices are checked against the Merton closed form, an ODE solution and a
+brute-force simulation, and the true values against the paper's. For Models B-D the medians
+and MADs must be within 0.0048 (LT median), 0.0027 (RT median), 0.0018 (LT MAD) and 0.0012
+(RT MAD) of the paper's. The variance path is very persistent (about 100 independent 
+observations in 5,000 days), so medians move with the seed, and each tolerance is three 
+standard deviations across 20 other seeds (1-20). The Model A 
+match and the ordering checks (estimates above the truth, left tail 2 to 3.5 times the right) 
+do not depend on that.
 
 ## Table 7: Q tail parameters
 
@@ -439,12 +489,9 @@ Method (Table 1 of the working paper, page 18):
 - **Standard errors:** delta method on each fit's covariance: for Q, a Parzen
   kernel with 70 lags, as for Table 7; for P, the P tail GMM's (deviation 18).
 
-Replication tests (`src/test_table1_replication.py`). Our Q intensities are a
-function of our Table 7 estimates, which were known when these tolerances were
-set, so for Q they cannot be blind: we applied Table 7's pre-registered rule
-unchanged (3 of the paper's standard errors or 25%, whichever is wider). The P
-tolerances, the same rule, were blind: they were committed on December 3,
-before any P estimate existed. Standard errors in parentheses:
+Replication tests (`src/test_table1_replication.py`) apply Table 7's
+pre-registered rule to both columns (3 of the paper's standard errors
+or 25%, whichever is wider). Standard errors in parentheses:
 
 | Jump size | Paper, Q | Ours, Q | Tolerance | Paper, P | Ours, P |
 |---|---|---|---|---|---|
@@ -579,10 +626,9 @@ Tests (`pytest src/test_taq.py`, or `doit test_taq`): unit tests always run;
 data tests run once the bars are pulled. They check that every month and
 every NYSE trading day is present, that bars lie on the 5-minute grid inside
 the session with the bar count the NYSE calendar implies (81 on full days, 45
-on early closes), that no 5-minute return exceeds 5%, that SPY x 10 stays
+on early closes), that no 5-minute return exceeds 5%, and that SPY x 10 stays
 within 0.5% (median) and 2% (maximum) of the SPX close, compared at the NYSE
-close (needs `doit pull:optionmetrics_spx`), and that realized variance on
-2008-10-13 is at least 5 times the median day.
+close (needs `doit pull:optionmetrics_spx`).
 
 Known item: the NYSE calendar has a 15:56 close on 2005-06-01, so that day's
 grid ends at 16:10 (80 bars) and its last traded bar (16:15) is dropped.
@@ -705,6 +751,40 @@ of the Q part on our window.
   separate PR.
 
 
+
+## How much of the premia is due to tail risk (Sections 5.1-5.2, Table 2)
+
+`doit tail_risk_shares` (`src/tail_risk_shares.py`) repeats the paper's two headline
+numbers, with jumps beyond ±10% as the tail (as in Figure 2):
+
+- **Equity premium:** the paper compares its median ERP(k), 5.2% a year (Jan 1996 -
+  Jun 2007), with a typical equity premium of 8% (Cochrane 2005): "roughly
+  two-thirds". Ours is Figure 2's median, 4.4%, so 55%.
+- **Variance premium:** the paper's Table 2 splits the average variance risk
+  premium, E(QV^Q) - E(QV^P), into the parts due to rises and falls beyond 10%:
+  14.8% and 88.4%. The P side needs 5-minute data, so ours covers October 2003 -
+  June 2007 only (deviation 31): 5% and 76%, 82% together (fear, falls minus
+  rises: 71%, paper 74%).
+
+| Variance split | Paper (Q from 1996, P from 1990, to Jun 2007) | Ours (Oct 2003 - Jun 2007) |
+|---|---|---|
+| E(QV^Q), option-implied variance | 0.0472 | 0.0199 |
+| E(QV^P), expected realized variance | 0.0269 | 0.0111 |
+| Variance risk premium | 0.0203 | 0.0088 |
+| Due to rises beyond +10% | 0.0030 (14.8%) | 0.0005 (5.3%) |
+| Due to falls beyond -10% | 0.0179 (88.4%) | 0.0067 (76.3%) |
+
+Inputs: E(QV^Q) is Figure 1's QV; the tail parts are Figure 2's VRP(k) by tail
+(Q part minus P part). E(QV^P) is the one new piece: the paper's VAR(22)
+(Appendix C, `var_forecasts.py`) iterated to each option's settlement, summing all
+four variables (CV, RJV, LJV, squared overnight return) where Figure 2 needs only
+CV. As in the paper, the VAR is fitted on the same window as the averages.
+Check that needs no model: realized total variance until settlement gives the same
+E(QV^P) (0.0111). Outputs: `_output/tail_risk_shares.{csv,tex}` and
+`tail_risk_share_macros.tex` (report macros). Unit tests:
+`src/test_tail_risk_shares.py` (including that the paper's own Table 2 gives its
+14.8% and 88.4%).
+
 ## Update: did the paper's results hold up?
 
 `doit update` recomputes every assigned exhibit on the data after the paper:
@@ -740,6 +820,103 @@ right against the paper's 0.079 (replication: 0.091).
 | Table 5 | Not recomputed on new data: it simulates the paper's own models, with no market data | Unaffected. New data cannot change it, and rerun with the update's code its output is identical, so the tail estimators applied to 2009-2025 are the ones the Monte Carlo checked | `_output/table5.{csv,tex}` |
 
 The P panel's own update checks are in the next section ("Update data").
+
+## Extension: a live Investor Fears Index monitor
+
+**What it is.** The paper's Investor Fears Index (eq. 32 of the paper's Section VI.D), computed
+every trading day from CME E-mini S&P 500 options and futures (Databento), with the
+replication's code and fixed parameters:
+
+    FI = VRP^- - VRP^+ = (P left - Q left) - (P right - Q right)
+
+where each term is the physical (P) or risk-neutral (Q) expectation of variation from
+jumps beyond a 10% move. The index is negative when crash insurance costs more than
+rally insurance, so a lower value means more fear. It is the replication's Figure 2 machinery run forward in
+time on a data source that is current, so the paper's central quantity can be
+watched today instead of only through 2008 (the replication's WRDS data end in August
+2025 and arrive with a lag).
+
+**Why someone would use it.** The index indicates how much more investors are paying to
+insure against a crash than against a rally. A reader who wants that number for
+yesterday's close, not for 2008, gets it without a WRDS login: a GitHub Actions job
+adds each new session to a public CSV (`monitor_history.csv` on the `monitor_history`
+branch), and the project site plots it (`docs_src/site/monitor.md`, which reads that
+file in the browser, so the nightly job needs no site rebuild).
+
+**How to run it.** It needs the Databento key (`DATABENTO_API_KEY` in `.env`, see
+`.env.example`; the course subscription makes every query $0.00, and each pull is
+priced first and aborts unless it is $0.00).
+
+| Step | Command | What it does |
+|---|---|---|
+| Parameters | `doit monitor_parameters` | Writes `data_manual/monitor_parameters.json`: the replication's 2003-2008 P estimates and Table 7's Q tail shape, fixed (run by name; the file is committed) |
+| History | `doit fill_history` | Backfills `LIVE_START_DATE` (2025-08-01) through the fixed `LIVE_BACKFILL_END_DATE` (2026-12-04) in `src/settings.py`, so everyone building a commit gets the same history; about 10 seconds a session (roughly an hour for the full backfill; sessions are pulled several at a time), cached per session so an interrupted run resumes |
+| Validation | `doit validate_monitor` | `_output/monitor_checks.{csv,tex,png,pdf}`: the data checks below |
+| Report | `doit monitor_report` | `_output/monitor_comparison.{csv,tex}`, `monitor_fi.{png,pdf}`, `monitor_macros.tex`: the index beside the replication's, and the numbers the report quotes |
+| Nightly | `doit update_monitor` | Adds the sessions since the last one to the saved state (three CSVs); run by name, and by `.github/workflows/update_monitor.yml` on a schedule |
+
+The cache keys sessions by date only, so after changing a query setting such as
+`QUOTE_LOOKBACK_MINUTES` in `src/pull_databento.py`, delete
+`_data/databento/options_sessions/` (and `futures_sessions/` for a futures setting) or pull with
+`--refresh`.
+
+**What it does, step by step** (`src/monitor_measures.py` is the entry point):
+
+1. `src/pull_databento.py`: closing quotes of E-mini options (`ES.OPT` and `EW.OPT`) from
+   the last 30 minutes before the NYSE close, one file per session.
+2. `src/clean_databento.py`: the replication's option filters on those quotes (valid
+   quote, at least 8 days to expiry, nearest expiry, a forward and rate, out-of-the-money
+   only, no arbitrage), with the counts at each step in `_output/databento_filter_counts.*`.
+   The forward is the traded price of the underlying future; the rate is from FRED.
+3. `src/pull_databento_futures.py`, `src/clean_databento_futures.py`: 1-minute prices of the
+   next three quarterly contracts, the 81-point 5-minute grid, the overnight return. The
+   front contract is the one with the most volume that day, which changes four calendar
+   days before expiry in the sample.
+4. The Q parts: the replication's `risk_neutral_measures.daily_measures` on the cleaned
+   quotes, times the ratio of integrals over Table 7's tail. The P parts: the replication's
+   realized measures and VAR(22) forecast (`var_forecasts.py`) on the E-mini returns, with the
+   fixed 2003-2008 P tail parameters.
+5. A day with fewer than 10 valid puts or 10 valid calls is left out and listed
+   (`_output/monitor_excluded_days.csv`); a session with no quotes at all (an outage) is
+   retried every night until the quotes arrive.
+
+**Tests and data validation.**
+
+- Unit tests (`src/test_monitor.py`, `src/test_update_monitor.py`, `src/test_monitor_report.py`):
+  the grid and the roll, the overnight return across a roll, the index's formula, the
+  screen and outage handling, and that updating night by night gives exactly the same
+  history as building it at once.
+- Data validation, with tolerances in `src/monitor_tolerances.py` (asserted by
+  `test_monitor.py` and printed beside each result in `monitor_checks`): put-call parity
+  forward against the traded future (within 0.25% on at least 90% of days), the E-mini realized
+  measures against the replication's SPY panel (continuous variation correlation of at
+  least 0.9 and a ratio of means in 0.8-1.25; overnight-return correlation of at least 0.9), roll
+  timing (3-14 days before expiry), and the largest overnight return (below 10%).
+  `src/test_databento.py` also compares the E-mini tail measures with SPX options
+  over the month they overlap.
+
+**Where it stops being reliable.**
+
+- *The P part is almost zero.* The replication's P tails are thin (README deviations 1, 17 and
+  26), so the P part is about 0.0005% of the Q part on the left and about 2.6% on the
+  right (`monitor_comparison.csv`). The index is in practice the Q left premium less the Q
+  right one: it moves with option prices and does not separate fear from expected
+  losses.
+- *E-mini options are not SPX options.* Different contract, closing time (3:00 p.m.
+  Central, not 4:15 p.m. Eastern) and liquidity; the validation compares them over one
+  month only.
+- *The parameters are fixed.* The update found the Q tail shape is not stable after 2008
+  (see "Update"), so the level of the index can drift from what re-estimated parameters
+  would give; its day-to-day changes are the informative part.
+- *Short sample.* About sixteen months, with nothing like 2008 in it, so it has not been tested
+  in a crisis. Thinly quoted days are excluded, and parity gaps of up to 7% occur on a few days.
+- *Near expiry.* The lowest day so far (2026-11-20, -0.149) is on options 5 business days from
+  expiry, with an implied volatility of 50% against 28% on the next expiry the following
+  session, so a near-expiry value may reflect the contract more than a change in fear.
+
+**What we would build next.** Re-estimate the P tail on E-mini data back to 2010 (which would
+give the P part something to measure), refit the Q tail shape on a rolling window, and
+compare the monitor with SPX options over a longer period.
 
 ## P tail estimates: checks, sensitivity, Table 1 input, update data
 
@@ -782,144 +959,35 @@ Tolerances were fixed before each first run.
   0.6% cutoff admits ordinary crisis moves, about 5-6 fitted per true jump beyond
   0.6% (test: at least 3). Fitting only the moves flagged as jumps leaves 1.3 per
   true jump but still gives 0.07 / 0.08, as crisis diffusion blurs the jumps too
-  (reported, not tested). The first version drew jumps only beyond 0.6%, which
-  biased xi down even on calm volatility; the reviewer of PR #9 caught it.
+  (reported, not tested). Drawing jumps only beyond 0.6% would bias xi down even
+  on calm volatility, which is why they start at 0.5%.
 - **BPQ (2016).** Our daily measures against BPQ's S&P 500 index measures, on
   their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our
   truncation classifies more of RV as jumps than their bipower split (19% vs. 8%).
-- **Update data** (`test_p_update.py`, 11 checks, all pass): every NYSE day from
+- **Update data** (`test_p_update.py`, 9 checks, all pass): every NYSE day from
   January 2009 to August 29, 2025 (`UPDATE_END_DATE`) has the full grid; the largest 5-minute move is
   3.8% (< 8%); TAQ's close is within 0.01% (median) and 0.96% (max) of CRSP's
   (< 0.1%, < 2%); realized variance on 2020-03-16 is 85 times the median day (> 5); and Figure 6's
-  shape holds on 2009-2025 with the replication's tolerances (mean TOD 1.003,
-  first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
+  shape holds on 2009-2025 with the replication's tolerances (first bar 1.87, midday low 0.70, correlation with the paper's curve 0.80).
 
-### Other commands
+## Repository layout
 
-#### Unit Tests and Doc Tests
+| Path | What it holds |
+|---|---|
+| `dodo.py` | The pipeline: every pull, cleaning step, exhibit, test run, the report and the site (`doit list` shows the tasks) |
+| `src/settings.py` | Configuration: secrets and machine facts from `.env`, and the sample dates as committed constants |
+| `src/pull_*.py` | Downloads from WRDS (OptionMetrics, TAQ, CRSP), FRED, BPQ's website and Databento into `_data/` (`pull_*` functions query the source, `load_*` functions read the saved copy) |
+| `src/clean_*.py` | Cleaning only: each turns a raw pull into a tidy panel in `_data/` |
+| Other `src/*.py` | Analysis: the measures, estimates, validation checks, tables and figures (written to `_data/` and `_output/`) |
+| `src/test_*.py` | Unit tests on synthetic data (they run in GitHub Actions), and replication and data-validation tests on the pulled data (skipped, with a message, when it is missing) |
+| `src/01_walkthrough.ipynb.py` | The walkthrough notebook (jupytext percent format), executed by `doit` and published on the site |
+| `reports/report.tex` | The LaTeX report; every number in it is a macro written by the pipeline |
+| `chartbook.toml`, `docs_src/`, `src/chart_pages.py` | The ChartBook site: the catalog of dataframes, charts and the notebook, the site's pages, and the HTML pages that put the PNG figures (validation checks, monitor) on the site |
+| `data_manual/` | Hand-made inputs kept in git: the digitized curve of the paper's Figure A.1 and the live monitor's parameters |
+| `_data/`, `_output/`, `docs/` | Pulled data, generated output and the built site: git-ignored and rebuilt by `doit` |
 
-You can run the unit test, including doctests, with the following command:
-```
-pytest --doctest-modules
-```
-
-You can build the documentation with:
-```
-rm ./src/.pytest_cache/README.md
-jupyter-book build -W ./
-```
-Use `del` instead of rm on Windows
-
-
-#### Setting Environment Variables
-
-You can [export your environment variables](https://stackoverflow.com/questions/43267413/how-to-set-environment-variables-from-env-file)
-from your `.env` files like so, if you wish. This can be done easily in a Linux or Mac terminal with the following command:
-```bash
-set -a  # automatically export all variables
-source .env
-set +a
-```
-On Windows (PowerShell):
-```powershell
-Get-Content .env | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') } }
-```
-
-### Formatting
-
-This project uses [Ruff](https://docs.astral.sh/ruff/) for linting and formatting Python code.
-
-```bash
-# Auto-fix linting issues (e.g., unused imports, undefined names)
-ruff check . --fix
-
-# Format code (consistent style, spacing, line length)
-ruff format .
-
-# Sort imports, then fix linting issues, then format
-ruff format . && ruff check --select I --fix . && ruff check --fix .
-```
-
-- `ruff check --fix` applies safe auto-fixes for linting violations
-- `ruff format` formats code similar to Black
-- `--select I` targets only import sorting rules (isort-compatible)
-
-### General Directory Structure
-
- - The `assets` folder is used for things like hand-drawn figures or other
-   pictures that were not generated from code. These things cannot be easily
-   recreated if they are deleted.
-
- - The `_output` folder, on the other hand, contains dataframes and figures that are
-   generated from code. The entire folder should be able to be deleted, because
-   the code can be run again, which would again generate all of the contents.
-
- - The `data_manual` is for data that cannot be easily recreated. This data
-   should be version controlled. Anything in the `_data` folder or in
-   the `_output` folder should be able to be recreated by running the code
-   and can safely be deleted.
-
- - I'm using the `doit` Python module as a task runner. It works like `make` and
-   the associated `Makefile`s. To rerun the code, install `doit`
-   (https://pydoit.org/) and execute the command `doit` from the `src`
-   directory. Note that doit is very flexible and can be used to run code
-   commands from the command prompt, thus making it suitable for projects that
-   use scripts written in multiple different programming languages.
-
- - I'm using the `.env` file as a container for absolute paths that are private
-   to each collaborator in the project. You can also use it for private
-   credentials, if needed. It should not be tracked in Git.
-
-### Data and Output Storage
-
-I'll often use a separate folder for storing data. Any data in the data folder
-can be deleted and recreated by rerunning the PyDoit command (the pulls are in
-the dodo.py file). Any data that cannot be automatically recreated should be
-stored in the "data_manual" folder. Because of the risk of manually-created data
-getting changed or lost, I prefer to keep it under version control if I can.
-Thus, data in the "_data" folder is excluded from Git (see the .gitignore file),
-while the "data_manual" folder is tracked by Git.
-
-Output is stored in the "_output" directory. This includes dataframes, charts, and
-rendered notebooks. When the output is small enough, I'll keep this under
-version control. I like this because I can keep track of how dataframes change as my
-analysis progresses, for example.
-
-Of course, the _data directory and _output directory can be kept elsewhere on the
-machine. To make this easy, I always include the ability to customize these
-locations by defining the path to these directories in environment variables,
-which I intend to be defined in the `.env` file, though they can also simply be
-defined on the command line or elsewhere. The `settings.py` is responsible for
-loading these environment variables and doing some preprocessing on them.
-The `settings.py` file is the entry point for all other scripts to these
-definitions. That is, all code that references these variables and others are
-loaded by importing `config`.
-
-### Naming Conventions
-
- - **`pull_` vs `load_`**: Files or functions that pull data from an external
- data source are prepended with "pull_", as in "pull_fred.py". Functions that
- load data that has been cached in the "_data" folder are prepended with "load_".
- For example, inside of the `pull_optionmetrics.py` file there is both a
- `pull_spx_options_year` function and a `load_spx_options` function. The first
- pulls from the web, whereas the other loads cached data from the "_data" directory.
-
-
-### Dependencies and Virtual Environments
-
-#### Working with `pip` requirements
-
-This project uses `pip` with a virtual environment. Install requirements with:
-```bash
-pip install -r requirements.txt
-```
-
-To update the requirements file after adding new packages:
-```bash
-pip freeze > requirements.txt
-```
-
+Formatting: [Ruff](https://docs.astral.sh/ruff/), with `ruff format . && ruff check --fix .`.
 
 ## Deviations from the paper
 
@@ -961,6 +1029,7 @@ working-paper numbering (Figure 6 = JF Figure A.1, Table 7 = JF Table A.II).
 | 28 | Figure 2 after the paper | Parameters estimated through Jun 2007, premia plotted to Dec 2008 | Baseline: every parameter (Q tails, P tails, VAR) held at the replication's estimate, so 2009-2025 is out of sample; robustness line: all re-estimated through `UPDATE_END_DATE` | The paper's own out-of-sample convention; the robustness line shows the estimates do not drive the result | Figure 2 update | — |
 | 29 | SPY after 16:00 ET in the update | Futures trade to 15:15 CST | SPY still trades after 16:00 (thousands of trades on sample days in 2009 and 2024), but from 2009 every trade after 16:05 carries the extended-hours code `T`, which our filter drops; in 2008 about half carried no `T` and were kept (checked on 2008-06-02, 2009-06-01, 2024-06-03). So the update's 16:10 and 16:15 bars are empty on 99.9% of days and TOD is near 0 there and the 12 stray late prints count as jumps, 4 of them beyond 0.6% (of 570 such moves) | Same filter as the replication: the update keeps regular-hours trades only, as intended; the 4 stray moves are 0.7% of the update's moves beyond 0.6%, so nothing is changed | Figure 6 update, P tails of the update | `pull_taq.py` |
 | 30 | Update options pull | Not applicable | The update's SQL keeps only standard AM-settled monthlies (`expiry_indicator IS NULL AND am_settlement = 1`, the cleaning step's own rule); the replication's pull is unchanged | SPXW weeklies and dailies dominate the option rows after 2015; the cleaning step drops them anyway | Q-side update exhibits; the update's filter counts start after this filter | `pull_optionmetrics.py` |
+| 31 | Variance split (Table 2) window and VAR | Q: Jan 1996-Jun 2007; P: Jan 1990-Jun 2007, with the VAR estimated on the P window | Oct 2003-Jun 2007 for both (first day with 22 lags of 5-minute data); the VAR refitted on Sep 2003-Jun 2007 for E(QV^P), not Figure 2's Sep 2003-Dec 2008 VAR | No TAQ before Sep 2003 (row 1). Fitted through 2008, the VAR reverts to a crisis-raised level and expects 0.0178 a year on 2003-2007 against 0.0111 realized, which would shrink the premium to a quarter; the paper fits its VAR on the window it averages over | The variance shares only (`tail_risk_shares.py`) | Table 2; App. C |
 
 Not a deviation, but worth knowing: (A10) uses one truncation level for every
 bar, so under a strong U-shape it trims some diffusive moves in the busiest bars
