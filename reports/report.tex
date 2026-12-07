@@ -189,68 +189,88 @@ the implied-variance calculation can be trusted as inputs to Figures~1 and 2.}
 Table~7's estimation window as after it.}
 \end{table}
 
-\paragraph{The deep out-of-the-money quotes.} Table~7 reads the tails off option
-prices at three strikes per tail, so those quotes must be free of arbitrage and
-the interpolation between strikes must be accurate (Table~\ref{tab:q-checks},
-Figure~\ref{fig:q-checks}). Prices fall monotonically in moneyness on
+\paragraph{The deep out-of-the-money quotes.} Table~7 is estimated from the prices
+of options 7.5\%, 8.75\% and 10\% away from the forward: puts for falls, calls for
+rises. So we check those prices first, with three questions
+(Table~\ref{tab:q-checks}, Figure~\ref{fig:q-checks}).
+\begin{itemize}
+\item \emph{Are the prices in the right order?} A put further below the market
+must cost less than a closer one, and prices must curve the right way across
+strikes (convexity). If not, a trader could lock in a riskless profit. Our three
+prices on each side, built from the midpoint between bid and ask, are in order on
 \QCheckMonotoneLeft\% of days for puts and \QCheckMonotoneRight\% for calls, and
-are convex on \QCheckConvexLeft\% and \QCheckConvexRight\%. These miss the
-tolerances we set in advance, so we report them as failures; most violations are
-quoted mid-prices out of order within the bid-ask spread rather than tradable
-arbitrage. Leaving one quote out and interpolating it from its neighbours misses
-it by a median of \QCheckLooLeft{} (puts) and \QCheckLooRight{} (calls) half
-spreads, well inside the quotes. Quotes bracket the deepest target strike on
-\QCheckBracketLeft\% of days for puts but only \QCheckBracketRight\% for calls.
+curve the right way on \QCheckConvexLeft\% and \QCheckConvexRight\%. That misses
+the pass marks we set before looking, so we report these checks as failed. Almost
+none of the out-of-order days offer a real profit, though: on nearly all of them
+the quoted midpoints are out of order, but the bid and ask prices you could
+actually trade at are not.
+\item \emph{Is filling in between strikes accurate?} Quoted strikes rarely sit
+exactly at our targets, so we fill in prices between them. To test this, we hide
+one real quote, fill it in from its neighbours, and compare. The typical miss is
+\QCheckLooLeft{} (puts) and \QCheckLooRight{} (calls) of the distance from the
+midpoint to the bid or ask, so the filled-in price lands inside the quotes. The
+neighbours in this test are twice as far apart as in the real fill-in, so the
+real step is, if anything, more accurate.
+\item \emph{Are options quoted that far out?} For puts, almost always: some put is
+quoted beyond the 10\% strike on \QCheckBracketLeft\% of days. For calls, only on
+\QCheckBracketRight\% of days. On the other days we carry the last quoted call's
+implied volatility out to the 10\% strike instead of filling in between two
+quotes. So the rise side of Table~7 rests on less evidence than the fall side.
+\end{itemize}
 
 \begin{table}[!htbp]
 \centering
 \caption{Checks on the option quotes behind Table 7}
 \label{tab:q-checks}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/q_tail_checks.tex}}
-\caption*{Share of trading days passing each check, by tail, with the tolerance
-fixed before the first run. The interpolation is accurate; the right tail often
-needs extrapolation beyond the last quoted call, so its measures, and the right
-tail of Table~7, are the less certain ones.}
+\caption*{Share of trading days that pass each check, for puts and for calls. We
+fixed each pass mark before the first run. Filling in between strikes is
+accurate. Calls beyond 10\% are often missing, so the call-side measures, and the
+rise side of Table~7, are the less certain ones.}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphicsifexists[width=0.85\textwidth]{\PathToOutput/q_tail_checks_by_year.pdf}
-\caption{The option-quote checks by year. Top: days with quotes beyond each
-target strike; puts are quoted beyond all three targets nearly every year, while
-calls beyond 10\% are scarce in 1996 and again in 2005--2007. Bottom: days
-violating no-arbitrage; violations cluster in 2004--2006, the calmest years, when
-deep out-of-the-money prices are a few ticks and quote rounding is large relative
-to them. Those are also the years when the tail measures are smallest, so the
-violations matter little for Figure~\ref{fig:figure1}.}
+\caption{The option-quote checks by year. Top: share of days with a quote beyond
+each target strike. Puts reach past all three targets nearly every year; calls
+past 10\% are scarce in 1996 and again in 2005--2007. Bottom: share of days with
+prices out of order. These peak in 2004--2006, the calmest years, when deep
+out-of-the-money options cost only a few minimum price steps, so rounding is
+large next to the price. Tail prices are also at their lowest then, so these days
+matter little for Figure~\ref{fig:figure1}.}
 \label{fig:q-checks}
 \end{figure}
 
-\paragraph{Beyond the strikes Table~7 uses.} Table~1 reads jump intensities off
-the fitted tails far beyond the 10\% strikes, so we check the fit against options
-deeper out of the money than the ones it was estimated on
-(Table~\ref{tab:extrapolation}, Figure~\ref{fig:extrapolation}). For puts the fit
-is within \ExtrapLeftMaxGap\% of the observed prices. For calls at
-$K/F = \ExtrapRightMoneyness$ (\ExtrapRightDays{} days with quotes) the observed
-prices are \ExtrapRightGap\% above the fit ($z = \ExtrapRightZ$): the fitted right
-tail is too thin out there, so Table~1's large-rise intensities under $\Q$ are
-lower bounds.
+\paragraph{Beyond the strikes Table~7 uses.} Table~1 reads jump frequencies off
+the fitted tails for moves as large as 20\%, far beyond the 10\% strikes the fit
+was estimated on. So we test the fit on options deeper out of the money than any
+it saw: puts 15\% and 20\% below the forward, calls 15\% and 20\% above
+(Table~\ref{tab:extrapolation}, Figure~\ref{fig:extrapolation}). For puts, the
+fit is within \ExtrapLeftMaxGap\% of the observed average prices. For calls 15\%
+out ($K/F = \ExtrapRightMoneyness$), quoted on only \ExtrapRightDays{} days, the
+observed prices are \ExtrapRightGap\% above the fit, far too large a gap to be
+chance ($z = \ExtrapRightZ$). The market prices big rallies as more likely than
+our fitted rise tail says, so Table~1's numbers for large rises under $\Q$ are,
+if anything, too low.
 
 \begin{table}[!htbp]
 \centering
 \caption{The fitted $\Q$ tails against deeper out-of-the-money options}
 \label{tab:extrapolation}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/tail_extrapolation_check.tex}}
-\caption*{Observed against fitted average prices at strikes beyond those used in
-estimation. The left tail extrapolates well; the right does not, which is a
-property of the data (calls that deep are rarely quoted) as much as of the fit.}
+\caption*{Average prices at strikes beyond those used in the fit, observed and
+fitted, each as a ratio to the price at the last fitted strike ($K/F = 0.9$ for
+puts, $1.1$ for calls). The put tail holds up. The call tail does not: calls that
+far out are rarely quoted, and when they are, they cost more than the fit says.}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphicsifexists[width=0.85\textwidth]{\PathToOutput/tail_extrapolation_check.pdf}
-\caption{Observed against fitted prices beyond the estimation strikes. Puts lie on
-the fitted tail; deep calls lie above it.}
+\caption{Deeper puts land on our fitted tail; deeper calls land above it. Average
+prices as a ratio to the price at the last fitted strike, with $\pm2$
+standard-error bands; the shaded area is the range of strikes used in the fit.}
 \label{fig:extrapolation}
 \end{figure}
 
@@ -354,29 +374,53 @@ has no MAD.}
 
 \subsection{Table 7: the shape of the risk-neutral tails}
 
+Option prices show what investors pay for protection against large moves.
+Table~7 turns those prices into how often moves of each size are priced to
+happen. It fits one curve to large falls and one to large rises, each starting at
+a 7.5\% move. Each curve has three numbers:
+\begin{itemize}
+\item the \emph{rate}: how many moves beyond 7.5\% a year the options price in;
+\item the \emph{shape} $\xi$: the larger it is, the more slowly the chance of an
+even bigger move fades, so the ``fatter'' the tail;
+\item the \emph{scale} $\sigma$: how widely the moves beyond 7.5\% spread out.
+\end{itemize}
+We choose the three numbers so that each curve reproduces the average price of
+options 7.5\%, 8.75\% and 10\% away from the forward over January 1996 -- June
+2007 (puts for falls, calls for rises). Three numbers fit three prices exactly;
+this is the paper's exactly identified GMM.
+
+Each of our six numbers is within \TabSevenMaxGap{} standard errors of the
+paper's, inside the usual two-standard-error margin. As
+in the paper, the fall tail is much fatter than the rise tail: $\xi$ is
+\TabSevenXiLeft{} against \TabSevenXiRight{} (paper \TabSevenXiLeftPaper{} and
+\TabSevenXiRightPaper). Falls beyond 7.5\% are priced as \TabSevenRateRatio{}
+times as frequent as rises beyond 7.5\% (paper \TabSevenRateRatioPaper). Our rates
+are slightly higher than the paper's because our average option prices are
+slightly higher at every strike (Table~\ref{tab:table7-means}). That comes from
+the data, not a choice we made: a newer vintage of OptionMetrics, and implied
+volatilities we back out of mid-quotes ourselves (README, ``Deviations from the
+paper'').
+
 \begin{table}[!htbp]
 \centering
 \caption{Table 7: risk-neutral tail parameters}
 \label{tab:table7}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table7_q_tail_parameters.tex}}
-\caption*{Generalized Pareto index $\xi$, scale $\sigma$ and the yearly rate of
-jumps beyond 7.5\% for each tail, estimated by exactly identified GMM from the
-average $\LTQ$ and $\RTQ$ at three strikes per tail, January 1996 -- June 2007.
-Every estimate is within \TabSevenMaxGap{} paper standard errors of the paper's
-value. The left tail is heavier, $\xi = \TabSevenXiLeft$ against
-\TabSevenXiRight{} (paper \TabSevenXiLeftPaper{} and \TabSevenXiRightPaper), and
-large falls are priced as \TabSevenRateRatio{} times as frequent as large rises
-(paper \TabSevenRateRatioPaper).}
+\caption*{Shape $\xi$, scale $\sigma$ and the yearly rate of moves beyond 7.5\%
+(third row of each tail), for falls (left tail) and rises (right tail), the
+paper's and ours, with standard errors, estimated from option prices over January
+1996 -- June 2007. Ours are all within \TabSevenMaxGap{} standard errors of the
+paper's.}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/table7_tail_fit.pdf}
-\caption{The fitted tails reproduce the average option prices. Fitted average tail
-measures across strikes (our fit and the paper's) and our sample means. With three
-parameters and three moments per tail the fit is exact at our strikes; the point
-is that our curve and the paper's are close everywhere, including the deeper
-strikes Table~1 relies on.}
+\caption{Our fitted tails sit on the paper's. Average option-implied tail measure
+against strike for falls (left) and rises (right), log scale: our fitted curve,
+the paper's, and our three average prices per tail. Our curve passes through our
+three averages by design. What matters is that it stays close to the paper's
+curve beyond them too, where Table~1 reads it.}
 \label{fig:table7-fit}
 \end{figure}
 
@@ -385,9 +429,9 @@ strikes Table~1 relies on.}
 \caption{The six average tail measures behind Table 7}
 \label{tab:table7-means}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table7_tail_means.tex}}
-\caption*{Our sample means (percent, with standard errors) and the means implied
-by the paper's Table~7. Ours are slightly higher at every strike, consistent with
-the small upward shift of our rate estimates.}
+\caption*{Our average option-implied tail measures (percent, with standard
+errors) and the averages the paper's Table~7 implies. Ours are slightly higher at
+every strike, which is why our rates come out slightly higher.}
 \end{table}
 
 \subsection{Figure 2: the risk premia due to large jumps}
@@ -510,27 +554,63 @@ paper's.}
 
 \subsection{Table 1: how often large jumps happen}
 
+Table~1 asks a simple question: how many times a year does the S\&P 500 jump by
+more than 7.5\%, 10\% or 20\%? A jump here is a sudden move, not a slide over
+several weeks. The table gives two answers. Under $\Q$, the answer is the one
+built into option prices, read off Table~7's fitted tails. Under $\Prob$, it is
+what 5-minute returns show actually happens, read off the $\Prob$ tail fit
+(Section~\ref{sec:p-tails}).
+
+\paragraph{Under $\Q$, we match the paper.} Our numbers are
+\TabOneQMin--\TabOneQMax\% of the paper's, the same small upward shift as in
+Table~7. Put simply, options are priced as if the index
+falls more than 10\% in one jump about once every \TabOneQFallTenYears{} years,
+and rises more than 10\% about once every \TabOneQRiseTenYears{} years. Falls of
+more than 20\% are priced as \TabOneCrashRally{} times as likely as rises of more
+than 20\% (paper \TabOneCrashRallyPaper). The rise numbers are, if anything, too
+low: calls beyond the fitted strikes cost more than the fit says
+(Figure~\ref{fig:extrapolation}).
+
+\paragraph{Under $\Prob$, we do not.} Our numbers are only
+\TabOnePRightMin--\TabOnePRightMax\% of the paper's for rises, and at most
+\TabOnePLeftMax\% for falls. The cause is our sample, not our method. Our 5-minute
+data start in September 2003, so our $\Prob$ fit runs to December 2008 and is
+dominated by the 2008 crisis. One might expect a crisis to raise these numbers,
+and it does raise the number of moves beyond the 0.6\% cutoff the fit starts
+from: \PCrisisLargeMoves{} from July 2007 to December 2008 alone. But Table~1 asks
+about single moves beyond 7.5\%, and our window has none. Its largest 5-minute
+moves are a fall of \TabOnePLargestFall\% and a rise of \TabOnePLargestRise\%. So
+Table~1's $\Prob$ numbers are not counts: they extend the shape of the fitted tail
+far beyond the data. That shape is set by the crisis moves, which are numerous but
+modest. Only \PCrisisShareAboveAlpha\% of them are beyond the jump threshold; the
+rest are ordinary moves in a volatile market. So the fitted tail drops off
+quickly and leaves almost no room for moves as large as 7.5\%
+(Figure~\ref{fig:p-simulation}). The paper's own $\Prob$ numbers are imprecise
+too: each of its standard errors is larger than the estimate itself.
+
+\paragraph{The main point survives.} In the paper and in ours, options price
+large jumps as far more frequent than they actually are, crashes most of all
+(Figure~\ref{fig:table1}). That gap is the price of insurance against large
+moves, and it is the source of the jump risk premia in Figure~\ref{fig:figure2}.
+
 \begin{table}[!htbp]
 \centering
 \caption{Table 1: mean jump intensities under $\Q$ and $\Prob$}
 \label{tab:table1}
 \adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/table1_jump_intensities.tex}}
-\caption*{Expected jumps per year beyond each size (standard errors in
-parentheses), implied by each measure's fitted tail: Table~7 for $\Q$, the $\Prob$
-tail fit for $\Prob$. Under $\Q$ ours are \TabOneQMin--\TabOneQMax\% of the
-paper's. Under $\Prob$ they are \TabOnePRightMin--\TabOnePRightMax\% of the
-paper's for rises and at most \TabOnePLeftMax\% for falls, because our crisis-heavy
-window gives much thinner $\Prob$ tails (Figure~\ref{fig:p-simulation}). The
-paper's own $\Prob$ standard errors exceed its estimates, so its $\Prob$ column is
-itself imprecise.}
+\caption*{Expected number of jumps per year larger than each size, the paper's and
+ours, with standard errors in parentheses. $\Q$: from option prices, through
+Table~7's fitted tails. $\Prob$: from 5-minute returns, through the $\Prob$ tail
+fit.}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/table1_jump_intensities.pdf}
-\caption{Table~1 as a picture: jumps per year against jump size (log scale), ours
-and the paper's. The $\Q$ curves lie on the paper's; the $\Prob$ curves fall far
-below, most for crashes.}
+\caption{Table~1 as a picture: jumps per year against jump size, ours and the
+paper's. Each step down the vertical axis is ten times rarer. Our option-implied
+($\Q$) curves sit on the paper's. Our $\Prob$ curves sit far below the paper's
+$\Prob$ points, most of all for falls.}
 \label{fig:table1}
 \end{figure}
 

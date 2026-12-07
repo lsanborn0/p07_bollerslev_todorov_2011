@@ -1373,6 +1373,7 @@ def task_report_macros():
             "./src/report_macros.py",
             "./src/table_pages.py",  # table5_bias, table7_gaps
             "./src/table5_monte_carlo.py",  # the paper's Table 5 values
+            "./src/settings.py",  # the P estimation window (largest 5-minute moves)
             OUTPUT_DIR / "table7_q_tail_parameters.csv",
             OUTPUT_DIR / "table5.csv",
             OUTPUT_DIR / "table1_jump_intensities.csv",
@@ -1381,6 +1382,7 @@ def task_report_macros():
             OUTPUT_DIR / "q_tail_checks.csv",
             OUTPUT_DIR / "tail_extrapolation_check.csv",
             OUTPUT_DIR / "p_panel_summary.csv",
+            DATA_DIR / "p_panel" / "increments.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "report_macros.tex",

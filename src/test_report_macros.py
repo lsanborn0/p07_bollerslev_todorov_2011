@@ -12,8 +12,10 @@ from report_macros import (
     macro_lines,
     number,
     option_filter_macros,
+    p_largest_move_macros,
     q_check_macros,
     table1_macros,
+    table1_plain_macros,
     table5_comparison_latex,
 )
 from settings import config
@@ -58,6 +60,32 @@ def test_table1_shares_of_the_papers_intensities():
     assert (m["TabOneQMin"], m["TabOneQMax"]) == ("105", "112")
     assert (m["TabOnePRightMin"], m["TabOnePRightMax"]) == ("3", "40")
     assert m["TabOnePLeftMax"] == "1.0"
+
+
+def test_table1_in_years_between_jumps_and_crashes_per_rally():
+    table = pd.DataFrame(
+        {
+            "measure": ["Q", "Q", "Q", "Q", "P"],
+            "side": ["left", "right", "left", "right", "left"],
+            "move": [0.1, 0.1, 0.2, 0.2, 0.1],
+            "intensity": [0.5, 0.25, 0.12, 0.01, 0.001],
+            "paper": [0.5, 0.2, 0.1, 0.01, 0.002],
+        }
+    )
+    assert table1_plain_macros(table) == {
+        "TabOneQFallTenYears": "2.0",  # 1 / 0.5
+        "TabOneQRiseTenYears": "4.0",  # 1 / 0.25
+        "TabOneCrashRally": "12.0",  # 0.12 / 0.01
+        "TabOneCrashRallyPaper": "10.0",  # 0.1 / 0.01
+    }
+
+
+def test_largest_moves_are_percents_with_a_fall_as_a_positive_number():
+    returns = pd.Series([-0.0276, 0.001, -0.004, 0.0376])
+    assert p_largest_move_macros(returns) == {
+        "TabOnePLargestFall": "2.8",
+        "TabOnePLargestRise": "3.8",
+    }
 
 
 def test_option_filters_count_rows_days_and_steps():
