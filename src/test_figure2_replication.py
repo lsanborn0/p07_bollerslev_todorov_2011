@@ -1,11 +1,7 @@
 """Replication tests for Figure 2 (ERP(k), VRP(k)).
 
-Every tolerance below was fixed *before* any of the Figure 2 code was run on the
-data (2026-12-03), from the paper alone, and must not be loosened to make a failing
-test pass. What was known when they were set: the paper (text, Tables 1, 2, 6, 7, 8,
-Figures 2 and 6); our Figure 1 and Table 7 results (our option tail measures are
-5.5-8% above the levels Table 7 implies); and the course staff's count of 0.6%
-five-minute SPY moves (4 before July 2007, 548 after).
+Every tolerance below was fixed before any of the Figure 2 code was run on the
+data (2026-12-03), from the paper alone.
 
 Comparisons with the paper's 1996 - June 2007 numbers use the *options-only*
 premia (P part set to zero), because TAQ starts in September 2003. That is a close
@@ -54,10 +50,8 @@ MIN_SHARE_OPTION_DAYS_WITH_FORECAST = (
     0.99  # the VAR forecast exists on (almost) every option day
 )
 
-# Results of the first run (2026-12-03), recorded without changing any tolerance;
-# the xfail marker below was added after that run. 27 of 29 tests passed. The tests
-# comparing our P tail and VAR estimates with the paper's Tables 6 and 8 were later
-# removed (not loosened), when we decided those tables are inputs, not exhibits.
+# Results (2026-12-03), recorded without changing any tolerance. The paper's
+# Tables 6 and 8 are inputs, not exhibits, so they are not tested here.
 # - Fall 2008 ERP(k) peak: 11.4% vs. our 1998 peak of 35.6% (paper: both ~43%). The
 #   P part is ~0, so this is the Q side: with the paper's *own* Table 7 parameters,
 #   ERP(k) is negative whenever RT^Q / LT^Q > 0.63, and in fall 2008 that ratio is

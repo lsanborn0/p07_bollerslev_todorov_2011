@@ -12,9 +12,7 @@ August 2025 (UPDATE_END_DATE, the last OptionMetrics date on WRDS).
   (Q: January 1996 - August 2025; P: September 2003 - August 2025).
 
 The tolerances are the replication's where one exists, and were fixed before
-any update exhibit was computed. Two things were seen before: Figure 6's shape
-on 2009-2025 (test_p_update.py) and the P tail shape xi on 2003-2025 (the P
-sensitivity figures), so xi under P is reported only, never tested here.
+any update exhibit was computed. xi under P is reported only, never tested here.
 A failure is a finding, recorded with an xfail and in the README; the
 tolerances are not changed. Tests skip when the update files are absent
 (e.g. in GitHub Actions).

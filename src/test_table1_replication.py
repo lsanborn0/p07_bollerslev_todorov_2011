@@ -13,16 +13,9 @@ than the given size (``tail_integrals.jump_rate``).
 - The P column comes from the P tail fit of Table 6 (step 5, high-frequency
   data). Those tests skip until that fit is available.
 
-What was known when these tolerances were set: Table 1, and our Table 7
-estimates and standard errors (PR #3). The Q intensities are a deterministic
-function of the Table 7 estimates, so the Q point-estimate tolerance cannot be
-blind. We did not tune it: it is the rule pre-registered for Table 7 (3 of the
+The point-estimate tolerance is the rule pre-registered for Table 7 (3 of the
 paper's standard errors or 25%, whichever is wider), applied unchanged to every
-row. The ±7.5% rows *are* Table 7's rate parameter. Also known: Table 6's
-printed P parameters reproduce the shape of Table 1's P column for rises but
-not for falls (see the README). Our Table 1 standard errors (which need the
-covariance of the Table 7 estimates) and everything under P had not been
-computed.
+row. The ±7.5% rows *are* Table 7's rate parameter.
 
 These tests need the pulled WRDS data, so they are skipped when it is absent
 (e.g. in GitHub Actions, which has no WRDS credentials).

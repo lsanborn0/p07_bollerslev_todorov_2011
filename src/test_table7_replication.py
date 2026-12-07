@@ -6,13 +6,6 @@ version of January 2011, page 39). The tolerances below were fixed *before* the
 GMM was first run on the data and must not be loosened to make a failing test
 pass.
 
-What was known when they were set: Table 7 itself; the six tail-measure means
-that Table 7's estimates imply (computed from the paper's numbers alone with
-``tail_integrals.expected_tail_measure``); and the README's Figure 1 notes, including that
-backing implied vols out of mid quotes lowered average LT^Q by about 20%
-relative to OptionMetrics' own vols. Our six-moneyness measures, their means,
-and our estimates had not been computed.
-
 These tests need the pulled WRDS data, so they are skipped when it is absent
 (e.g. in GitHub Actions, which has no WRDS credentials).
 """

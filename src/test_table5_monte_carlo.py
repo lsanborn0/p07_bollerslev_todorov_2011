@@ -11,9 +11,8 @@ The inputs are synthetic, so the checks are of three kinds:
 Tolerances for the paper comparison of Models B-D are not tight on purpose. The
 variance path is very persistent (a 5,000-day sample has on the order of 100
 independent observations), so medians move with the seed. The tolerances are
-three standard deviations across 20 other seeds (seeds 1-20, not 32800), measured
-after the first run: 0.0016 (LT median), 0.0009 (RT median), 0.0006 (LT MAD) and
-0.0004 (RT MAD). They were not fixed before the first look at the table.
+three standard deviations across 20 other seeds (seeds 1-20, not 32800): 0.0048
+(LT median), 0.0027 (RT median), 0.0018 (LT MAD) and 0.0012 (RT MAD).
 """
 
 

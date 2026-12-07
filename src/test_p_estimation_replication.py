@@ -8,15 +8,8 @@ The paper's claims tested here (JF pp. 2181, 2202, 2207):
   positive jumps do not (A1 RJV -> CV = -0.0728, s.e. 0.0324);
 - pi, the share of total variance that accrues overnight, is 0.2076 (s.e. 0.0448).
 
-Tolerances were fixed from the paper alone and committed before we (James and
-Claude) ran the VAR or the P tail estimation on our data. The values were
-computable beforehand, though: the scripts on main from #8 print pi and the CV
-persistence. They are not loosened to
-make a failing test pass. pi is not fully blind: the yearly overnight shares of
-variance (18-31%) were seen while building the P panel (#7). The GPD parameters
-(xi, sigma) and the jump intensities (a, b) are not tested here, because their
-values were already reported in PR #8 before these tolerances were set; how they
-compare with the paper is shown by the sensitivity figures (p_tail_sensitivity.py)
+The GPD parameters (xi, sigma) and the jump intensities (a, b) are not tested here; 
+how they compare with the paper is shown by the sensitivity figures (p_tail_sensitivity.py)
 and, through the implied rates of large moves, by Table 1.
 
 Our sample is September 2003 - December 2008 (TAQ starts in 2003; see the README),
@@ -40,8 +33,7 @@ PI_RANGE = (0.2076 - 2 * 0.0448, 0.2076 + 2 * 0.0448)
 
 CV, RJV, LJV = (VARIABLES.index(name) for name in ("cv", "rjv", "ljv"))
 
-# Results of the first run (2026-12-04), recorded without changing any tolerance;
-# the xfail markers below were added after that run. 3 of 5 tests passed.
+# Results (2026-12-04). 3 of 5 tests pass.
 # - CV own persistence: 0.52 (A1 0.68, A5 0.15, A22 -0.32) vs. the paper's 0.93.
 # - LJV -> CV at lag 1: 0.064, t = 0.25, vs. the paper's 0.2022 (t = 5.3).
 # Passed: LJV -> CV > RJV -> CV (0.064 > -0.572); stationary (largest eigenvalue

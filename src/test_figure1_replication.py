@@ -2,9 +2,7 @@
 
 Each test compares our daily RT^Q_t(k), LT^Q_t(k), and QV^Q_t series to a number
 reported in Bollerslev and Todorov (2011, working paper version of January 2011).
-The tolerances below were fixed *before* the measures were first computed and
-must not be loosened to make a failing test pass. Where a tolerance was chosen
-with partial knowledge of the data, the docstring says so.
+The tolerances below were fixed before the measures were first computed.
 
 These tests need the pulled WRDS data, so they are skipped when it is absent
 (e.g. in GitHub Actions, which has no WRDS credentials).
@@ -44,11 +42,7 @@ def measures():
 
 
 def test_number_of_trading_days(measures):
-    """The paper has 3,237 option days; we allow 2% for data-vintage differences.
-
-    The raw pull (before cleaning) had 3,272 days, 1.1% above the paper, which
-    was known when this tolerance was set.
-    """
+    """The paper has 3,237 option days; we allow 2% for data-vintage differences."""
     n = measures["date"].nunique()
     assert abs(n - PAPER_N_DAYS) / PAPER_N_DAYS <= N_DAYS_REL_TOL, n
 

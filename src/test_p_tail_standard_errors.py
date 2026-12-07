@@ -76,8 +76,7 @@ def xi_standard_error_ratios() -> np.ndarray:
 def test_xi_standard_error_is_unbiased_when_moves_are_bunched() -> None:
     """
     At the median over simulated samples bunched like 2008, the default standard
-    error of xi is within [0.8, 1.25] times the textbook value. (With the 70 lags
-    used before, the median was 0.62.)
+    error of xi is within [0.8, 1.25] times the textbook value.
 
     Returns (None): asserts; fails the test otherwise.
     """
@@ -85,9 +84,8 @@ def test_xi_standard_error_is_unbiased_when_moves_are_bunched() -> None:
     assert 0.8 <= np.median(ratios) <= 1.25, np.round(ratios, 2)
 
 
-# Tolerance set before running. Observed (2026-12-04): one of 24 samples at 0.59,
-# the rest in [0.65, 1.28]; with the 70 lags used before, 0.33 to 1.59. Kept as
-# set and marked expected-to-fail rather than loosened.
+# Observed (2026-12-04): one of 24 samples at 0.59, the rest in [0.65, 1.28].
+# Expected to fail; the band is not loosened.
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,

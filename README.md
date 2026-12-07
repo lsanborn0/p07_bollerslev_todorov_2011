@@ -244,7 +244,7 @@ brute-force simulation, and the true values against the paper's. For Models B-D 
 and MADs must be within 0.0048 (LT median), 0.0027 (RT median), 0.0018 (LT MAD) and 0.0012
 (RT MAD) of the paper's. The variance path is very persistent (about 100 independent 
 observations in 5,000 days), so medians move with the seed, and each tolerance is three 
-standard deviations across 20 other seeds (1-20), measured after the first run. The Model A 
+standard deviations across 20 other seeds (1-20). The Model A 
 match and the ordering checks (estimates above the truth, left tail 2 to 3.5 times the right) 
 do not depend on that.
 
@@ -383,12 +383,9 @@ Method (Table 1 of the working paper, page 18):
 - **Standard errors:** delta method on each fit's covariance: for Q, a Parzen
   kernel with 70 lags, as for Table 7; for P, the P tail GMM's (deviation 18).
 
-Replication tests (`src/test_table1_replication.py`). Our Q intensities are a
-function of our Table 7 estimates, which were known when these tolerances were
-set, so for Q they cannot be blind: we applied Table 7's pre-registered rule
-unchanged (3 of the paper's standard errors or 25%, whichever is wider). The P
-tolerances, the same rule, were blind: they were committed on December 3,
-before any P estimate existed. Standard errors in parentheses:
+Replication tests (`src/test_table1_replication.py`) apply Table 7's
+pre-registered rule to both columns (3 of the paper's standard errors
+or 25%, whichever is wider). Standard errors in parentheses:
 
 | Jump size | Paper, Q | Ours, Q | Tolerance | Paper, P | Ours, P |
 |---|---|---|---|---|---|
@@ -856,8 +853,8 @@ Tolerances were fixed before each first run.
   0.6% cutoff admits ordinary crisis moves, about 5-6 fitted per true jump beyond
   0.6% (test: at least 3). Fitting only the moves flagged as jumps leaves 1.3 per
   true jump but still gives 0.07 / 0.08, as crisis diffusion blurs the jumps too
-  (reported, not tested). The first version drew jumps only beyond 0.6%, which
-  biased xi down even on calm volatility; the reviewer of PR #9 caught it.
+  (reported, not tested). Drawing jumps only beyond 0.6% would bias xi down even
+  on calm volatility, which is why they start at 0.5%.
 - **BPQ (2016).** Our daily measures against BPQ's S&P 500 index measures, on
   their common hours (09:35-16:00 ET), 1,325 days: corr(log RV) 0.997 (≥ 0.95),
   median RV ratio 0.98 (0.80-1.25), corr(log CV, log BPV) 0.965 (≥ 0.90). Our

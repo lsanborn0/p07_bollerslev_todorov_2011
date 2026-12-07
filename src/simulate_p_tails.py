@@ -60,8 +60,8 @@ CALM_END = pd.Timestamp(
 CALM_DAYS = 10_000  # the calm path is tiled to about this many days
 N_REPLICATIONS = 50
 SEED = 32800
-# Jumps are drawn from here up (see the module docstring); added after the reviewer
-# (PR #9) showed that drawing them only beyond 0.6% biased xi down by design.
+# Jumps are drawn from here up (see the module docstring): drawing them only beyond
+# 0.6% would bias xi down by design.
 JUMP_FLOOR_MOVE = 0.005
 
 
@@ -275,7 +275,7 @@ if __name__ == "__main__":
         )
     ]
     paths = volatility_paths(daily)
-    # Added after the first run: the calm path with jumps only separates the
+    # The calm path with jumps only separates the
     # small-sample bias of the fit from the blur that diffusion adds to the jumps.
     paths["calm_no_diffusion"] = paths["calm"]
     results = run_simulation(

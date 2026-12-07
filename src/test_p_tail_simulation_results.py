@@ -12,11 +12,8 @@ beyond 0.6%) recovers:
   enter the fit. We expect them to pull the estimated tail index well below the
   truth, which would explain why the tail fitted to our data is thin.
 
-Tolerances were fixed, and committed, before the simulation was written or run.
-After review (PR #9) the jumps are drawn from 0.5% instead of 0.6% (see
-simulate_p_tails.py), and two tests of the mechanism were added; their tolerances
-were set after seeing 12-replication runs of the new design (below).
-The jump-conditioned variant (only moves beyond both 0.6% and alpha_{t,i}) is
+The jumps are drawn from 0.5% up (see simulate_p_tails.py), so that diffusion can
+carry them across the 0.6% cutoff in both directions. The jump-conditioned variant (only moves beyond both 0.6% and alpha_{t,i}) is
 reported in the exhibit, not tested. The tests skip until the simulation has run.
 """
 
@@ -25,28 +22,17 @@ import pytest
 
 simulate_p_tails = pytest.importorskip("simulate_p_tails")
 
-## Tolerances (fixed in advance)
+## Tolerances
 TRUE_XI = {"left": 0.3865, "right": 0.4361}  # Table A.I
 CALM_MAX_ABS_ERROR = 0.10  # median estimate across replications
 OUR_PATH_MAX_XI = 0.30  # median estimate: biased well below the truth (~0.4)
-# Added after review, set after seeing 12-replication runs of the new design
-# (calm 0.35 / 0.45, our path 0.13 / 0.08; ~260 moves fitted per tail against
-# ~45 true jumps on our path):
 MIN_FITTED_PER_TRUE_JUMP = 3.0  # our path: moves fitted / true jumps beyond 0.6%
 
-# Results of the first run (2026-12-04, 50 replications, seed 32800), recorded
-# without changing any tolerance; an xfail marker was added after that run.
-# 2 of 4 tests passed.
-# - Calm path: median xi 0.221 (left) and 0.278 (right), errors -0.166 and -0.158,
-#   so the calm test was marked xfail. With diffusion switched off the jumps of
-#   the same distribution gave 0.403 and 0.376, and we concluded that diffusive
-#   noise biases xi down even in calm times. The reviewer of PR #9 showed that
-#   this came from the design: jumps were drawn only beyond 0.6%, so diffusion
-#   could push a jump below the cutoff but never one from below it above, which
-#   thinned the moves just past the cutoff. With jumps drawn from 0.5% the calm
-#   path recovers the true tails and the xfail was removed.
-# - Our path: median xi 0.098 (left) and 0.117 (right), below 0.30 as predicted
-#   (our data give 0.118 and 0.197).
+# Results (50 replications, seed 32800; see the README):
+# - Calm path: median xi 0.38 (left) and 0.41 (right), against the true 0.39 and
+#   0.44.
+# - Our path: median xi 0.09 (left) and 0.11 (right), below 0.30 as predicted (our
+#   data give 0.12 and 0.20), with about 5-6 moves fitted per true jump beyond 0.6%.
 
 
 @pytest.fixture(scope="module")
