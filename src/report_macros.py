@@ -8,7 +8,8 @@ plotting and validation scripts already write macros for their own exhibits
 the other exhibits already produce, so nothing upstream changes:
 
 - ``_output/report_macros.tex``: Tables 1, 5 and 7, the option filters, the SPY
-  panel, and the option data checks (VIX, no-arbitrage, tail extrapolation).
+  panel, and the option data checks (VIX, no-arbitrage, tail extrapolation). The
+  largest 5-minute moves come from the P panel itself (``_data/p_panel``).
 - ``_output/table5_comparison.tex``: Table 5 with the paper's values beside ours
   (``table5.tex`` has ours only).
 
@@ -24,6 +25,9 @@ from settings import config
 from table_pages import TABLE5_COLUMNS, table5_bias, table7_gaps
 
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
+DATA_DIR = Path(config("DATA_DIR"))
+P_ESTIMATION_START = pd.Timestamp(config("P_ESTIMATION_START_DATE"))
+P_ESTIMATION_END = pd.Timestamp(config("P_ESTIMATION_END_DATE"))
 MACROS_PATH = OUTPUT_DIR / "report_macros.tex"
 TABLE5_COMPARISON_PATH = OUTPUT_DIR / "table5_comparison.tex"
 
@@ -139,6 +143,24 @@ def table1_macros(table: pd.DataFrame) -> dict[str, str]:
     }
 
 
+def table1_plain_macros(table: pd.DataFrame) -> dict[str, str]:
+    """Table 1's Q column in plain terms: years between large jumps, crashes against rallies."""
+    q = table[table["measure"] == "Q"].assign(move=lambda t: t["move"].round(4))
+    q = q.set_index(["side", "move"])
+    return {
+        # A rate of r jumps a year means one jump every 1 / r years on average.
+        "TabOneQFallTenYears": number(1 / q.loc[("left", 0.1), "intensity"], 1),
+        "TabOneQRiseTenYears": number(1 / q.loc[("right", 0.1), "intensity"], 1),
+        # How many times as likely a fall beyond 20% is as a rise beyond 20%.
+        "TabOneCrashRally": number(
+            q.loc[("left", 0.2), "intensity"] / q.loc[("right", 0.2), "intensity"], 1
+        ),
+        "TabOneCrashRallyPaper": number(
+            q.loc[("left", 0.2), "paper"] / q.loc[("right", 0.2), "paper"], 1
+        ),
+    }
+
+
 def option_filter_macros(counts: pd.DataFrame) -> dict[str, str]:
     """The option cleaning: rows pulled and kept, and trading days kept."""
     return {
@@ -215,18 +237,28 @@ def p_panel_macros(summary: pd.DataFrame) -> dict[str, str]:
     }
 
 
+def p_largest_move_macros(returns: pd.Series) -> dict[str, str]:
+    """The largest 5-minute fall and rise in the P window, in percent (log moves)."""
+    return {
+        "TabOnePLargestFall": number(-100 * returns.min(), 1),
+        "TabOnePLargestRise": number(100 * returns.max(), 1),
+    }
+
+
 def all_macros(
-    table7, table5, paper5, table1, filters, vix, q_checks, extrap, p_summary
+    table7, table5, paper5, table1, filters, vix, q_checks, extrap, p_summary, p_returns
 ) -> dict[str, str]:
     return {
         **table7_macros(table7),
         **table5_macros(table5, paper5),
         **table1_macros(table1),
+        **table1_plain_macros(table1),
         **option_filter_macros(filters),
         **vix_macros(vix),
         **q_check_macros(q_checks),
         **extrapolation_macros(extrap),
         **p_panel_macros(p_summary),
+        **p_largest_move_macros(p_returns),
     }
 
 
@@ -237,6 +269,11 @@ if __name__ == "__main__":
         return pd.read_csv(OUTPUT_DIR / name, **kwargs)
 
     table5 = read("table5.csv", index_col="model")
+    # The 5-minute log returns of the P fit's window (estimate_p_tails.py)
+    increments = pd.read_parquet(
+        DATA_DIR / "p_panel" / "increments.parquet", columns=["date", "r"]
+    )
+    in_window = increments["date"].between(P_ESTIMATION_START, P_ESTIMATION_END)
     macros = all_macros(
         read("table7_q_tail_parameters.csv"),
         table5,
@@ -247,6 +284,7 @@ if __name__ == "__main__":
         read("q_tail_checks.csv"),
         read("tail_extrapolation_check.csv"),
         read("p_panel_summary.csv"),
+        increments.loc[in_window, "r"],
     )
     MACROS_PATH.write_text(macro_lines(macros, "src/report_macros.py"))
     TABLE5_COMPARISON_PATH.write_text(table5_comparison_latex(table5, PAPER_TABLE_V))
